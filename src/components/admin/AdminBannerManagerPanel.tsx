@@ -608,14 +608,14 @@ export function AdminBannerManagerPanel({
       />
 
       {/* Mode Switcher: Hero Slider (1536x1024) vs Small Promo Ad Banners (320x50) */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-2 flex flex-wrap items-center gap-2">
+      <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-2 flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={() => setBannerMode('hero')}
           className={`flex-1 min-w-[200px] px-4 py-2.5 rounded-xl font-extrabold text-xs transition-all cursor-pointer ${
             bannerMode === 'hero'
-              ? 'dh-orange-gradient text-white shadow-sm'
-              : 'bg-[#F3F6FF] dark:bg-slate-800 text-[#172033] dark:text-slate-200 hover:border-[#FF8500]'
+              ? 'dh-accent-gradient text-white shadow-sm'
+              : 'bg-[#F5F8FD] dark:bg-[#0B1933] text-[#06142F] dark:text-white hover:border-[#FF9000]'
           }`}
         >
           {lang === 'bn'
@@ -627,8 +627,8 @@ export function AdminBannerManagerPanel({
           onClick={() => setBannerMode('ad_small')}
           className={`flex-1 min-w-[200px] px-4 py-2.5 rounded-xl font-extrabold text-xs transition-all cursor-pointer ${
             bannerMode === 'ad_small'
-              ? 'dh-orange-gradient text-white shadow-sm'
-              : 'bg-[#F3F6FF] dark:bg-slate-800 text-[#172033] dark:text-slate-200 hover:border-[#FF8500]'
+              ? 'dh-accent-gradient text-white shadow-sm'
+              : 'bg-[#F5F8FD] dark:bg-[#0B1933] text-[#06142F] dark:text-white hover:border-[#FF9000]'
           }`}
         >
           {lang === 'bn'
@@ -641,13 +641,13 @@ export function AdminBannerManagerPanel({
       <>
 
       {/* 1. BANNER LIST & QUICK CONTROLS (Add, Reorder, Hide/Show, Edit, Delete) */}
-      <div className="rounded-3xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 sm:p-5 space-y-3 shadow-xs">
+      <div className="rounded-3xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 sm:p-5 space-y-3 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm sm:text-base font-extrabold text-[#172033] dark:text-slate-100">
+            <h2 className="text-sm sm:text-base font-extrabold text-[#06142F] dark:text-white">
               {lang === 'bn' ? 'হোমপেজ ব্যানার ম্যানেজমেন্ট' : 'Homepage Banner Management'}
             </h2>
-            <p className="text-[11px] text-[#777777] dark:text-slate-400">
+            <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
               {lang === 'bn'
                 ? `মোট ${orderedBanners.length}টি ব্যানার (${activeCount}টি চালু) • সব ব্যানার বন্ধ থাকলে ডিফল্ট ব্যানার দেখাবে`
                 : `${orderedBanners.length} Banner(s) (${activeCount} active) • Clean default banner displays if all are hidden`}
@@ -656,7 +656,7 @@ export function AdminBannerManagerPanel({
           <button
             type="button"
             onClick={startNewBanner}
-            className="px-4 py-2 rounded-xl dh-orange-gradient text-white font-extrabold inline-flex items-center gap-1.5 shadow-sm hover:opacity-95 cursor-pointer"
+            className="px-4 py-2 rounded-xl dh-accent-gradient text-white font-extrabold inline-flex items-center gap-1.5 shadow-sm hover:opacity-95 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>{lang === 'bn' ? 'নতুন ব্যানার যোগ করুন' : 'Add New Banner'}</span>
@@ -677,8 +677,8 @@ export function AdminBannerManagerPanel({
                   onClick={() => selectBanner(b)}
                   className={`rounded-2xl border p-3 flex items-center justify-between gap-2.5 transition-all cursor-pointer ${
                     selected
-                      ? 'border-[#FF8500] bg-[#FFF8F0] dark:bg-orange-950/20 ring-1 ring-[#FF8500]/40'
-                      : 'border-[#E6ECFA] dark:border-slate-800 bg-[#F8FAFF] dark:bg-slate-800/40 hover:border-[#FF8500]/50'
+                      ? 'border-[#FF9000] bg-[#FFF7EE] dark:bg-[#FF9000]/15 ring-1 ring-[#FF9000]/40'
+                      : 'border-[#D5E0F2] dark:border-[#263752] bg-[#F5F8FD] dark:bg-[#0B1933] hover:border-[#FF9000]/50'
                   } ${!b.enabled ? 'opacity-65' : ''}`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -686,16 +686,16 @@ export function AdminBannerManagerPanel({
                       className="w-7 h-7 rounded-xl border border-black/10 shrink-0 flex items-center justify-center font-extrabold text-[11px]"
                       style={{
                         backgroundColor: tStyle.swatchBg,
-                        color: tStyle.id === 'white_wallet' ? '#172033' : '#FFFFFF',
+                        color: tStyle.id === 'white_wallet' ? '#06142F' : '#FFFFFF',
                       }}
                     >
                       {idx + 1}
                     </span>
                     <div className="min-w-0">
-                      <p className="font-extrabold text-[#172033] dark:text-slate-100 truncate">
+                      <p className="font-extrabold text-[#06142F] dark:text-white truncate">
                         {titleText}
                       </p>
-                      <p className="text-[10px] text-[#777777] dark:text-slate-400 truncate">
+                      <p className="text-[10px] text-[#52627A] dark:text-[#AAB4C5] truncate">
                         {b.enabled
                           ? lang === 'bn'
                             ? 'হোমপেজে চালু'
@@ -718,7 +718,7 @@ export function AdminBannerManagerPanel({
                       disabled={idx === 0 || reorderingId !== null}
                       onClick={() => void handleMoveBanner(idx, 'up')}
                       title={lang === 'bn' ? 'উপরে নিন' : 'Move up'}
-                      className="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-700 flex items-center justify-center text-[#172033] dark:text-slate-200 disabled:opacity-35 hover:border-[#FF8500] cursor-pointer"
+                      className="w-7 h-7 rounded-lg bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-center text-[#06142F] dark:text-white disabled:opacity-35 hover:border-[#FF9000] cursor-pointer"
                     >
                       <ArrowUp className="w-3.5 h-3.5" />
                     </button>
@@ -727,7 +727,7 @@ export function AdminBannerManagerPanel({
                       disabled={idx === orderedBanners.length - 1 || reorderingId !== null}
                       onClick={() => void handleMoveBanner(idx, 'down')}
                       title={lang === 'bn' ? 'নিচে নিন' : 'Move down'}
-                      className="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-700 flex items-center justify-center text-[#172033] dark:text-slate-200 disabled:opacity-35 hover:border-[#FF8500] cursor-pointer"
+                      className="w-7 h-7 rounded-lg bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-center text-[#06142F] dark:text-white disabled:opacity-35 hover:border-[#FF9000] cursor-pointer"
                     >
                       <ArrowDown className="w-3.5 h-3.5" />
                     </button>
@@ -747,7 +747,7 @@ export function AdminBannerManagerPanel({
                       className={`w-7 h-7 rounded-lg border flex items-center justify-center cursor-pointer ${
                         b.enabled
                           ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-600'
-                          : 'bg-white dark:bg-slate-900 border-[#E6ECFA] dark:border-slate-700 text-[#777777]'
+                          : 'bg-white dark:bg-[#192943] border-[#D5E0F2] dark:border-[#263752] text-[#52627A] dark:text-[#AAB4C5]'
                       }`}
                     >
                       {b.enabled ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
@@ -769,14 +769,14 @@ export function AdminBannerManagerPanel({
       </div>
 
       {/* 2. LIVE PREVIEW CANVAS (Exact Match to Homepage Carousel) */}
-      <div className="rounded-3xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 sm:p-6 space-y-4 shadow-xs">
+      <div className="rounded-3xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 sm:p-6 space-y-4 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded-xl bg-[#FFF3E5] dark:bg-orange-950/40 text-[#FF8500] flex items-center justify-center">
+            <span className="w-8 h-8 rounded-xl bg-[#FFF7EE] dark:bg-[#FF9000]/15 text-[#FF9000] flex items-center justify-center">
               <Eye className="w-4 h-4" />
             </span>
             <div>
-              <h3 className="text-sm font-extrabold text-[#172033] dark:text-slate-100">
+              <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white">
                 {isNewSlide
                   ? lang === 'bn'
                     ? 'নতুন ব্যানার প্রিভিউ'
@@ -785,7 +785,7 @@ export function AdminBannerManagerPanel({
                     ? 'লাইভ ব্যানার প্রিভিউ'
                     : 'Live Banner Preview'}
               </h3>
-              <p className="text-[11px] text-[#777777] dark:text-slate-400">
+              <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
                 {lang === 'bn'
                   ? 'হোমপেজে ঠিক যেভাবে দেখাবে — ডেস্কটপ ও মোবাইলে যাচাই করুন'
                   : 'Exact live look on Digital Hub BD homepage across Desktop & Mobile'}
@@ -795,12 +795,12 @@ export function AdminBannerManagerPanel({
 
           <div className="flex flex-wrap items-center gap-2">
             {draft.imageUrl && (
-              <div className="inline-flex rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 p-1">
+              <div className="inline-flex rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] p-1">
                 <button
                   type="button"
                   onClick={() => setDraft((prev) => ({ ...prev, imageFit: 'cover' }))}
                   className={`px-2.5 py-1.5 rounded-lg font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ${
-                    !isFitContain ? 'bg-[#FF8500] text-white' : 'text-[#5C6B84] dark:text-slate-300'
+                    !isFitContain ? 'bg-[#FF9000] text-white' : 'text-[#52627A] dark:text-[#AAB4C5]'
                   }`}
                 >
                   <Crop className="w-3.5 h-3.5" />
@@ -810,7 +810,7 @@ export function AdminBannerManagerPanel({
                   type="button"
                   onClick={() => setDraft((prev) => ({ ...prev, imageFit: 'contain' }))}
                   className={`px-2.5 py-1.5 rounded-lg font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ${
-                    isFitContain ? 'bg-[#FF8500] text-white' : 'text-[#5C6B84] dark:text-slate-300'
+                    isFitContain ? 'bg-[#FF9000] text-white' : 'text-[#52627A] dark:text-[#AAB4C5]'
                   }`}
                 >
                   <Maximize2 className="w-3.5 h-3.5" />
@@ -819,14 +819,14 @@ export function AdminBannerManagerPanel({
               </div>
             )}
 
-            <div className="inline-flex rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 p-1">
+            <div className="inline-flex rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] p-1">
               <button
                 type="button"
                 onClick={() => setPreviewDevice('desktop')}
                 className={`px-2.5 py-1.5 rounded-lg font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ${
                   previewDevice === 'desktop'
-                    ? 'bg-[#172033] text-white'
-                    : 'text-[#5C6B84] dark:text-slate-300'
+                    ? 'bg-[#06142F] dark:bg-[#FF9000] text-white'
+                    : 'text-[#52627A] dark:text-[#AAB4C5]'
                 }`}
               >
                 <Monitor className="w-3.5 h-3.5" />
@@ -837,8 +837,8 @@ export function AdminBannerManagerPanel({
                 onClick={() => setPreviewDevice('mobile')}
                 className={`px-2.5 py-1.5 rounded-lg font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ${
                   previewDevice === 'mobile'
-                    ? 'bg-[#172033] text-white'
-                    : 'text-[#5C6B84] dark:text-slate-300'
+                    ? 'bg-[#06142F] dark:bg-[#FF9000] text-white'
+                    : 'text-[#52627A] dark:text-[#AAB4C5]'
                 }`}
               >
                 <Smartphone className="w-3.5 h-3.5" />
@@ -860,14 +860,14 @@ export function AdminBannerManagerPanel({
         {/* Photo Upload / Replace / Remove & Quick Save */}
         <div className="space-y-3 pt-1">
           {(uploading || uploadProgress > 0) && (
-            <div className="rounded-2xl bg-[#FFF8F0] dark:bg-orange-950/20 border border-[#FF8500]/30 p-3 space-y-1.5">
-              <div className="flex items-center justify-between text-[11px] font-bold text-[#172033] dark:text-slate-100">
+            <div className="rounded-2xl bg-[#FFF7EE] dark:bg-[#FF9000]/15 border border-[#FF9000]/30 p-3 space-y-1.5">
+              <div className="flex items-center justify-between text-[11px] font-bold text-[#06142F] dark:text-white">
                 <span>{uploadStage || (lang === 'bn' ? 'আপলোড হচ্ছে...' : 'Uploading...')}</span>
-                <span className="font-mono-num text-[#FF8500]">{uploadProgress}%</span>
+                <span className="font-mono-num text-[#FF9000]">{uploadProgress}%</span>
               </div>
-              <div className="w-full h-2 rounded-full bg-[#E6ECFA] dark:bg-slate-800 overflow-hidden">
+              <div className="w-full h-2 rounded-full bg-[#D5E0F2] dark:bg-[#0B1933] overflow-hidden">
                 <div
-                  className="h-full rounded-full dh-orange-gradient transition-all duration-200"
+                  className="h-full rounded-full dh-accent-gradient transition-all duration-200"
                   style={{ width: `${Math.max(4, uploadProgress)}%` }}
                 />
               </div>
@@ -880,12 +880,12 @@ export function AdminBannerManagerPanel({
                 type="button"
                 disabled={uploading}
                 onClick={() => fileInputRef.current?.click()}
-                className="px-4 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-[#172033] dark:text-slate-100 font-bold inline-flex items-center gap-2 hover:border-[#FF8500] disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white font-bold inline-flex items-center gap-2 hover:border-[#FF9000] disabled:opacity-50 cursor-pointer"
               >
                 {draft.imageUrl ? (
-                  <RefreshCw className="w-3.5 h-3.5 text-[#FF8500]" />
+                  <RefreshCw className="w-3.5 h-3.5 text-[#FF9000]" />
                 ) : (
-                  <Upload className="w-3.5 h-3.5 text-[#FF8500]" />
+                  <Upload className="w-3.5 h-3.5 text-[#FF9000]" />
                 )}
                 <span>
                   {uploading
@@ -906,7 +906,7 @@ export function AdminBannerManagerPanel({
                 <button
                   type="button"
                   onClick={() => setDraft((prev) => ({ ...prev, imageUrl: '', mobileImageUrl: '' }))}
-                  className="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-700 text-[#DC2626] font-bold inline-flex items-center gap-1.5 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl bg-white dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#DC2626] font-bold inline-flex items-center gap-1.5 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                   <span>{lang === 'bn' ? 'ছবি সরান' : 'Remove Photo'}</span>
@@ -918,7 +918,7 @@ export function AdminBannerManagerPanel({
               type="button"
               disabled={saving || uploading}
               onClick={(e) => void handleSaveBanner(e as unknown as FormEvent)}
-              className="px-5 py-2 rounded-xl dh-orange-gradient text-white font-extrabold inline-flex items-center gap-2 hover:opacity-95 disabled:opacity-50 cursor-pointer shadow-sm"
+              className="px-5 py-2 rounded-xl dh-accent-gradient text-white font-extrabold inline-flex items-center gap-2 hover:opacity-95 disabled:opacity-50 cursor-pointer shadow-sm"
             >
               <Save className="w-4 h-4" />
               <span>
@@ -930,7 +930,7 @@ export function AdminBannerManagerPanel({
               </span>
             </button>
           </div>
-          <p className="text-[11px] text-[#777777] dark:text-slate-400">
+          <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
             {lang === 'bn'
               ? 'সর্বোচ্চ ১০MB PNG/JPG/WebP সাপোর্টেড। স্বয়ংক্রিয়ভাবে রেশিও ঠিক রেখে WebP-তে অপ্টিমাইজ হয়।'
               : 'Supports PNG, JPG, WebP up to 10MB. Automatically optimized to WebP without distorting aspect ratio.'}
@@ -941,12 +941,12 @@ export function AdminBannerManagerPanel({
       {/* 3. BANNER DESIGN, TEXT & BUTTON DESTINATION FORM */}
       <form
         onSubmit={handleSaveBanner}
-        className="rounded-3xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-5 sm:p-6 space-y-5"
+        className="rounded-3xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-5 sm:p-6 space-y-5"
       >
         {/* Brand Color Design Swatches (Orange, White & Dark Navy) */}
         <div className="space-y-2.5">
-          <h3 className="text-sm font-extrabold text-[#172033] dark:text-slate-100 flex items-center gap-1.5">
-            <Palette className="w-4 h-4 text-[#FF8500]" />
+          <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white flex items-center gap-1.5">
+            <Palette className="w-4 h-4 text-[#FF9000]" />
             <span>{lang === 'bn' ? 'ব্যানার ডিজাইন থিম (Orange · White · Dark Navy)' : 'Banner Design Style'}</span>
           </h3>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -964,8 +964,8 @@ export function AdminBannerManagerPanel({
                   }
                   className={`p-3 rounded-2xl border text-left flex items-center gap-2.5 transition-all cursor-pointer ${
                     active
-                      ? 'border-[#FF8500] bg-[#FFF8F0] dark:bg-orange-950/20 ring-1 ring-[#FF8500]/40'
-                      : 'border-[#E6ECFA] dark:border-slate-800 bg-[#F8FAFF] dark:bg-slate-800/40 hover:border-[#FF8500]/50'
+                      ? 'border-[#FF9000] bg-[#FFF7EE] dark:bg-[#FF9000]/15 ring-1 ring-[#FF9000]/40'
+                      : 'border-[#D5E0F2] dark:border-[#263752] bg-[#F5F8FD] dark:bg-[#0B1933] hover:border-[#FF9000]/50'
                   }`}
                 >
                   <span
@@ -977,7 +977,7 @@ export function AdminBannerManagerPanel({
                       style={{ backgroundColor: themeOpt.swatchAccent }}
                     />
                   </span>
-                  <span className="font-bold text-[11px] text-[#172033] dark:text-slate-100 leading-tight">
+                  <span className="font-bold text-[11px] text-[#06142F] dark:text-white leading-tight">
                     {lang === 'bn' ? themeOpt.labelBn : themeOpt.labelEn}
                   </span>
                 </button>
@@ -987,7 +987,7 @@ export function AdminBannerManagerPanel({
         </div>
 
         {/* Title, Subtitle & Button Label */}
-        <div className="pt-4 border-t border-[#E6ECFA] dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div className="pt-4 border-t border-[#D5E0F2] dark:border-[#263752] grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
             <label className="block font-bold mb-1">
               {lang === 'bn' ? 'ব্যানার শিরোনাম (বাংলা)' : 'Banner Title (Bangla)'}
@@ -997,7 +997,7 @@ export function AdminBannerManagerPanel({
               value={draft.titleBn}
               onChange={(e) => setDraft((prev) => ({ ...prev, titleBn: e.target.value }))}
               placeholder="সব ডিজিটাল সার্ভিস এখন এক জায়গায়"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             />
           </div>
           <div>
@@ -1009,7 +1009,7 @@ export function AdminBannerManagerPanel({
               value={draft.titleEn}
               onChange={(e) => setDraft((prev) => ({ ...prev, titleEn: e.target.value }))}
               placeholder="All Digital Services Now in One Place"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             />
           </div>
           <div>
@@ -1021,7 +1021,7 @@ export function AdminBannerManagerPanel({
               value={draft.subtitleBn}
               onChange={(e) => setDraft((prev) => ({ ...prev, subtitleBn: e.target.value }))}
               placeholder="গেম টপ-আপ, অ্যাপস, গিফট কার্ড ও ডিজিটাল সার্ভিস সহজেই অর্ডার করুন।"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             />
           </div>
           <div>
@@ -1033,7 +1033,7 @@ export function AdminBannerManagerPanel({
               value={draft.subtitleEn}
               onChange={(e) => setDraft((prev) => ({ ...prev, subtitleEn: e.target.value }))}
               placeholder="Order game top-ups, apps, gift cards & digital services with ease."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             />
           </div>
           <div>
@@ -1045,7 +1045,7 @@ export function AdminBannerManagerPanel({
               value={draft.buttonTextBn}
               onChange={(e) => setDraft((prev) => ({ ...prev, buttonTextBn: e.target.value }))}
               placeholder="সার্ভিস দেখুন"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             />
           </div>
           <div>
@@ -1057,16 +1057,16 @@ export function AdminBannerManagerPanel({
               value={draft.buttonTextEn}
               onChange={(e) => setDraft((prev) => ({ ...prev, buttonTextEn: e.target.value }))}
               placeholder="View Services"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             />
           </div>
         </div>
 
         {/* Button Link / Action */}
-        <div className="pt-4 border-t border-[#E6ECFA] dark:border-slate-800 space-y-3">
+        <div className="pt-4 border-t border-[#D5E0F2] dark:border-[#263752] space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-sm font-extrabold text-[#172033] dark:text-slate-100 flex items-center gap-1.5">
-              <Link2 className="w-4 h-4 text-[#FF8500]" />
+            <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white flex items-center gap-1.5">
+              <Link2 className="w-4 h-4 text-[#FF9000]" />
               <span>{lang === 'bn' ? 'বাটন লিংক ও ক্লিক অ্যাকশন' : 'Button Link & Click Action'}</span>
             </h3>
             <button
@@ -1075,7 +1075,7 @@ export function AdminBannerManagerPanel({
               className={`px-3.5 py-2 rounded-xl font-bold inline-flex items-center gap-2 border transition-colors cursor-pointer ${
                 isClickable
                   ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400'
-                  : 'bg-[#F3F6FF] dark:bg-slate-800 border-[#E6ECFA] dark:border-slate-700 text-[#777777]'
+                  : 'bg-[#F5F8FD] dark:bg-[#0B1933] border-[#D5E0F2] dark:border-[#263752] text-[#52627A] dark:text-[#AAB4C5]'
               }`}
             >
               <MousePointerClick className="w-3.5 h-3.5" />
@@ -1092,7 +1092,7 @@ export function AdminBannerManagerPanel({
           </div>
 
           {isClickable && (
-            <div className="rounded-2xl bg-[#F8FAFF] dark:bg-slate-800/50 border border-[#E6ECFA] dark:border-slate-700 p-4 space-y-3">
+            <div className="rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] p-4 space-y-3">
               <div className="flex flex-wrap items-center gap-2">
                 {(['internal_route', 'external_url'] as HeroBannerLinkType[]).map((lt) => (
                   <button
@@ -1101,8 +1101,8 @@ export function AdminBannerManagerPanel({
                     onClick={() => setDraft((prev) => ({ ...prev, linkType: lt }))}
                     className={`px-3.5 py-1.5 rounded-xl font-bold cursor-pointer transition-colors ${
                       draft.linkType === lt
-                        ? 'bg-[#FF8500] text-white'
-                        : 'bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-700 text-[#5C6B84] dark:text-slate-300'
+                        ? 'bg-[#FF9000] text-white'
+                        : 'bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#52627A] dark:text-[#AAB4C5]'
                     }`}
                   >
                     {lt === 'internal_route'
@@ -1120,7 +1120,7 @@ export function AdminBannerManagerPanel({
                 <select
                   value={draft.ctaRoute || 'services'}
                   onChange={(e) => setDraft((prev) => ({ ...prev, ctaRoute: e.target.value as AppRoute }))}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-700 font-semibold"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] font-semibold text-[#06142F] dark:text-white"
                 >
                   {INTERNAL_ROUTE_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -1135,14 +1135,14 @@ export function AdminBannerManagerPanel({
                     value={draft.targetUrl || ''}
                     onChange={(e) => setDraft((prev) => ({ ...prev, targetUrl: e.target.value }))}
                     placeholder="https://example.com/promo"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
                   />
                   <label className="inline-flex items-center gap-2 font-semibold cursor-pointer">
                     <input
                       type="checkbox"
                       checked={Boolean(draft.openInNewTab)}
                       onChange={(e) => setDraft((prev) => ({ ...prev, openInNewTab: e.target.checked }))}
-                      className="accent-[#FF8500]"
+                      className="accent-[#FF9000]"
                     />
                     <span>{lang === 'bn' ? 'নতুন ট্যাবে খুলবে' : 'Open link in new tab'}</span>
                   </label>
@@ -1157,7 +1157,7 @@ export function AdminBannerManagerPanel({
           <button
             type="button"
             onClick={() => setShowMoreOptions((v) => !v)}
-            className="text-[11px] font-bold text-[#5C6B84] dark:text-slate-400 hover:text-[#FF8500] inline-flex items-center gap-1 cursor-pointer"
+            className="text-[11px] font-bold text-[#52627A] dark:text-[#AAB4C5] hover:text-[#FF9000] inline-flex items-center gap-1 cursor-pointer"
           >
             {showMoreOptions ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
             <span>
@@ -1168,7 +1168,7 @@ export function AdminBannerManagerPanel({
           </button>
 
           {showMoreOptions && (
-            <div className="mt-3 rounded-2xl bg-[#F8FAFF] dark:bg-slate-800/50 border border-[#E6ECFA] dark:border-slate-700 p-4 grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div className="mt-3 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] p-4 grid grid-cols-2 sm:grid-cols-3 gap-3">
               <div>
                 <label className="block font-bold mb-1">
                   {lang === 'bn' ? 'ডিভাইস' : 'Device Display'}
@@ -1178,7 +1178,7 @@ export function AdminBannerManagerPanel({
                   onChange={(e) =>
                     setDraft((prev) => ({ ...prev, deviceVisibility: e.target.value as HeroBannerDevice }))
                   }
-                  className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-700"
+                  className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
                 >
                   <option value="both">{lang === 'bn' ? 'সব ডিভাইস' : 'Desktop & Mobile'}</option>
                   <option value="desktop">{lang === 'bn' ? 'শুধু ডেস্কটপ' : 'Desktop Only'}</option>
@@ -1194,7 +1194,7 @@ export function AdminBannerManagerPanel({
                   min={1}
                   value={draft.sortOrder}
                   onChange={(e) => setDraft((prev) => ({ ...prev, sortOrder: Number(e.target.value) }))}
-                  className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+                  className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
                 />
               </div>
               <div>
@@ -1207,7 +1207,7 @@ export function AdminBannerManagerPanel({
                   max={20}
                   value={autoPlaySeconds}
                   onChange={(e) => setAutoPlaySeconds(Number(e.target.value))}
-                  className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+                  className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
                 />
               </div>
               <div>
@@ -1218,7 +1218,7 @@ export function AdminBannerManagerPanel({
                   type="date"
                   value={draft.startDate || ''}
                   onChange={(e) => setDraft((prev) => ({ ...prev, startDate: e.target.value }))}
-                  className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+                  className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
                 />
               </div>
               <div>
@@ -1229,7 +1229,7 @@ export function AdminBannerManagerPanel({
                   type="date"
                   value={draft.endDate || ''}
                   onChange={(e) => setDraft((prev) => ({ ...prev, endDate: e.target.value }))}
-                  className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+                  className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
                 />
               </div>
               <label className="flex items-center gap-2 font-bold cursor-pointer self-end pb-1.5">
@@ -1237,7 +1237,7 @@ export function AdminBannerManagerPanel({
                   type="checkbox"
                   checked={draft.enabled}
                   onChange={(e) => setDraft((prev) => ({ ...prev, enabled: e.target.checked }))}
-                  className="accent-[#FF8500] w-4 h-4"
+                  className="accent-[#FF9000] w-4 h-4"
                 />
                 <span>{lang === 'bn' ? 'ব্যানার চালু' : 'Banner Visible'}</span>
               </label>
@@ -1246,8 +1246,8 @@ export function AdminBannerManagerPanel({
         </div>
 
         {/* Sticky Save Footer */}
-        <div className="pt-4 border-t border-[#E6ECFA] dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[11px] text-[#777777] dark:text-slate-400">
+        <div className="pt-4 border-t border-[#D5E0F2] dark:border-[#263752] flex flex-wrap items-center justify-between gap-3">
+          <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
             {lang === 'bn'
               ? 'Save Banner চাপলে পরিবর্তনটি ডাটাবেজে সেভ হয়ে হোমপেজে দেখাবে।'
               : 'Clicking Save Banner persists changes and updates the homepage immediately.'}
@@ -1255,7 +1255,7 @@ export function AdminBannerManagerPanel({
           <button
             type="submit"
             disabled={saving || uploading}
-            className="px-6 py-2.5 rounded-xl dh-orange-gradient text-white font-extrabold inline-flex items-center gap-2 shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
+            className="px-6 py-2.5 rounded-xl dh-accent-gradient text-white font-extrabold inline-flex items-center gap-2 shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
           >
             <Save className="w-4 h-4" />
             <span>
@@ -1294,13 +1294,13 @@ export function AdminBannerManagerPanel({
       {bannerMode === 'ad_small' && (
         <div className="space-y-5">
           {/* Small Ad Banners List */}
-          <div className="rounded-3xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 sm:p-5 space-y-3 shadow-xs">
+          <div className="rounded-3xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 sm:p-5 space-y-3 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-sm sm:text-base font-extrabold text-[#172033] dark:text-slate-100">
+                <h2 className="text-sm sm:text-base font-extrabold text-[#06142F] dark:text-white">
                   {lang === 'bn' ? 'ছোট প্রোমো অ্যাড ব্যানার (৩২০×৫০)' : 'Small Promo Ad Banners (320×50)'}
                 </h2>
-                <p className="text-[11px] text-[#777777] dark:text-slate-400">
+                <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
                   {lang === 'bn'
                     ? 'হোমপেজ ও সার্ভিস পেজের নির্ধারিত স্লটে ৩২০×৫০ ব্যানার দেখান (সর্বোচ্চ ১০MB ছবি আপলোড সাপোর্টেড)'
                     : 'Manage compact 320×50 promotional ad banners across storefront slots (supports up to 10MB image upload)'}
@@ -1309,7 +1309,7 @@ export function AdminBannerManagerPanel({
               <button
                 type="button"
                 onClick={startNewAdBanner}
-                className="px-4 py-2 rounded-xl dh-orange-gradient text-white font-extrabold inline-flex items-center gap-1.5 shadow-sm hover:opacity-95 cursor-pointer"
+                className="px-4 py-2 rounded-xl dh-accent-gradient text-white font-extrabold inline-flex items-center gap-1.5 shadow-sm hover:opacity-95 cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>{lang === 'bn' ? 'নতুন অ্যাড ব্যানার' : 'New Ad Banner'}</span>
@@ -1326,15 +1326,15 @@ export function AdminBannerManagerPanel({
                       onClick={() => selectAdBanner(b)}
                       className={`rounded-2xl border p-3 flex items-center justify-between gap-2.5 transition-all cursor-pointer ${
                         selected
-                          ? 'border-[#FF8500] bg-[#FFF8F0] dark:bg-orange-950/20 ring-1 ring-[#FF8500]/40'
-                          : 'border-[#E6ECFA] dark:border-slate-800 bg-[#F8FAFF] dark:bg-slate-800/40 hover:border-[#FF8500]/50'
+                          ? 'border-[#FF9000] bg-[#FFF7EE] dark:bg-[#FF9000]/15 ring-1 ring-[#FF9000]/40'
+                          : 'border-[#D5E0F2] dark:border-[#263752] bg-[#F5F8FD] dark:bg-[#0B1933] hover:border-[#FF9000]/50'
                       } ${!b.enabled ? 'opacity-65' : ''}`}
                     >
                       <div className="min-w-0">
-                        <p className="font-extrabold text-[#172033] dark:text-slate-100 truncate">
+                        <p className="font-extrabold text-[#06142F] dark:text-white truncate">
                           {lang === 'bn' ? b.titleBn || b.titleEn : b.titleEn || b.titleBn}
                         </p>
-                        <p className="text-[10px] font-mono-num text-[#777777] dark:text-slate-400 truncate">
+                        <p className="text-[10px] font-mono-num text-[#52627A] dark:text-[#AAB4C5] truncate">
                           Slot: {b.slot} · {b.enabled ? 'Active' : 'Hidden'}
                         </p>
                       </div>
@@ -1351,8 +1351,8 @@ export function AdminBannerManagerPanel({
                           }}
                           className={`w-7 h-7 rounded-lg border flex items-center justify-center cursor-pointer ${
                             b.enabled
-                              ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 text-emerald-600'
-                              : 'bg-white dark:bg-slate-900 border-[#E6ECFA] text-[#777777]'
+                              ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-600'
+                              : 'bg-white dark:bg-[#192943] border-[#D5E0F2] dark:border-[#263752] text-[#52627A] dark:text-[#AAB4C5]'
                           }`}
                         >
                           {b.enabled ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
@@ -1360,7 +1360,7 @@ export function AdminBannerManagerPanel({
                         <button
                           type="button"
                           onClick={() => setAdDeleteTarget(b)}
-                          className="w-7 h-7 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 text-[#DC2626] flex items-center justify-center cursor-pointer"
+                          className="w-7 h-7 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-[#DC2626] flex items-center justify-center cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -1373,13 +1373,13 @@ export function AdminBannerManagerPanel({
           </div>
 
           {/* 320x50 Live Preview & Upload */}
-          <div className="rounded-3xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-5 space-y-4">
+          <div className="rounded-3xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="text-sm font-extrabold text-[#172033] dark:text-slate-100">
+                <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white">
                   {lang === 'bn' ? '৩২০×৫০ লাইভ প্রিভিউ' : '320×50 Live Banner Preview'}
                 </h3>
-                <p className="text-[11px] text-[#777777] dark:text-slate-400">
+                <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
                   {lang === 'bn'
                     ? 'আপলোড করা ছবি স্বয়ংক্রিয়ভাবে ৬৪০×১০০ (৩২০×৫০ রেটিনা) WebP-তে ক্রপ ও অপ্টিমাইজ হবে'
                     : 'Uploaded images auto-optimize cleanly to crisp 640×100 Retina WebP (320×50 ratio)'}
@@ -1389,7 +1389,7 @@ export function AdminBannerManagerPanel({
                 type="button"
                 disabled={adUploading}
                 onClick={() => adFileInputRef.current?.click()}
-                className="px-4 py-2 rounded-xl dh-orange-gradient text-white font-bold inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 rounded-xl dh-accent-gradient text-white font-bold inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer"
               >
                 <Upload className="w-3.5 h-3.5" />
                 <span>
@@ -1403,22 +1403,22 @@ export function AdminBannerManagerPanel({
             </div>
 
             {(adUploading || adUploadProgress > 0) && (
-              <div className="rounded-2xl bg-[#FFF8F0] dark:bg-orange-950/20 border border-[#FF8500]/30 p-3 space-y-1.5">
-                <div className="flex items-center justify-between text-[11px] font-bold">
+              <div className="rounded-2xl bg-[#FFF7EE] dark:bg-[#FF9000]/15 border border-[#FF9000]/30 p-3 space-y-1.5">
+                <div className="flex items-center justify-between text-[11px] font-bold text-[#06142F] dark:text-white">
                   <span>{adUploadStage || 'Processing...'}</span>
-                  <span className="font-mono-num text-[#FF8500]">{adUploadProgress}%</span>
+                  <span className="font-mono-num text-[#FF9000]">{adUploadProgress}%</span>
                 </div>
-                <div className="w-full h-2 rounded-full bg-[#E6ECFA] dark:bg-slate-800 overflow-hidden">
+                <div className="w-full h-2 rounded-full bg-[#D5E0F2] dark:bg-[#0B1933] overflow-hidden">
                   <div
-                    className="h-full rounded-full dh-orange-gradient transition-all duration-200"
+                    className="h-full rounded-full dh-accent-gradient transition-all duration-200"
                     style={{ width: `${Math.max(4, adUploadProgress)}%` }}
                   />
                 </div>
               </div>
             )}
 
-            <div className="p-4 rounded-2xl bg-[#F3F6FF] dark:bg-slate-800/60 border border-[#E6ECFA] dark:border-slate-700 flex flex-col items-center gap-2">
-              <div className="w-[320px] h-[50px] max-w-full rounded-xl overflow-hidden border border-[#FF8500]/40 bg-[#172033] flex items-center justify-between shadow-sm">
+            <div className="p-4 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex flex-col items-center gap-2">
+              <div className="w-[320px] h-[50px] max-w-full rounded-xl overflow-hidden border border-[#FF9000]/40 bg-[#06142F] flex items-center justify-between shadow-sm">
                 {adDraft.imageUrl ? (
                   <img
                     src={adDraft.imageUrl}
@@ -1428,18 +1428,18 @@ export function AdminBannerManagerPanel({
                 ) : (
                   <div className="w-full h-full px-3 flex items-center justify-between text-white">
                     <span className="text-[11px] font-bold truncate">{adDraft.titleEn || '320×50 Ad Banner'}</span>
-                    <span className="px-2 py-0.5 rounded bg-[#FF8500] text-[10px] font-extrabold shrink-0">OPEN</span>
+                    <span className="px-2 py-0.5 rounded bg-[#FF9000] text-[10px] font-extrabold shrink-0">OPEN</span>
                   </div>
                 )}
               </div>
-              <span className="text-[10px] font-mono-num text-[#777777]">Exact 320×50 px Preview Frame</span>
+              <span className="text-[10px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">Exact 320×50 px Preview Frame</span>
             </div>
           </div>
 
           {/* 320x50 Form */}
           <form
             onSubmit={handleSaveAdBanner}
-            className="rounded-3xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-5 space-y-4"
+            className="rounded-3xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-5 space-y-4"
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
@@ -1447,7 +1447,7 @@ export function AdminBannerManagerPanel({
                 <select
                   value={adDraft.slot}
                   onChange={(e) => setAdDraft((prev) => ({ ...prev, slot: e.target.value as BannerSlot }))}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-semibold"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-semibold text-[#06142F] dark:text-white"
                 >
                   {AD_SLOT_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -1464,7 +1464,7 @@ export function AdminBannerManagerPanel({
                   value={adDraft.targetUrl}
                   onChange={(e) => setAdDraft((prev) => ({ ...prev, targetUrl: e.target.value }))}
                   placeholder="https://..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
                 />
               </div>
               <div>
@@ -1474,7 +1474,7 @@ export function AdminBannerManagerPanel({
                   required
                   value={adDraft.titleEn}
                   onChange={(e) => setAdDraft((prev) => ({ ...prev, titleEn: e.target.value }))}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
                 />
               </div>
               <div>
@@ -1483,7 +1483,7 @@ export function AdminBannerManagerPanel({
                   type="text"
                   value={adDraft.titleBn}
                   onChange={(e) => setAdDraft((prev) => ({ ...prev, titleBn: e.target.value }))}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
                 />
               </div>
               <div>
@@ -1493,7 +1493,7 @@ export function AdminBannerManagerPanel({
                   value={adDraft.imageUrl || ''}
                   onChange={(e) => setAdDraft((prev) => ({ ...prev, imageUrl: e.target.value }))}
                   placeholder="/api/media/..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
                 />
               </div>
               <div className="flex items-end gap-4 pb-1">
@@ -1504,7 +1504,7 @@ export function AdminBannerManagerPanel({
                     min={1}
                     value={adDraft.sortOrder}
                     onChange={(e) => setAdDraft((prev) => ({ ...prev, sortOrder: Number(e.target.value) }))}
-                    className="w-full px-3.5 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+                    className="w-full px-3.5 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
                   />
                 </div>
                 <label className="inline-flex items-center gap-2 font-bold cursor-pointer pb-2">
@@ -1512,18 +1512,18 @@ export function AdminBannerManagerPanel({
                     type="checkbox"
                     checked={adDraft.enabled}
                     onChange={(e) => setAdDraft((prev) => ({ ...prev, enabled: e.target.checked }))}
-                    className="accent-[#FF8500] w-4 h-4"
+                    className="accent-[#FF9000] w-4 h-4"
                   />
                   <span>Enabled</span>
                 </label>
               </div>
             </div>
 
-            <div className="flex justify-end pt-2 border-t border-[#E6ECFA] dark:border-slate-800">
+            <div className="flex justify-end pt-2 border-t border-[#D5E0F2] dark:border-[#263752]">
               <button
                 type="submit"
                 disabled={adSaving || adUploading}
-                className="px-6 py-2.5 rounded-xl dh-orange-gradient text-white font-extrabold inline-flex items-center gap-2 shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
+                className="px-6 py-2.5 rounded-xl dh-accent-gradient text-white font-extrabold inline-flex items-center gap-2 shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
               >
                 <Save className="w-4 h-4" />
                 <span>{adSaving ? 'Saving...' : 'Save Ad Banner'}</span>

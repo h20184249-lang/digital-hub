@@ -70,30 +70,30 @@ export function ConfirmDialog({
       ? 'bg-[#DC2626] hover:bg-red-700 text-white'
       : tone === 'warning'
         ? 'bg-amber-600 hover:bg-amber-700 text-white'
-        : 'bg-[#FF8500] hover:bg-[#e57600] text-white';
+        : 'bg-[#FF9000] hover:bg-[#FFAA24] text-white';
 
   const iconBgClasses =
     tone === 'danger'
       ? 'bg-red-50 dark:bg-red-950/50 text-[#DC2626]'
       : tone === 'warning'
         ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400'
-        : 'bg-[#FFF3E5] dark:bg-orange-950/50 text-[#FF8500]';
+        : 'bg-[#FFF7EE] dark:bg-[#FF9000]/15 text-[#FF9000]';
 
   return (
-    <div className="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+    <div className="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-[#06142F]/75 backdrop-blur-xs">
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 shadow-2xl overflow-hidden"
+        className="w-full max-w-md rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] shadow-2xl overflow-hidden"
       >
-        <div className="p-5 flex items-start justify-between gap-3 border-b border-[#E6ECFA] dark:border-slate-800">
+        <div className="p-5 flex items-start justify-between gap-3 border-b border-[#D5E0F2] dark:border-[#263752]">
           <div className="flex items-start gap-3">
             <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${iconBgClasses}`}>
               {tone === 'danger' ? <ShieldAlert className="w-5 h-5" /> : <AlertTriangle className="w-5 h-5" />}
             </div>
             <div>
-              <h3 className="text-base font-extrabold text-[#172033] dark:text-slate-100">{title}</h3>
-              <p className="text-xs text-[#777777] dark:text-slate-400 mt-1 leading-relaxed">{description}</p>
+              <h3 className="text-base font-extrabold text-[#06142F] dark:text-white">{title}</h3>
+              <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] mt-1 leading-relaxed">{description}</p>
             </div>
           </div>
           <button
@@ -101,7 +101,7 @@ export function ConfirmDialog({
             disabled={busy}
             onClick={onCancel}
             aria-label="Close"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="p-1.5 rounded-lg text-[#52627A] dark:text-[#AAB4C5] hover:text-[#06142F] dark:hover:text-white hover:bg-[#F5F8FD] dark:hover:bg-[#0B1933]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -109,7 +109,7 @@ export function ConfirmDialog({
 
         {showReasonInput && (
           <div className="p-5 pb-0 space-y-1.5">
-            <label className="block text-xs font-bold text-[#172033] dark:text-slate-200">
+            <label className="block text-xs font-bold text-[#06142F] dark:text-white">
               {reasonLabel || (lang === 'bn' ? 'কারণ / নোট' : 'Reason / Audit Note')}
               {requireReason && <span className="text-[#DC2626] ml-1">*</span>}
             </label>
@@ -124,7 +124,7 @@ export function ConfirmDialog({
                 reasonPlaceholder ||
                 (lang === 'bn' ? 'অডিট লগের জন্য কারণ লিখুন...' : 'Enter reason for audit log...')
               }
-              className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-xs text-[#172033] dark:text-slate-100 focus:outline-none focus:border-[#FF8500]"
+              className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
             />
             {error && <p className="text-[11px] font-bold text-[#DC2626]">{error}</p>}
           </div>
@@ -135,7 +135,7 @@ export function ConfirmDialog({
             type="button"
             disabled={busy}
             onClick={onCancel}
-            className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-[#172033] dark:text-slate-200 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-50"
+            className="px-4 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-[#AAB4C5] text-xs font-bold hover:border-[#FF9000] disabled:opacity-50"
           >
             {cancelLabel || (lang === 'bn' ? 'বাতিল' : 'Cancel')}
           </button>

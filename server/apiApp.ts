@@ -234,8 +234,10 @@ export function createApiApp(): express.Express {
   };
 
   app.use('/api/payments', applyApiRateLimit('payments', 40, 60000));
+  app.use('/api/orders', applyApiRateLimit('orders', 40, 60000));
   app.use('/api/auth', applyApiRateLimit('auth', 60, 60000));
   app.use('/api/admin', applyApiRateLimit('admin', 180, 60000));
+  app.use('/api', applyApiRateLimit('general', 320, 60000));
 
   app.get('/api/health', (_req, res) => {
     res.json({

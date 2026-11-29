@@ -394,7 +394,7 @@ export function AdminDashboard({
   if (serverVerifiedAdmin === null) {
     return (
       <div className="min-h-screen flex items-center justify-center p-6">
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 px-6 py-5 text-xs font-bold text-[#777777]">
+        <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] px-6 py-5 text-xs font-bold text-[#52627A] dark:text-[#AAB4C5]">
           {lang === 'bn' ? 'সার্ভার অ্যাডমিন অনুমতি যাচাই করা হচ্ছে...' : 'Verifying server-side Super Admin session...'}
         </div>
       </div>
@@ -404,14 +404,14 @@ export function AdminDashboard({
   if (!user || !isAdmin || !serverVerifiedAdmin) {
     return (
       <div className="min-h-[80vh] flex items-center justify-center p-6">
-        <div className="max-w-md w-full rounded-3xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-8 text-center space-y-4">
+        <div className="max-w-md w-full rounded-3xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-8 text-center space-y-4">
           <div className="w-12 h-12 rounded-2xl bg-red-50 dark:bg-red-950/50 text-[#DC2626] flex items-center justify-center mx-auto">
             <ShieldAlert className="w-6 h-6" />
           </div>
-          <h2 className="text-lg font-extrabold text-[#172033] dark:text-slate-100">
+          <h2 className="text-lg font-extrabold text-[#06142F] dark:text-white">
             {lang === 'bn' ? 'অ্যাডমিন অনুমতি নেই' : 'Restricted Super Admin Area'}
           </h2>
-          <p className="text-xs text-[#777777] dark:text-slate-400">
+          <p className="text-xs text-[#52627A] dark:text-[#AAB4C5]">
             {lang === 'bn'
               ? 'এই ড্যাশবোর্ড শুধুমাত্র সার্ভার-ভেরিফায়েড সুপার অ্যাডমিনের জন্য সংরক্ষিত।'
               : 'This dashboard requires a server-verified Super Admin or Admin session.'}
@@ -420,7 +420,7 @@ export function AdminDashboard({
             <button
               type="button"
               onClick={onBackToStore}
-              className="px-4 py-2 rounded-xl dh-orange-gradient text-white text-xs font-bold"
+              className="px-4 py-2 rounded-xl dh-accent-gradient text-white text-xs font-bold"
             >
               {lang === 'bn' ? 'হোমপেজে ফিরে যান' : 'Return to Storefront'}
             </button>
@@ -536,12 +536,12 @@ export function AdminDashboard({
         }}
         className={`w-full px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition-colors ${
           active
-            ? 'bg-[#FF8500] text-white shadow-xs'
-            : 'text-[#172033] dark:text-slate-300 hover:bg-[#F3F6FF] dark:hover:bg-slate-800'
+            ? 'bg-[#FF9000] text-white shadow-xs'
+            : 'text-[#06142F] dark:text-[#AAB4C5] hover:bg-[#F5F8FD] dark:hover:bg-[#192943] dark:hover:text-white'
         }`}
       >
         <span className="flex items-center gap-2.5 min-w-0">
-          <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-slate-500 dark:text-slate-400'}`} />
+          <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-[#52627A] dark:text-[#AAB4C5]'}`} />
           <span className="truncate">{lang === 'bn' ? item.labelBn : item.label}</span>
         </span>
         {item.badge !== undefined && item.badge > 0 && (
@@ -549,7 +549,7 @@ export function AdminDashboard({
             className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono-num font-extrabold ${
               active
                 ? 'bg-white/20 text-white'
-                : 'bg-[#FFF3E5] dark:bg-orange-950/50 text-[#FF8500]'
+                : 'bg-[#FFF7EE] dark:bg-[#FF9000]/15 text-[#FF9000]'
             }`}
           >
             {item.badge}
@@ -561,28 +561,28 @@ export function AdminDashboard({
 
   const renderSidebarNav = () => (
     <div className="flex flex-col h-full">
-      <div className="px-4 py-4 border-b border-[#E6ECFA] dark:border-slate-800 flex items-center justify-between gap-2">
+      <div className="px-4 py-4 border-b border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between gap-2">
         <DigitalHubLogo compact siteName={settings.siteName} logoUrl={settings.logoUrl} />
         <button
           type="button"
           onClick={() => setMobileMenuOpen(false)}
-          className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+          className="lg:hidden p-1.5 rounded-lg text-[#52627A] dark:text-[#AAB4C5] hover:bg-[#F5F8FD] dark:hover:bg-[#192943]"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
 
       {/* Super Admin Identity Strip */}
-      <div className="px-4 py-3 border-b border-[#E6ECFA] dark:border-slate-800 bg-[#F8FAFF] dark:bg-slate-800/40">
+      <div className="px-4 py-3 border-b border-[#D5E0F2] dark:border-[#263752] bg-[#F5F8FD] dark:bg-[#192943]/60">
         <div className="flex items-center gap-2">
-          <span className="w-8 h-8 rounded-xl bg-[#172033] dark:bg-[#FF8500] text-white flex items-center justify-center font-extrabold text-xs shrink-0">
+          <span className="w-8 h-8 rounded-xl bg-[#06142F] dark:bg-[#FF9000] text-white flex items-center justify-center font-extrabold text-xs shrink-0">
             <Shield className="w-4 h-4" />
           </span>
           <div className="min-w-0">
-            <p className="text-xs font-extrabold text-[#172033] dark:text-slate-100 truncate">
+            <p className="text-xs font-extrabold text-[#06142F] dark:text-white truncate">
               {user.role === 'super_admin' ? 'Super Admin' : 'Administrator'}
             </p>
-            <p className="text-[10px] font-mono-num text-[#777777] dark:text-slate-400 truncate">
+            <p className="text-[10px] font-mono-num text-[#52627A] dark:text-[#AAB4C5] truncate">
               {user.email || user.phone}
             </p>
           </div>
@@ -591,13 +591,13 @@ export function AdminDashboard({
 
       {/* Primary 14 Sections + Finance & System Operations + Logout */}
       <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-0.5">
-        <p className="px-3 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-[#777777] dark:text-slate-500">
+        <p className="px-3 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-[#52627A] dark:text-[#AAB4C5]">
           {lang === 'bn' ? 'প্রধান কন্ট্রোল' : 'Management & Analytics'}
         </p>
         {primaryNavItems.map(renderNavButton)}
 
-        <div className="pt-3 mt-2 border-t border-[#E6ECFA] dark:border-slate-800 space-y-0.5">
-          <p className="px-3 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-[#777777] dark:text-slate-500">
+        <div className="pt-3 mt-2 border-t border-[#D5E0F2] dark:border-[#263752] space-y-0.5">
+          <p className="px-3 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-[#52627A] dark:text-[#AAB4C5]">
             {lang === 'bn' ? 'ফিন্যান্স ও সিস্টেম' : 'Finance & System'}
           </p>
           {financeOpsNavItems.map(renderNavButton)}
@@ -610,8 +610,8 @@ export function AdminDashboard({
             }}
             className={`w-full px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition-colors ${
               section === 'storefront'
-                ? 'bg-[#FF8500] text-white'
-                : 'text-[#172033] dark:text-slate-300 hover:bg-[#F3F6FF] dark:hover:bg-slate-800'
+                ? 'bg-[#FF9000] text-white'
+                : 'text-[#06142F] dark:text-[#AAB4C5] hover:bg-[#F5F8FD] dark:hover:bg-[#192943] dark:hover:text-white'
             }`}
           >
             <span className="flex items-center gap-2.5">
@@ -634,20 +634,20 @@ export function AdminDashboard({
   );
 
   return (
-    <div className="min-h-screen flex bg-[#F3F6FF] dark:bg-slate-950 text-[#172033] dark:text-slate-100">
+    <div className="min-h-screen flex bg-[#F5F8FD] dark:bg-[#06142F] text-[#06142F] dark:text-white">
       {/* Desktop Fixed Sidebar */}
-      <aside className="hidden lg:block w-[264px] shrink-0 bg-white dark:bg-slate-900 border-r border-[#E6ECFA] dark:border-slate-800 sticky top-0 h-screen">
+      <aside className="hidden lg:block w-[264px] shrink-0 bg-white dark:bg-[#0B1933] border-r border-[#D5E0F2] dark:border-[#263752] sticky top-0 h-screen">
         {renderSidebarNav()}
       </aside>
 
       {/* Mobile Drawer Sidebar */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="w-[270px] max-w-[82vw] bg-white dark:bg-slate-900 h-full shadow-2xl border-r border-[#E6ECFA] dark:border-slate-800">
+          <div className="w-[270px] max-w-[82vw] bg-white dark:bg-[#0B1933] h-full shadow-2xl border-r border-[#D5E0F2] dark:border-[#263752]">
             {renderSidebarNav()}
           </div>
           <div
-            className="flex-1 bg-slate-950/50 backdrop-blur-xs"
+            className="flex-1 bg-[#06142F]/70 backdrop-blur-xs"
             onClick={() => setMobileMenuOpen(false)}
           />
         </div>
@@ -656,18 +656,18 @@ export function AdminDashboard({
       {/* Workspace Main Column */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Sticky Top Admin Toolbar */}
-        <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-[#E6ECFA] dark:border-slate-800 px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#0B1933]/95 backdrop-blur-md border-b border-[#D5E0F2] dark:border-[#263752] px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 text-[#172033] dark:text-slate-200"
+              className="lg:hidden p-2 rounded-xl bg-[#F5F8FD] dark:bg-[#192943] text-[#06142F] dark:text-white"
               aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
             </button>
             <div className="min-w-0">
-              <h1 className="text-base sm:text-lg font-extrabold text-[#172033] dark:text-slate-100 truncate">
+              <h1 className="text-base sm:text-lg font-extrabold text-[#06142F] dark:text-white truncate">
                 {lang === 'bn' ? activeNavMeta.labelBn : activeNavMeta.label}
               </h1>
               {settings.maintenanceMode && (
@@ -705,7 +705,7 @@ export function AdminDashboard({
               className={`px-2.5 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                 settings.maintenanceMode
                   ? 'bg-red-600 border-red-500 text-white'
-                  : 'bg-[#F3F6FF] dark:bg-slate-800 border-[#E6ECFA] dark:border-slate-700 text-[#172033] dark:text-slate-200 hover:border-[#FF8500]'
+                  : 'bg-[#F5F8FD] dark:bg-[#192943] border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white hover:border-[#FF9000]'
               }`}
             >
               <Wrench className="w-3.5 h-3.5" />
@@ -717,9 +717,9 @@ export function AdminDashboard({
             <button
               type="button"
               onClick={() => void handleRefresh()}
-              className="px-3 py-1.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-xs font-bold inline-flex items-center gap-1.5 hover:border-[#FF8500]"
+              className="px-3 py-1.5 rounded-xl bg-[#F5F8FD] dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold inline-flex items-center gap-1.5 hover:border-[#FF9000]"
             >
-              <RefreshCw className={`w-3.5 h-3.5 text-[#FF8500] ${refreshing ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 text-[#FF9000] ${refreshing ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">{lang === 'bn' ? 'রিফ্রেশ' : 'Refresh'}</span>
             </button>
 
@@ -727,7 +727,7 @@ export function AdminDashboard({
               <button
                 type="button"
                 onClick={() => setLang(lang === 'bn' ? 'en' : 'bn')}
-                className="px-2.5 py-1.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-xs font-bold"
+                className="px-2.5 py-1.5 rounded-xl bg-[#F5F8FD] dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold"
               >
                 {lang === 'bn' ? 'EN' : 'বাংলা'}
               </button>
@@ -738,7 +738,7 @@ export function AdminDashboard({
                 type="button"
                 onClick={onToggleTheme}
                 aria-label="Toggle theme"
-                className="p-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-[#172033] dark:text-amber-300"
+                className="p-2 rounded-xl bg-[#F5F8FD] dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-[#FFAA24]"
               >
                 {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
               </button>
@@ -748,7 +748,7 @@ export function AdminDashboard({
               <button
                 type="button"
                 onClick={onBackToStore}
-                className="px-3 py-1.5 rounded-xl bg-[#172033] dark:bg-slate-800 text-white text-xs font-bold inline-flex items-center gap-1.5 hover:bg-[#FF8500] transition-colors"
+                className="px-3 py-1.5 rounded-xl bg-[#06142F] dark:bg-[#192943] border border-[#263752] text-white text-xs font-bold inline-flex items-center gap-1.5 hover:bg-[#FF9000] hover:border-[#FF9000] transition-colors"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span className="hidden md:inline">{lang === 'bn' ? 'স্টোরফ্রন্ট' : 'Storefront'}</span>
@@ -825,16 +825,16 @@ export function AdminDashboard({
                       key={card.id}
                       type="button"
                       onClick={() => setSection(card.id)}
-                      className="text-left rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-3.5 hover:border-[#FF8500] hover:shadow-sm transition-all flex items-center gap-2.5 cursor-pointer"
+                      className="text-left rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-3.5 hover:border-[#FF9000] hover:shadow-sm transition-all flex items-center gap-2.5 cursor-pointer"
                     >
-                      <div className="w-9 h-9 rounded-xl bg-[#FFF3E5] dark:bg-orange-950/40 text-[#FF8500] flex items-center justify-center shrink-0">
+                      <div className="w-9 h-9 rounded-xl bg-[#FFF7EE] dark:bg-[#FF9000]/15 text-[#FF9000] flex items-center justify-center shrink-0">
                         <CardIcon className="w-4 h-4" />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs font-extrabold text-[#172033] dark:text-slate-100 truncate">
+                        <p className="text-xs font-extrabold text-[#06142F] dark:text-white truncate">
                           {card.title}
                         </p>
-                        <p className="text-[10px] text-[#777777] dark:text-slate-400 truncate font-mono-num">
+                        <p className="text-[10px] text-[#52627A] dark:text-[#AAB4C5] truncate font-mono-num">
                           {card.sub}
                         </p>
                       </div>
@@ -850,7 +850,7 @@ export function AdminDashboard({
                     label: lang === 'bn' ? 'মোট নিবন্ধিত ইউজার' : 'Total Registered Users',
                     val: kpis.totalUsers.toLocaleString(),
                     sub: `${kpis.activeUsers} active · ${kpis.suspendedUsers} suspended`,
-                    tone: 'text-[#172033] dark:text-slate-100',
+                    tone: 'text-[#06142F] dark:text-white',
                     target: 'users' as AdminSection,
                   },
                   {
@@ -864,7 +864,7 @@ export function AdminDashboard({
                     label: lang === 'bn' ? 'মোট অর্ডার ও নতুন অর্ডার' : 'Total Orders / New Orders',
                     val: `${orders.length.toLocaleString()} (${kpis.newOrders} new)`,
                     sub: `${kpis.pendingOrders} pending · ${kpis.completedOrders} completed`,
-                    tone: 'text-[#FF8500]',
+                    tone: 'text-[#FF9000]',
                     target: 'orders' as AdminSection,
                   },
                   {
@@ -878,28 +878,28 @@ export function AdminDashboard({
                     label: lang === 'bn' ? 'মোট ইউজার ব্যালেন্স' : 'Total User Balances',
                     val: `৳${kpis.totalWalletBalance.toLocaleString()}`,
                     sub: `${kpis.pendingDeposits} pending deposit(s)`,
-                    tone: 'text-[#FF8500]',
+                    tone: 'text-[#FF9000]',
                     target: 'wallets' as AdminSection,
                   },
                   {
                     label: lang === 'bn' ? 'ডেইলি লগইন ক্লেইম (আজ / মোট)' : 'Daily Reward Claims (Today / Total)',
                     val: `${liveAnalytics?.kpis.todayDailyRewardClaims ?? 0} / ${liveAnalytics?.kpis.totalDailyRewardClaims ?? 0}`,
                     sub: `${(liveAnalytics?.kpis.totalDailyRewardCoins ?? 0).toLocaleString()} coins distributed`,
-                    tone: 'text-indigo-600 dark:text-indigo-400',
+                    tone: 'text-[#FFAA24]',
                     target: 'coins' as AdminSection,
                   },
                   {
                     label: lang === 'bn' ? 'পেন্ডিং ও পেইড উইথড্রয়াল' : 'Pending / Paid Withdrawals',
                     val: `${kpis.pendingWithdrawalCount} / ৳${kpis.paidWithdrawalAmount.toLocaleString()}`,
                     sub: `৳${kpis.pendingWithdrawalAmount.toLocaleString()} awaiting payout`,
-                    tone: 'text-amber-600 dark:text-amber-400',
+                    tone: 'text-[#FF9000]',
                     target: 'withdrawals' as AdminSection,
                   },
                   {
                     label: lang === 'bn' ? 'বিজ্ঞাপন ভিউ ও ক্লিক' : 'Ad Views / Clicks',
                     val: `${kpis.adImpressions.toLocaleString()} / ${kpis.adClicks.toLocaleString()}`,
                     sub: `CTR ${adAnalytics?.ctr ?? 0}% · ${kpis.totalReferrals} referrals`,
-                    tone: 'text-[#172033] dark:text-slate-100',
+                    tone: 'text-[#06142F] dark:text-white',
                     target: 'advertisements' as AdminSection,
                   },
                 ].map((kpi) => (
@@ -907,13 +907,13 @@ export function AdminDashboard({
                     key={kpi.label}
                     type="button"
                     onClick={() => setSection(kpi.target)}
-                    className="text-left rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 hover:border-[#FF8500] transition-colors"
+                    className="text-left rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 hover:border-[#FF9000] transition-colors"
                   >
-                    <p className="text-[11px] font-semibold text-[#777777] dark:text-slate-400">{kpi.label}</p>
+                    <p className="text-[11px] font-semibold text-[#52627A] dark:text-[#AAB4C5]">{kpi.label}</p>
                     <p className={`text-xl sm:text-2xl font-extrabold font-mono-num mt-1 ${kpi.tone}`}>
                       {kpi.val}
                     </p>
-                    <p className="text-[11px] text-[#777777] dark:text-slate-400 mt-1 truncate">{kpi.sub}</p>
+                    <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] mt-1 truncate">{kpi.sub}</p>
                   </button>
                 ))}
               </div>
@@ -925,10 +925,10 @@ export function AdminDashboard({
                     <button
                       type="button"
                       onClick={() => setSection('live_visitors')}
-                      className="text-left rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 px-4 py-3 flex items-center justify-between gap-2 hover:border-[#FF8500]"
+                      className="text-left rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] px-4 py-3 flex items-center justify-between gap-2 hover:border-[#FF9000]"
                     >
                       <div>
-                        <p className="text-[11px] font-semibold text-[#777777] dark:text-slate-400">
+                        <p className="text-[11px] font-semibold text-[#52627A] dark:text-[#AAB4C5]">
                           {lang === 'bn' ? 'অনলাইন ভিজিটর (৫ মি.)' : 'Live Visitors (5m)'}
                         </p>
                         <p className="text-lg font-extrabold font-mono-num text-emerald-600 dark:text-emerald-400">
@@ -940,14 +940,14 @@ export function AdminDashboard({
                     <button
                       type="button"
                       onClick={() => setSection('analytics')}
-                      className="text-left rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 px-4 py-3 hover:border-[#FF8500]"
+                      className="text-left rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] px-4 py-3 hover:border-[#FF9000]"
                     >
-                      <p className="text-[11px] font-semibold text-[#777777] dark:text-slate-400">
+                      <p className="text-[11px] font-semibold text-[#52627A] dark:text-[#AAB4C5]">
                         {lang === 'bn' ? 'আজ বনাম গতকাল ভিজিটর' : 'Today vs Yesterday Visitors'}
                       </p>
-                      <p className="text-lg font-extrabold font-mono-num text-[#172033] dark:text-slate-100">
+                      <p className="text-lg font-extrabold font-mono-num text-[#06142F] dark:text-white">
                         {(liveAnalytics.overview?.visitorsToday ?? 0).toLocaleString()}
-                        <span className="text-xs font-semibold text-[#777777] ml-1.5">
+                        <span className="text-xs font-semibold text-[#52627A] dark:text-[#AAB4C5] ml-1.5">
                           / {(liveAnalytics.overview?.visitorsYesterday ?? 0).toLocaleString()} yest.
                         </span>
                       </p>
@@ -955,14 +955,14 @@ export function AdminDashboard({
                     <button
                       type="button"
                       onClick={() => setSection('content_stats')}
-                      className="text-left rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 px-4 py-3 hover:border-[#FF8500]"
+                      className="text-left rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] px-4 py-3 hover:border-[#FF9000]"
                     >
-                      <p className="text-[11px] font-semibold text-[#777777] dark:text-slate-400">
+                      <p className="text-[11px] font-semibold text-[#52627A] dark:text-[#AAB4C5]">
                         {lang === 'bn' ? 'ডাউনলোড ক্লিক (মোট / আজ)' : 'Download Clicks (Total / Today)'}
                       </p>
-                      <p className="text-lg font-extrabold font-mono-num text-[#FF8500]">
+                      <p className="text-lg font-extrabold font-mono-num text-[#FF9000]">
                         {liveAnalytics.kpis.totalDownloads.toLocaleString()}
-                        <span className="text-xs font-semibold text-[#777777] ml-1.5">
+                        <span className="text-xs font-semibold text-[#52627A] dark:text-[#AAB4C5] ml-1.5">
                           ({liveAnalytics.kpis.todayDownloads} today)
                         </span>
                       </p>
@@ -970,28 +970,28 @@ export function AdminDashboard({
                     <button
                       type="button"
                       onClick={() => setSection('support')}
-                      className="text-left rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 px-4 py-3 hover:border-[#FF8500]"
+                      className="text-left rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] px-4 py-3 hover:border-[#FF9000]"
                     >
-                      <p className="text-[11px] font-semibold text-[#777777] dark:text-slate-400">
+                      <p className="text-[11px] font-semibold text-[#52627A] dark:text-[#AAB4C5]">
                         {lang === 'bn' ? 'ওপেন সাপোর্ট টিকেট' : 'Pending Support Tickets'}
                       </p>
-                      <p className="text-lg font-extrabold font-mono-num text-[#172033] dark:text-slate-100">
+                      <p className="text-lg font-extrabold font-mono-num text-[#06142F] dark:text-white">
                         {liveAnalytics.kpis.pendingTickets.toLocaleString()}
                       </p>
                     </button>
                   </div>
 
                   {/* Quick Jump Bar + Catalog Inventory Summary */}
-                  <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
                     <div className="flex flex-wrap items-center gap-4 font-mono-num">
                       <span>
-                        Apps: <strong className="text-[#FF8500]">{liveApps.length}</strong>
+                        Apps: <strong className="text-[#FF9000]">{liveApps.length}</strong>
                       </span>
                       <span>
-                        Games: <strong className="text-violet-600 dark:text-violet-400">{displayGames.length}</strong>
+                        Games: <strong className="text-[#FFAA24]">{displayGames.length}</strong>
                       </span>
                       <span>
-                        Services: <strong className="text-[#172033] dark:text-slate-100">{products.length}</strong>
+                        Services: <strong className="text-[#06142F] dark:text-white">{products.length}</strong>
                       </span>
                       {liveAnalytics.comparisonSummary && (
                         <span>
@@ -1024,7 +1024,7 @@ export function AdminDashboard({
                           key={target}
                           type="button"
                           onClick={() => setSection(target)}
-                          className="px-2.5 py-1 rounded-lg bg-[#F3F6FF] dark:bg-slate-800 hover:bg-[#FF8500] hover:text-white font-bold transition-colors"
+                          className="px-2.5 py-1 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] hover:bg-[#FF9000] hover:border-[#FF9000] hover:text-white font-bold transition-colors"
                         >
                           {lbl} →
                         </button>
@@ -1046,23 +1046,23 @@ export function AdminDashboard({
 
               {/* Bottom 3-Col: Recent Orders, Recent Withdrawals & Recent Activities */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-5 space-y-3">
+                <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-5 space-y-3">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-extrabold text-[#172033] dark:text-slate-100">
+                    <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white">
                       {lang === 'bn' ? 'সাম্প্রতিক অর্ডার' : 'Recent Orders'}
                     </h3>
                     <button
                       type="button"
                       onClick={() => setSection('orders')}
-                      className="text-xs font-bold text-[#FF8500] hover:underline"
+                      className="text-xs font-bold text-[#FF9000] hover:underline"
                     >
                       Manage Orders →
                     </button>
                   </div>
                   {orders.length === 0 ? (
-                    <p className="text-xs text-[#777777] py-4 text-center">No customer orders yet.</p>
+                    <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] py-4 text-center">No customer orders yet.</p>
                   ) : (
-                    <div className="divide-y divide-[#E6ECFA] dark:divide-slate-800 text-xs">
+                    <div className="divide-y divide-[#D5E0F2] dark:divide-[#263752] text-xs">
                       {orders.slice(0, 6).map((ord) => (
                         <button
                           key={ord.id}
@@ -1071,19 +1071,19 @@ export function AdminDashboard({
                             setHighlightedOrderId(ord.id);
                             setSection('orders');
                           }}
-                          className="w-full py-2.5 flex items-center justify-between gap-2 text-left hover:bg-[#F3F6FF] dark:hover:bg-slate-800/50 rounded-lg px-1.5 transition-colors cursor-pointer"
+                          className="w-full py-2.5 flex items-center justify-between gap-2 text-left hover:bg-[#F5F8FD] dark:hover:bg-[#0B1933] rounded-lg px-1.5 transition-colors cursor-pointer"
                         >
                           <div className="min-w-0">
-                            <p className="font-bold text-[#172033] dark:text-slate-100 truncate">
+                            <p className="font-bold text-[#06142F] dark:text-white truncate">
                               #{ord.orderNumber} · {ord.productTitleEn || ord.productTitleBn}
                             </p>
-                            <p className="text-[11px] font-mono-num text-[#777777] dark:text-slate-400 truncate">
+                            <p className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5] truncate">
                               {ord.customerName || ord.customerEmail || ord.customerId}
                             </p>
                           </div>
                           <div className="text-right shrink-0">
-                            <p className="font-mono-num font-extrabold text-[#FF8500]">৳{ord.totalPriceBdt}</p>
-                            <span className="text-[10px] font-bold text-[#777777]">{ord.status}</span>
+                            <p className="font-mono-num font-extrabold text-[#FF9000]">৳{ord.totalPriceBdt}</p>
+                            <span className="text-[10px] font-bold text-[#52627A] dark:text-[#AAB4C5]">{ord.status}</span>
                           </div>
                         </button>
                       ))}
@@ -1091,36 +1091,36 @@ export function AdminDashboard({
                   )}
                 </div>
 
-                <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-5 space-y-3">
+                <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-5 space-y-3">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-extrabold text-[#172033] dark:text-slate-100">
+                    <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white">
                       {lang === 'bn' ? 'সাম্প্রতিক উইথড্রয়াল' : 'Recent Withdrawal Requests'}
                     </h3>
                     <button
                       type="button"
                       onClick={() => setSection('withdrawals')}
-                      className="text-xs font-bold text-[#FF8500] hover:underline"
+                      className="text-xs font-bold text-[#FF9000] hover:underline"
                     >
                       Manage All →
                     </button>
                   </div>
                   {withdrawals.length === 0 ? (
-                    <p className="text-xs text-[#777777] py-4 text-center">No withdrawals submitted yet.</p>
+                    <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] py-4 text-center">No withdrawals submitted yet.</p>
                   ) : (
-                    <div className="divide-y divide-[#E6ECFA] dark:divide-slate-800 text-xs">
+                    <div className="divide-y divide-[#D5E0F2] dark:divide-[#263752] text-xs">
                       {withdrawals.slice(0, 6).map((w) => (
                         <div key={w.id} className="py-2.5 flex items-center justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="font-bold text-[#172033] dark:text-slate-100 truncate">
+                            <p className="font-bold text-[#06142F] dark:text-white truncate">
                               {w.userName || w.userEmail}
                             </p>
-                            <p className="text-[11px] font-mono-num text-[#777777] dark:text-slate-400">
+                            <p className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
                               {(w.methodName || w.method).toUpperCase()} · {w.accountNumber}
                             </p>
                           </div>
                           <div className="text-right shrink-0">
-                            <p className="font-mono-num font-extrabold text-[#FF8500]">৳{w.amountBdt}</p>
-                            <span className="text-[10px] font-bold text-[#777777]">{w.status}</span>
+                            <p className="font-mono-num font-extrabold text-[#FF9000]">৳{w.amountBdt}</p>
+                            <span className="text-[10px] font-bold text-[#52627A] dark:text-[#AAB4C5]">{w.status}</span>
                           </div>
                         </div>
                       ))}
@@ -1128,34 +1128,34 @@ export function AdminDashboard({
                   )}
                 </div>
 
-                <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-5 space-y-3">
+                <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-5 space-y-3">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-extrabold text-[#172033] dark:text-slate-100">
+                    <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white">
                       {lang === 'bn' ? 'সাম্প্রতিক কার্যক্রম (Activity)' : 'Recent Activities'}
                     </h3>
                     <button
                       type="button"
                       onClick={() => setSection('activity_logs')}
-                      className="text-xs font-bold text-[#FF8500] hover:underline"
+                      className="text-xs font-bold text-[#FF9000] hover:underline"
                     >
                       Full Audit Log →
                     </button>
                   </div>
                   {auditLogs.length === 0 ? (
-                    <p className="text-xs text-[#777777] py-4 text-center">No audit events recorded yet.</p>
+                    <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] py-4 text-center">No audit events recorded yet.</p>
                   ) : (
-                    <div className="divide-y divide-[#E6ECFA] dark:divide-slate-800 text-xs">
+                    <div className="divide-y divide-[#D5E0F2] dark:divide-[#263752] text-xs">
                       {auditLogs.slice(0, 6).map((log) => (
                         <div key={log.id} className="py-2.5 flex items-center justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="font-bold text-[#172033] dark:text-slate-100 truncate">
+                            <p className="font-bold text-[#06142F] dark:text-white truncate">
                               {log.reason || log.summary}
                             </p>
-                            <p className="text-[11px] font-mono-num text-[#777777] dark:text-slate-400">
+                            <p className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
                               {log.action} · {log.actorEmail || log.actorUid}
                             </p>
                           </div>
-                          <span className="text-[10px] text-[#777777] shrink-0">
+                          <span className="text-[10px] text-[#52627A] dark:text-[#AAB4C5] shrink-0">
                             {formatDateShort(log.createdAt, lang)}
                           </span>
                         </div>

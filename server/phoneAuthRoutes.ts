@@ -9,6 +9,7 @@ import {
   hashSecretPbkdf2,
   normalizeBangladeshPhone,
   normalizeEmailAddress,
+  normalizeInternationalPhone,
   normalizeRecoveryCodeInput,
   parseCookies,
   runDummyPasswordWork,
@@ -18,6 +19,17 @@ import {
   sha256Hex,
   verifySecretPbkdf2,
 } from './authCrypto.ts';
+import {
+  convertFromBdtServer,
+  detectGeoCountryFromRequest,
+  getDefaultCurrencyForCountry,
+  getDialCodeForCountry,
+  isCountryAllowedInList,
+  normalizeCountryCode,
+  normalizeCurrencyCode,
+  parseSupportedCountries,
+  resolveServerExchangeRates,
+} from './globalConfig.ts';
 import {
   AppDatabase,
   DatabaseNotConfiguredError,
@@ -48,7 +60,10 @@ export interface SessionAuthUser {
   referralCode: string;
   referredBy: string;
   promotionalCredits: number;
-  language: 'bn' | 'en';
+  language: string;
+  countryCode: string;
+  preferredCurrency: string;
+  dialCode: string;
   adminNotes: string;
   lastLoginAt: number;
   lastLoginIp: string;
@@ -74,6 +89,9 @@ interface UserRow {
   referred_by: string;
   promotional_credits: number;
   language: string;
+  country_code?: string | null;
+  preferred_currency?: string | null;
+  dial_code?: string | null;
   admin_notes?: string | null;
   last_login_at?: number | null;
   last_login_ip?: string | null;
@@ -98,6 +116,8 @@ interface PaymentMethodRow {
   max_amount: number;
   supports_deposit: number;
   supports_withdrawal: number;
+  country_codes_json?: string | null;
+  currency_code?: string | null;
   enabled: number;
   sort_order: number;
   updated_at: number;
@@ -129,6 +149,7 @@ interface EffectiveSiteSettings {
   dailyRewardCoins: number;
   streakEnabled: boolean;
   streakDay7BonusCoins: number;
+  exchangeRatesOverride: Record<string, number>;
 }
 
 function getDhakaDateString(ms: number = Date.now()): string {
@@ -251,6 +272,11 @@ function mapPaymentMethodRow(row: PaymentMethodRow) {
     maxAmount: Number(row.max_amount || 100000),
     supportsDeposit: row.supports_deposit === 1,
     supportsWithdrawal: row.supports_withdrawal === 1,
+    supportedCountries: parseSupportedCountries(
+      row.country_codes_json,
+      row.code === 'bank_transfer' ? ['BD', 'ALL'] : ['BD']
+    ),
+    currencyCode: normalizeCurrencyCode(row.currency_code, 'BDT'),
     enabled: row.enabled === 1,
     sortOrder: Number(row.sort_order || 0),
     updatedAt: Number(row.updated_at || 0),
@@ -361,6 +387,10 @@ async function getGlobalSiteSettings(db: AppDatabase): Promise<EffectiveSiteSett
     dailyRewardCoins: Math.min(10000, Math.max(1, Math.floor(Number(raw.dailyRewardCoins ?? 10) || 10))),
     streakEnabled: raw.streakEnabled !== false,
     streakDay7BonusCoins: Math.min(10000, Math.max(0, Math.floor(Number(raw.streakDay7BonusCoins ?? 20) || 0))),
+    exchangeRatesOverride:
+      raw.exchangeRatesOverride && typeof raw.exchangeRatesOverride === 'object'
+        ? (raw.exchangeRatesOverride as Record<string, number>)
+        : {},
   };
 }
 
@@ -368,6 +398,7 @@ function toClientAuthUser(row: UserRow) {
   const publicPhone = extractPublicPhone(row.phone_e164);
   const publicEmail = (row.email_normalized || row.email || '').trim().toLowerCase();
   const effectiveRole = resolveUserRole(publicPhone, publicEmail, row.role);
+  const countryCode = normalizeCountryCode(row.country_code, 'BD');
   return {
     uid: row.uid,
     phone: publicPhone,
@@ -379,6 +410,10 @@ function toClientAuthUser(row: UserRow) {
     status: row.status === 'suspended' ? 'suspended' : 'active',
     verified: Number(row.is_verified || 0) === 1,
     referralCode: row.referral_code,
+    countryCode,
+    preferredCurrency: normalizeCurrencyCode(row.preferred_currency, getDefaultCurrencyForCountry(countryCode)),
+    dialCode: row.dial_code || getDialCodeForCountry(countryCode),
+    language: row.language && typeof row.language === 'string' ? row.language : 'bn',
     createdAt: row.created_at,
   };
 }
@@ -387,6 +422,7 @@ function toClientUserProfile(row: UserRow) {
   const publicPhone = extractPublicPhone(row.phone_e164);
   const publicEmail = (row.email_normalized || row.email || '').trim().toLowerCase();
   const effectiveRole = resolveUserRole(publicPhone, publicEmail, row.role);
+  const countryCode = normalizeCountryCode(row.country_code, 'BD');
   return {
     uid: row.uid,
     displayName: row.display_name,
@@ -398,7 +434,10 @@ function toClientUserProfile(row: UserRow) {
     referralCode: row.referral_code,
     referredBy: row.referred_by || '',
     promotionalCredits: Number(row.promotional_credits || 0),
-    language: row.language === 'en' ? ('en' as const) : ('bn' as const),
+    language: row.language && typeof row.language === 'string' ? row.language : 'bn',
+    countryCode,
+    preferredCurrency: normalizeCurrencyCode(row.preferred_currency, getDefaultCurrencyForCountry(countryCode)),
+    dialCode: row.dial_code || getDialCodeForCountry(countryCode),
     status: row.status === 'suspended' ? ('suspended' as const) : ('active' as const),
     verified: Number(row.is_verified || 0) === 1,
     adminNotes: row.admin_notes || '',
@@ -583,7 +622,13 @@ export async function resolveSessionFromRequest(
       referralCode: row.referral_code,
       referredBy: row.referred_by || '',
       promotionalCredits: Number(row.promotional_credits || 0),
-      language: row.language === 'en' ? 'en' : 'bn',
+      language: row.language && typeof row.language === 'string' ? row.language : 'bn',
+      countryCode: normalizeCountryCode(row.country_code, 'BD'),
+      preferredCurrency: normalizeCurrencyCode(
+        row.preferred_currency,
+        getDefaultCurrencyForCountry(normalizeCountryCode(row.country_code, 'BD'))
+      ),
+      dialCode: row.dial_code || getDialCodeForCountry(normalizeCountryCode(row.country_code, 'BD')),
       adminNotes: row.admin_notes || '',
       lastLoginAt: Number(row.last_login_at || 0),
       lastLoginIp: row.last_login_ip || '',
@@ -1090,6 +1135,8 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         confirmPassword?: unknown;
         referralCode?: unknown;
         language?: unknown;
+        countryCode?: unknown;
+        preferredCurrency?: unknown;
       };
 
       const rawMethod = typeof body.authMethod === 'string' ? body.authMethod.trim().toLowerCase() : '';
@@ -1112,7 +1159,16 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         typeof body.referralCode === 'string'
           ? body.referralCode.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 24)
           : '';
-      const language: 'bn' | 'en' = body.language === 'en' ? 'en' : 'bn';
+      const countryCode = normalizeCountryCode(body.countryCode, 'BD');
+      const dialCode = getDialCodeForCountry(countryCode);
+      const preferredCurrency = normalizeCurrencyCode(
+        body.preferredCurrency,
+        getDefaultCurrencyForCountry(countryCode)
+      );
+      const language =
+        typeof body.language === 'string' && /^[a-z]{2,8}$/i.test(body.language.trim())
+          ? body.language.trim().toLowerCase()
+          : 'bn';
 
       if (fullName.length < 2) {
         res.status(400).json({
@@ -1137,12 +1193,15 @@ export function createPhoneAuthAndAppRouter(): express.Router {
           return;
         }
       } else {
-        phoneE164 = normalizeBangladeshPhone(body.phone);
+        phoneE164 = normalizeInternationalPhone(body.phone, dialCode);
         if (!phoneE164) {
           res.status(400).json({
             ok: false,
             code: 'auth/invalid-phone-number',
-            error: 'সঠিক বাংলাদেশি মোবাইল নম্বর লিখুন (যেমন: 017XXXXXXXX বা +88017XXXXXXXX)।',
+            error:
+              countryCode === 'BD'
+                ? 'সঠিক বাংলাদেশি মোবাইল নম্বর লিখুন (যেমন: 017XXXXXXXX বা +88017XXXXXXXX)।'
+                : `সঠিক আন্তর্জাতিক মোবাইল নম্বর লিখুন (যেমন: ${dialCode}...)।`,
           });
           return;
         }
@@ -1301,9 +1360,10 @@ export function createPhoneAuthAndAppRouter(): express.Router {
           `INSERT INTO users (
             uid, phone_e164, display_name, email, email_normalized, auth_method, photo_url,
             password_hash, recovery_hash, role, status, referral_code, referred_by,
-            promotional_credits, language, admin_notes, last_login_at, last_login_ip,
+            promotional_credits, language, country_code, preferred_currency, dial_code,
+            admin_notes, last_login_at, last_login_ip,
             session_revoked_at, created_at, updated_at
-          ) VALUES (?, ?, ?, ?, ?, ?, '', ?, ?, ?, 'active', ?, ?, 0, ?, '', ?, ?, 0, ?, ?)`,
+          ) VALUES (?, ?, ?, ?, ?, ?, '', ?, ?, ?, 'active', ?, ?, 0, ?, ?, ?, ?, '', ?, ?, 0, ?, ?)`,
           [
             uid,
             storedPhoneValue,
@@ -1317,6 +1377,9 @@ export function createPhoneAuthAndAppRouter(): express.Router {
             myReferralCode,
             validReferredBy,
             language,
+            countryCode,
+            preferredCurrency,
+            dialCode,
             now,
             ip,
             now,
@@ -1443,6 +1506,7 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         email?: unknown;
         identifier?: unknown;
         password?: unknown;
+        countryCode?: unknown;
       };
 
       const rawMethod = typeof body.authMethod === 'string' ? body.authMethod.trim().toLowerCase() : '';
@@ -1450,6 +1514,8 @@ export function createPhoneAuthAndAppRouter(): express.Router {
       const rawEmail = typeof body.email === 'string' ? body.email.trim() : '';
       const rawIdentifier = typeof body.identifier === 'string' ? body.identifier.trim() : '';
       const password = typeof body.password === 'string' ? body.password : '';
+      const loginCountryCode = normalizeCountryCode(body.countryCode, 'BD');
+      const loginDialCode = getDialCodeForCountry(loginCountryCode);
 
       const authMethod: 'phone' | 'email' =
         rawMethod === 'email'
@@ -1484,12 +1550,15 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         }
         limitKey = `login_email:${emailNormalized}`;
       } else {
-        phoneE164 = normalizeBangladeshPhone(rawPhone || rawIdentifier);
+        phoneE164 = normalizeInternationalPhone(rawPhone || rawIdentifier, loginDialCode);
         if (!phoneE164) {
           res.status(400).json({
             ok: false,
             code: 'auth/invalid-phone-number',
-            error: 'সঠিক বাংলাদেশি মোবাইল নম্বর লিখুন (যেমন: 017XXXXXXXX বা +88017XXXXXXXX)।',
+            error:
+              loginCountryCode === 'BD'
+                ? 'সঠিক বাংলাদেশি মোবাইল নম্বর লিখুন (যেমন: 017XXXXXXXX বা +88017XXXXXXXX)।'
+                : 'সঠিক মোবাইল নম্বর লিখুন (যেমন: +1..., +44..., +880...)।',
           });
           return;
         }
@@ -1884,12 +1953,12 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         resetLimitKey = `reset_email:${emailNormalized}`;
         loginLimitKey = `login_email:${emailNormalized}`;
       } else {
-        phoneE164 = normalizeBangladeshPhone(body.phone);
+        phoneE164 = normalizeInternationalPhone(body.phone, '+880');
         if (!phoneE164) {
           res.status(400).json({
             ok: false,
             code: 'auth/invalid-phone-number',
-            error: 'সঠিক বাংলাদেশি মোবাইল নম্বর লিখুন।',
+            error: 'সঠিক মোবাইল নম্বর লিখুন।',
           });
           return;
         }
@@ -2146,14 +2215,28 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         email?: unknown;
         language?: unknown;
         photoUrl?: unknown;
+        countryCode?: unknown;
+        preferredCurrency?: unknown;
       };
+
+      const nextCountryCode =
+        typeof body.countryCode === 'string' && body.countryCode.trim()
+          ? normalizeCountryCode(body.countryCode, user.countryCode)
+          : user.countryCode;
+      const nextDialCode = getDialCodeForCountry(nextCountryCode);
+      const nextPreferredCurrency =
+        typeof body.preferredCurrency === 'string' && body.preferredCurrency.trim()
+          ? normalizeCurrencyCode(body.preferredCurrency, user.preferredCurrency)
+          : user.preferredCurrency;
 
       const nextName =
         typeof body.displayName === 'string' && body.displayName.trim().length >= 2
           ? body.displayName.trim().slice(0, 120)
           : rawRow.display_name;
-      const nextLanguage: 'bn' | 'en' =
-        body.language === 'en' ? 'en' : body.language === 'bn' ? 'bn' : user.language;
+      const nextLanguage =
+        typeof body.language === 'string' && /^[a-z]{2,8}$/i.test(body.language.trim())
+          ? body.language.trim().toLowerCase()
+          : user.language;
       const nextPhotoUrl =
         typeof body.photoUrl === 'string' ? body.photoUrl.slice(0, 250000) : rawRow.photo_url;
       // Never auto-merge accounts: keep primary login email immutable for email accounts
@@ -2166,12 +2249,15 @@ export function createPhoneAuthAndAppRouter(): express.Router {
 
       let nextPhone = rawRow.phone_e164;
       if (typeof body.phone === 'string' && body.phone.trim()) {
-        const normalized = normalizeBangladeshPhone(body.phone);
+        const normalized = normalizeInternationalPhone(body.phone, nextDialCode);
         if (!normalized) {
           res.status(400).json({
             ok: false,
             code: 'auth/invalid-phone-number',
-            error: 'সঠিক বাংলাদেশি মোবাইল নম্বর লিখুন।',
+            error:
+              nextCountryCode === 'BD'
+                ? 'সঠিক বাংলাদেশি মোবাইল নম্বর লিখুন।'
+                : `সঠিক আন্তর্জাতিক মোবাইল নম্বর লিখুন (${nextDialCode}...)।`,
           });
           return;
         }
@@ -2195,9 +2281,9 @@ export function createPhoneAuthAndAppRouter(): express.Router {
       const now = Date.now();
       await db.run(
         `UPDATE users
-         SET display_name = ?, phone_e164 = ?, email = ?, language = ?, photo_url = ?, updated_at = ?
+         SET display_name = ?, phone_e164 = ?, email = ?, language = ?, country_code = ?, preferred_currency = ?, dial_code = ?, photo_url = ?, updated_at = ?
          WHERE uid = ?`,
-        [nextName, nextPhone, nextEmail, nextLanguage, nextPhotoUrl, now, user.uid]
+        [nextName, nextPhone, nextEmail, nextLanguage, nextCountryCode, nextPreferredCurrency, nextDialCode, nextPhotoUrl, now, user.uid]
       );
 
       const updated = await db.first<UserRow>('SELECT * FROM users WHERE uid = ?', [user.uid]);
@@ -2271,24 +2357,62 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         deliveryNote?: string;
         referenceAttachmentUrl?: string;
         receiptDataUrl?: string;
+        countryCode?: string;
+        displayCurrency?: string;
       };
 
+      const countryCode = normalizeCountryCode(body.countryCode, user.countryCode || 'BD');
+      const displayCurrency = normalizeCurrencyCode(
+        body.displayCurrency,
+        user.preferredCurrency || getDefaultCurrencyForCountry(countryCode)
+      );
       const totalPriceBdt = Number(body.totalPriceBdt || 0);
       const quantity = Math.max(1, Math.min(100, Math.round(Number(body.quantity || 1))));
-      const rawMethod = String(body.paymentMethod || 'bkash').trim().toLowerCase().slice(0, 40);
-      const pmRow = await db.first<PaymentMethodRow>(
-        'SELECT * FROM payment_methods WHERE code = ? LIMIT 1',
-        [rawMethod]
-      );
-      if (pmRow && pmRow.enabled !== 1) {
-        res.status(400).json({ ok: false, error: `${pmRow.name} পেমেন্ট মাধ্যমটি বর্তমানে বন্ধ আছে।` });
+      const rawMethod = String(body.paymentMethod || '').trim().toLowerCase().slice(0, 40);
+      const pmRow = rawMethod
+        ? await db.first<PaymentMethodRow>('SELECT * FROM payment_methods WHERE code = ? LIMIT 1', [rawMethod])
+        : null;
+      if (!pmRow || pmRow.enabled !== 1) {
+        res.status(400).json({
+          ok: false,
+          error: pmRow ? `${pmRow.name} পেমেন্ট মাধ্যমটি বর্তমানে বন্ধ আছে।` : 'বৈধ পেমেন্ট মাধ্যম নির্বাচন করুন।',
+        });
         return;
       }
-      const method = pmRow
-        ? pmRow.code
-        : rawMethod === 'nagad' || rawMethod === 'rocket'
-          ? rawMethod
-          : 'bkash';
+      const pmSupportedCountries = parseSupportedCountries(
+        pmRow.country_codes_json,
+        pmRow.code === 'bank_transfer' ? ['BD', 'ALL'] : ['BD']
+      );
+      if (!isCountryAllowedInList(countryCode, pmSupportedCountries)) {
+        res.status(400).json({
+          ok: false,
+          error: `${pmRow.name} নির্বাচিত দেশে (${countryCode}) উপলব্ধ নয়।`,
+        });
+        return;
+      }
+      const method = pmRow.code;
+
+      const productIdClean = String(body.productId || 'custom').slice(0, 128);
+      if (productIdClean && productIdClean !== 'custom' && productIdClean !== 'cart_bundle') {
+        const prodOverride = await db.first<{ payload_json: string; deleted: number }>(
+          `SELECT payload_json, deleted FROM catalog_overrides WHERE collection = 'products' AND doc_id = ? LIMIT 1`,
+          [productIdClean]
+        );
+        if (prodOverride && Number(prodOverride.deleted) === 0) {
+          const prodObj = parseJsonSafe<Record<string, unknown>>(prodOverride.payload_json, {});
+          if (Array.isArray(prodObj.availableCountries) && prodObj.availableCountries.length > 0) {
+            const allowedProdCountries = parseSupportedCountries(prodObj.availableCountries, ['ALL']);
+            if (!isCountryAllowedInList(countryCode, allowedProdCountries)) {
+              res.status(400).json({
+                ok: false,
+                error: `এই পণ্য/সার্ভিসটি নির্বাচিত দেশে (${countryCode}) উপলব্ধ নয়।`,
+              });
+              return;
+            }
+          }
+        }
+      }
+
       const senderNumber = String(body.senderNumber || '').trim().slice(0, 60);
       const transactionId = String(body.transactionId || '').trim().slice(0, 80);
       const txKey = normalizeTxIdKey(transactionId);
@@ -2297,8 +2421,8 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         res.status(400).json({ ok: false, error: 'সঠিক অর্ডার মূল্য পাওয়া যায়নি।' });
         return;
       }
-      if (senderNumber.length < 8) {
-        res.status(400).json({ ok: false, error: 'সঠিক প্রেরক (Sender) মোবাইল নম্বর দিন।' });
+      if (senderNumber.length < 4) {
+        res.status(400).json({ ok: false, error: 'সঠিক প্রেরক (Sender) নম্বর বা অ্যাকাউন্ট তথ্য দিন।' });
         return;
       }
       if (txKey.length < 4) {
@@ -2318,6 +2442,10 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         return;
       }
 
+      const siteSettings = await getGlobalSiteSettings(db);
+      const fxInfo = await resolveServerExchangeRates(db, siteSettings.exchangeRatesOverride);
+      const convertedSnapshot = convertFromBdtServer(totalPriceBdt, displayCurrency, fxInfo.rates);
+
       const now = Date.now();
       const orderId = generateSecureId('ord', 8);
       const paymentId = generateSecureId('pay', 8);
@@ -2329,7 +2457,7 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         customerId: user.uid,
         customerEmail: getUserPrimaryIdentifier(user),
         customerName: user.displayName,
-        productId: String(body.productId || 'custom').slice(0, 128),
+        productId: productIdClean,
         productTitleBn: String(body.productTitleBn || '').slice(0, 200),
         productTitleEn: String(body.productTitleEn || '').slice(0, 200),
         selectedPackageName: String(body.selectedPackageName || '').slice(0, 120),
@@ -2338,6 +2466,10 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         couponCode: String(body.couponCode || '').slice(0, 40),
         discountBdt: Math.max(0, Number(body.discountBdt || 0)),
         totalPriceBdt,
+        countryCode,
+        displayCurrency: convertedSnapshot.currencyCode,
+        displayAmount: convertedSnapshot.amount,
+        exchangeRateUsed: convertedSnapshot.rateUsed,
         paymentMethod: method,
         transactionId,
         senderNumber,
@@ -2355,7 +2487,11 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         customerId: user.uid,
         purpose: 'order',
         method,
-        receiverNumber: String(body.receiverNumber || '').slice(0, 30),
+        countryCode,
+        displayCurrency: convertedSnapshot.currencyCode,
+        displayAmount: convertedSnapshot.amount,
+        exchangeRateUsed: convertedSnapshot.rateUsed,
+        receiverNumber: String(body.receiverNumber || '').slice(0, 60),
         senderNumber,
         transactionId,
         amountBdt: totalPriceBdt,
@@ -2452,7 +2588,35 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         totalPriceBdt?: number;
         deliveryNote?: string;
         referenceAttachmentUrl?: string;
+        countryCode?: string;
+        displayCurrency?: string;
       };
+
+      const countryCode = normalizeCountryCode(body.countryCode, user.countryCode || 'BD');
+      const displayCurrency = normalizeCurrencyCode(
+        body.displayCurrency,
+        user.preferredCurrency || getDefaultCurrencyForCountry(countryCode)
+      );
+      const productIdClean = String(body.productId || 'custom').slice(0, 128);
+      if (productIdClean && productIdClean !== 'custom' && productIdClean !== 'cart_bundle') {
+        const prodOverride = await db.first<{ payload_json: string; deleted: number }>(
+          `SELECT payload_json, deleted FROM catalog_overrides WHERE collection = 'products' AND doc_id = ? LIMIT 1`,
+          [productIdClean]
+        );
+        if (prodOverride && Number(prodOverride.deleted) === 0) {
+          const prodObj = parseJsonSafe<Record<string, unknown>>(prodOverride.payload_json, {});
+          if (Array.isArray(prodObj.availableCountries) && prodObj.availableCountries.length > 0) {
+            const allowedProdCountries = parseSupportedCountries(prodObj.availableCountries, ['ALL']);
+            if (!isCountryAllowedInList(countryCode, allowedProdCountries)) {
+              res.status(400).json({
+                ok: false,
+                error: `এই পণ্য/সার্ভিসটি নির্বাচিত দেশে (${countryCode}) উপলব্ধ নয়।`,
+              });
+              return;
+            }
+          }
+        }
+      }
 
       const totalPriceBdt = Number(body.totalPriceBdt || 0);
       const quantity = Math.max(1, Math.min(100, Math.round(Number(body.quantity || 1))));
@@ -2469,6 +2633,10 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         });
         return;
       }
+
+      const siteSettings = await getGlobalSiteSettings(db);
+      const fxInfo = await resolveServerExchangeRates(db, siteSettings.exchangeRatesOverride);
+      const convertedSnapshot = convertFromBdtServer(totalPriceBdt, displayCurrency, fxInfo.rates);
 
       const now = Date.now();
       const orderId = generateSecureId('ord', 8);
@@ -2499,7 +2667,7 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         customerId: user.uid,
         customerEmail: getUserPrimaryIdentifier(user),
         customerName: user.displayName,
-        productId: String(body.productId || 'custom').slice(0, 128),
+        productId: productIdClean,
         productTitleBn: String(body.productTitleBn || '').slice(0, 200),
         productTitleEn: String(body.productTitleEn || '').slice(0, 200),
         selectedPackageName: String(body.selectedPackageName || '').slice(0, 120),
@@ -2508,6 +2676,10 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         couponCode: String(body.couponCode || '').slice(0, 40),
         discountBdt: Math.max(0, Number(body.discountBdt || 0)),
         totalPriceBdt,
+        countryCode,
+        displayCurrency: convertedSnapshot.currencyCode,
+        displayAmount: convertedSnapshot.amount,
+        exchangeRateUsed: convertedSnapshot.rateUsed,
         paymentMethod: 'wallet',
         transactionId: `WALLET-${orderNumber}`,
         senderNumber: getUserPrimaryIdentifier(user),
@@ -2640,23 +2812,41 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         senderNumber?: string;
         transactionId?: string;
         receiptDataUrl?: string;
+        countryCode?: string;
+        displayCurrency?: string;
       };
-      const amountBdt = Number(body.amountBdt || 0);
-      const rawMethod = String(body.method || 'bkash').trim().toLowerCase().slice(0, 40);
-      const existingPm = await db.first<PaymentMethodRow>(
-        'SELECT * FROM payment_methods WHERE code = ? LIMIT 1',
-        [rawMethod]
+      const countryCode = normalizeCountryCode(body.countryCode, user.countryCode || 'BD');
+      const displayCurrency = normalizeCurrencyCode(
+        body.displayCurrency,
+        user.preferredCurrency || getDefaultCurrencyForCountry(countryCode)
       );
-      if (existingPm && (existingPm.enabled !== 1 || existingPm.supports_deposit !== 1)) {
-        res.status(400).json({ ok: false, error: `${existingPm.name} অ্যাড মানি সুবিধাটি বর্তমানে বন্ধ আছে।` });
+      const amountBdt = Number(body.amountBdt || 0);
+      const rawMethod = String(body.method || '').trim().toLowerCase().slice(0, 40);
+      const existingPm = rawMethod
+        ? await db.first<PaymentMethodRow>('SELECT * FROM payment_methods WHERE code = ? LIMIT 1', [rawMethod])
+        : null;
+      if (!existingPm || existingPm.enabled !== 1 || existingPm.supports_deposit !== 1) {
+        res.status(400).json({
+          ok: false,
+          error: existingPm
+            ? `${existingPm.name} অ্যাড মানি সুবিধাটি বর্তমানে বন্ধ আছে।`
+            : 'বৈধ পেমেন্ট মাধ্যম নির্বাচন করুন।',
+        });
         return;
       }
-      const pmRow = existingPm && existingPm.enabled === 1 && existingPm.supports_deposit === 1 ? existingPm : null;
-      const method = pmRow
-        ? pmRow.code
-        : rawMethod === 'nagad' || rawMethod === 'rocket'
-          ? rawMethod
-          : 'bkash';
+      const pmCountries = parseSupportedCountries(
+        existingPm.country_codes_json,
+        existingPm.code === 'bank_transfer' ? ['BD', 'ALL'] : ['BD']
+      );
+      if (!isCountryAllowedInList(countryCode, pmCountries)) {
+        res.status(400).json({
+          ok: false,
+          error: `${existingPm.name} নির্বাচিত দেশে (${countryCode}) উপলব্ধ নয়।`,
+        });
+        return;
+      }
+      const pmRow = existingPm;
+      const method = pmRow.code;
       const senderNumber = String(body.senderNumber || '').trim().slice(0, 60);
       const transactionId = String(body.transactionId || '').trim().slice(0, 80);
       const txKey = normalizeTxIdKey(transactionId);
@@ -2684,6 +2874,10 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         return;
       }
 
+      const siteSettings = await getGlobalSiteSettings(db);
+      const fxInfo = await resolveServerExchangeRates(db, siteSettings.exchangeRatesOverride);
+      const convertedSnapshot = convertFromBdtServer(amountBdt, displayCurrency, fxInfo.rates);
+
       const now = Date.now();
       const txId = generateSecureId('dep', 8);
       const paymentId = generateSecureId('pay', 8);
@@ -2692,6 +2886,10 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         userId: user.uid,
         type: 'deposit',
         amountBdt,
+        countryCode,
+        displayCurrency: convertedSnapshot.currencyCode,
+        displayAmount: convertedSnapshot.amount,
+        exchangeRateUsed: convertedSnapshot.rateUsed,
         method,
         senderNumber,
         transactionId,
@@ -2708,7 +2906,11 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         customerId: user.uid,
         purpose: 'add_money',
         method,
-        receiverNumber: String(body.receiverNumber || '').slice(0, 30),
+        countryCode,
+        displayCurrency: convertedSnapshot.currencyCode,
+        displayAmount: convertedSnapshot.amount,
+        exchangeRateUsed: convertedSnapshot.rateUsed,
+        receiverNumber: String(body.receiverNumber || '').slice(0, 60),
         senderNumber,
         transactionId,
         amountBdt,
@@ -4218,15 +4420,53 @@ export function createPhoneAuthAndAppRouter(): express.Router {
   });
 
   // =========================================================================
-  // 9. PUBLIC CATALOG OVERRIDES & APPROVED REVIEWS
+  // 9. PUBLIC GEO, EXCHANGE RATES, PAYMENT METHODS, CATALOG OVERRIDES & REVIEWS
   // =========================================================================
-  router.get('/payment-methods', async (_req, res) => {
+  router.get('/geo', (req, res) => {
+    const geo = detectGeoCountryFromRequest(req);
+    res.json({
+      ok: true,
+      suggestedCountryCode: geo.suggestedCountryCode,
+      defaultCurrency: getDefaultCurrencyForCountry(geo.suggestedCountryCode),
+      source: geo.source,
+    });
+  });
+
+  router.get('/exchange-rates', async (_req, res) => {
     try {
       const db = await getAppDatabase();
+      const siteSettings = await getGlobalSiteSettings(db);
+      const fx = await resolveServerExchangeRates(db, siteSettings.exchangeRatesOverride);
+      res.json({
+        ok: true,
+        base: fx.base,
+        rates: fx.rates,
+        source: fx.source,
+        updatedAt: fx.updatedAt,
+      });
+    } catch {
+      res.json({
+        ok: true,
+        base: 'BDT',
+        rates: { BDT: 1, USD: 0.00823, EUR: 0.00765, GBP: 0.00648 },
+        source: 'fallback',
+        updatedAt: Date.now(),
+      });
+    }
+  });
+
+  router.get('/payment-methods', async (req, res) => {
+    try {
+      const db = await getAppDatabase();
+      const rawCountry = typeof req.query.country === 'string' ? req.query.country.trim() : '';
       const rows = await db.all<PaymentMethodRow>(
         'SELECT * FROM payment_methods WHERE enabled = 1 ORDER BY sort_order ASC, name ASC'
       );
-      res.json({ ok: true, paymentMethods: rows.map(mapPaymentMethodRow) });
+      const mapped = rows.map(mapPaymentMethodRow);
+      const filtered = rawCountry
+        ? mapped.filter((pm) => isCountryAllowedInList(normalizeCountryCode(rawCountry, 'BD'), pm.supportedCountries))
+        : mapped;
+      res.json({ ok: true, paymentMethods: filtered });
     } catch {
       res.json({ ok: true, paymentMethods: [] });
     }
@@ -5515,6 +5755,8 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         maxAmount?: number;
         supportsDeposit?: boolean;
         supportsWithdrawal?: boolean;
+        supportedCountries?: string[];
+        currencyCode?: string;
         enabled?: boolean;
         sortOrder?: number;
       };
@@ -5549,6 +5791,18 @@ export function createPhoneAuthAndAppRouter(): express.Router {
       const maxAmount = Math.max(minAmount, Number(body.maxAmount ?? 100000) || 100000);
       const supportsDeposit = body.supportsDeposit !== false ? 1 : 0;
       const supportsWithdrawal = body.supportsWithdrawal !== false ? 1 : 0;
+      const supportedCountries = parseSupportedCountries(
+        body.supportedCountries,
+        existing
+          ? parseSupportedCountries(existing.country_codes_json, rawCode === 'bank_transfer' ? ['BD', 'ALL'] : ['BD'])
+          : rawCode === 'bank_transfer'
+            ? ['BD', 'ALL']
+            : ['BD']
+      );
+      const currencyCode = normalizeCurrencyCode(
+        body.currencyCode,
+        existing?.currency_code || 'BDT'
+      );
       const enabled = body.enabled !== false ? 1 : 0;
       const sortOrder = Number(body.sortOrder ?? existing?.sort_order ?? 10) || 0;
       const now = Date.now();
@@ -5557,8 +5811,8 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         `INSERT INTO payment_methods (
           id, code, name, type, account_number, account_name,
           instructions_bn, instructions_en, requirements_bn, requirements_en,
-          min_amount, max_amount, supports_deposit, supports_withdrawal, enabled, sort_order, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          min_amount, max_amount, supports_deposit, supports_withdrawal, country_codes_json, currency_code, enabled, sort_order, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(id) DO UPDATE SET
           name = excluded.name,
           type = excluded.type,
@@ -5572,6 +5826,8 @@ export function createPhoneAuthAndAppRouter(): express.Router {
           max_amount = excluded.max_amount,
           supports_deposit = excluded.supports_deposit,
           supports_withdrawal = excluded.supports_withdrawal,
+          country_codes_json = excluded.country_codes_json,
+          currency_code = excluded.currency_code,
           enabled = excluded.enabled,
           sort_order = excluded.sort_order,
           updated_at = excluded.updated_at`,
@@ -5590,6 +5846,8 @@ export function createPhoneAuthAndAppRouter(): express.Router {
           maxAmount,
           supportsDeposit,
           supportsWithdrawal,
+          JSON.stringify(supportedCountries),
+          currencyCode,
           enabled,
           sortOrder,
           now,
@@ -6911,12 +7169,14 @@ export function createPhoneAuthAndAppRouter(): express.Router {
           referral_code: string;
           referred_by: string;
           promotional_credits: number;
+          country_code?: string;
+          preferred_currency?: string;
           last_login_at: number;
           created_at: number;
           updated_at: number;
         }>(
           `SELECT uid, display_name, email, phone_e164, auth_method, role, status, referral_code, referred_by,
-                  promotional_credits, last_login_at, created_at, updated_at
+                  promotional_credits, country_code, preferred_currency, last_login_at, created_at, updated_at
            FROM users ORDER BY created_at DESC LIMIT 5000`
         ),
         db.all<Record<string, unknown>>('SELECT * FROM wallet_accounts ORDER BY updated_at DESC LIMIT 5000'),
@@ -6954,7 +7214,7 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         ok: true,
         backup: {
           platform: 'DIGITAL HUB BD',
-          schemaVersion: '4.0',
+          schemaVersion: '4.1',
           exportedAt: now,
           exportedBy: getUserPrimaryIdentifier(admin.user),
           counts: {
@@ -6980,6 +7240,8 @@ export function createPhoneAuthAndAppRouter(): express.Router {
             referralCode: u.referral_code,
             referredBy: u.referred_by,
             promotionalCredits: Number(u.promotional_credits || 0),
+            countryCode: normalizeCountryCode(u.country_code, 'BD'),
+            preferredCurrency: normalizeCurrencyCode(u.preferred_currency, 'BDT'),
             lastLoginAt: Number(u.last_login_at || 0),
             createdAt: Number(u.created_at || 0),
             updatedAt: Number(u.updated_at || 0),
@@ -7141,6 +7403,26 @@ export function createPhoneAuthAndAppRouter(): express.Router {
                   availRaw === 'out_of_stock' || availRaw === 'limited' || availRaw === 'in_stock'
                     ? availRaw
                     : undefined;
+                const sanitizeCountryPricesMap = (rawMap: unknown) => {
+                  if (!rawMap || typeof rawMap !== 'object' || Array.isArray(rawMap)) return undefined;
+                  const out: Record<string, { price: number; currency: string; originalPrice?: number }> = {};
+                  for (const [k, v] of Object.entries(rawMap as Record<string, unknown>)) {
+                    const cc = normalizeCountryCode(k, '');
+                    if (!cc || !v || typeof v !== 'object') continue;
+                    const entry = v as { price?: unknown; currency?: unknown; originalPrice?: unknown };
+                    const p = Number(entry.price || 0);
+                    if (!Number.isFinite(p) || p <= 0) continue;
+                    const cur = normalizeCurrencyCode(entry.currency, getDefaultCurrencyForCountry(cc));
+                    const orig = Number(entry.originalPrice || 0);
+                    out[cc] = {
+                      price: Math.round(p * 100) / 100,
+                      currency: cur,
+                      ...(Number.isFinite(orig) && orig > p ? { originalPrice: Math.round(orig * 100) / 100 } : {}),
+                    };
+                  }
+                  return Object.keys(out).length > 0 ? out : undefined;
+                };
+                const pkCountryPrices = sanitizeCountryPricesMap(pk.countryPrices);
                 return {
                   id: String(pk.id || `pkg_${idx + 1}`).trim().slice(0, 64),
                   nameBn: String(pk.nameBn || pk.nameEn || '').trim().slice(0, 120),
@@ -7154,9 +7436,34 @@ export function createPhoneAuthAndAppRouter(): express.Router {
                   ...(pk.deliveryDurationBn ? { deliveryDurationBn: String(pk.deliveryDurationBn).trim().slice(0, 60) } : {}),
                   ...(pk.deliveryDurationEn ? { deliveryDurationEn: String(pk.deliveryDurationEn).trim().slice(0, 60) } : {}),
                   ...(pk.tag ? { tag: String(pk.tag).trim().slice(0, 32) } : {}),
+                  ...(pkCountryPrices ? { countryPrices: pkCountryPrices } : {}),
                 };
               })
           : undefined;
+
+        const productAvailableCountries = Array.isArray(body.data.availableCountries) && body.data.availableCountries.length > 0
+          ? parseSupportedCountries(body.data.availableCountries, ['ALL'])
+          : undefined;
+
+        let productCountryPrices: Record<string, { price: number; currency: string; originalPrice?: number }> | undefined;
+        if (body.data.countryPrices && typeof body.data.countryPrices === 'object' && !Array.isArray(body.data.countryPrices)) {
+          const out: Record<string, { price: number; currency: string; originalPrice?: number }> = {};
+          for (const [k, v] of Object.entries(body.data.countryPrices as Record<string, unknown>)) {
+            const cc = normalizeCountryCode(k, '');
+            if (!cc || !v || typeof v !== 'object') continue;
+            const entry = v as { price?: unknown; currency?: unknown; originalPrice?: unknown };
+            const p = Number(entry.price || 0);
+            if (!Number.isFinite(p) || p <= 0) continue;
+            const cur = normalizeCurrencyCode(entry.currency, getDefaultCurrencyForCountry(cc));
+            const orig = Number(entry.originalPrice || 0);
+            out[cc] = {
+              price: Math.round(p * 100) / 100,
+              currency: cur,
+              ...(Number.isFinite(orig) && orig > p ? { originalPrice: Math.round(orig * 100) / 100 } : {}),
+            };
+          }
+          if (Object.keys(out).length > 0) productCountryPrices = out;
+        }
 
         payloadToSave = {
           ...body.data,
@@ -7168,6 +7475,8 @@ export function createPhoneAuthAndAppRouter(): express.Router {
           regularPriceBdt: originalPriceBdt || cleanPriceBdt,
           discountPercent: computedDiscount,
           currency: 'BDT',
+          ...(productAvailableCountries ? { availableCountries: productAvailableCountries } : {}),
+          ...(productCountryPrices ? { countryPrices: productCountryPrices } : {}),
           ...(sanitizedSubPackages !== undefined ? { packages: sanitizedSubPackages } : {}),
           ...(featuresList ? { features: featuresList } : {}),
           createdAt: existingCreatedAt,

@@ -199,8 +199,8 @@ export function AdminCharts({
   const withdrawalBreakdown = useMemo(() => {
     const statuses: Array<{ status: WithdrawalStatus; label: string; barColor: string; dotColor: string }> = [
       { status: 'Pending', label: 'Pending', barColor: 'bg-amber-500', dotColor: 'text-amber-600 dark:text-amber-400' },
-      { status: 'Approved', label: 'Approved', barColor: 'bg-sky-500', dotColor: 'text-sky-600 dark:text-sky-400' },
-      { status: 'Processing', label: 'Processing', barColor: 'bg-indigo-500', dotColor: 'text-indigo-600 dark:text-indigo-400' },
+      { status: 'Approved', label: 'Approved', barColor: 'bg-[#FFAA24]', dotColor: 'text-[#FF9000] dark:text-[#FFAA24]' },
+      { status: 'Processing', label: 'Processing', barColor: 'bg-[#FF9000]', dotColor: 'text-[#FF9000] dark:text-[#FF9000]' },
       { status: 'Paid', label: 'Paid', barColor: 'bg-emerald-500', dotColor: 'text-emerald-600 dark:text-emerald-400' },
       { status: 'Rejected', label: 'Rejected', barColor: 'bg-rose-500', dotColor: 'text-rose-600 dark:text-rose-400' },
     ];
@@ -235,20 +235,20 @@ export function AdminCharts({
   return (
     <div className="space-y-4">
       {/* Live Timeframe Analytics (Today / Weekly / Monthly / All-Time) */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 sm:p-5 space-y-4">
+      <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-extrabold text-[#172033] dark:text-slate-100">
+            <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white">
               {lang === 'bn' ? 'লাইভ অ্যানালিটিক্স (দৈনিক / সাপ্তাহিক / মাসিক)' : 'Live Performance Analytics'}
             </h3>
-            <p className="text-xs text-[#777777] dark:text-slate-400">
+            <p className="text-xs text-[#52627A] dark:text-[#AAB4C5]">
               {lang === 'bn'
                 ? 'ডাটাবেস থেকে রিয়েল-টাইম ইউজার, ডিপোজিট, উইথড্রয়াল ও রেভিনিউ পরিসংখ্যান'
                 : 'Real-time database metrics across users, deposits, withdrawals, revenue, and activity'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#F3F6FF] dark:bg-slate-950 border border-[#E6ECFA] dark:border-slate-800 text-[11px] font-bold">
+            <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[11px] font-bold">
               {(
                 [
                   { id: 'today', label: lang === 'bn' ? 'আজ' : 'Today' },
@@ -265,8 +265,8 @@ export function AdminCharts({
                   onClick={() => setPeriod(tab.id)}
                   className={`px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer ${
                     period === tab.id
-                      ? 'bg-[#FF8500] text-white'
-                      : 'text-[#5C6B84] dark:text-slate-400 hover:text-[#172033] dark:hover:text-white'
+                      ? 'bg-[#FF9000] text-white'
+                      : 'text-[#52627A] dark:text-[#AAB4C5] hover:text-[#06142F] dark:hover:text-white'
                   }`}
                 >
                   {tab.label}
@@ -279,14 +279,14 @@ export function AdminCharts({
                   type="date"
                   value={customFrom}
                   onChange={(e) => setCustomFrom(e.target.value)}
-                  className="px-2 py-1 rounded-lg bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                  className="px-2 py-1 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
                 />
                 <span>→</span>
                 <input
                   type="date"
                   value={customTo}
                   onChange={(e) => setCustomTo(e.target.value)}
-                  className="px-2 py-1 rounded-lg bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                  className="px-2 py-1 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
                 />
               </div>
             )}
@@ -299,7 +299,7 @@ export function AdminCharts({
               label: lang === 'bn' ? 'নতুন ইউজার' : 'New Users',
               val: periodStats.newUsers.toLocaleString(),
               sub: `${analytics?.kpis.todayNewUsers ?? 0} today`,
-              tone: 'text-sky-600 dark:text-sky-400',
+              tone: 'text-[#FFAA24]',
             },
             {
               label: lang === 'bn' ? 'সক্রিয় / অনলাইন' : 'Active / Online',
@@ -313,19 +313,19 @@ export function AdminCharts({
                 ? '...'
                 : `${(analytics?.kpis.totalVisitors ?? 0).toLocaleString()} / ${(analytics?.kpis.uniqueVisitors ?? 0).toLocaleString()}`,
               sub: `${analytics?.kpis.totalVisitors ?? 0} page views`,
-              tone: 'text-[#172033] dark:text-slate-100',
+              tone: 'text-[#06142F] dark:text-white',
             },
             {
               label: lang === 'bn' ? 'অ্যাপ ডাউনলোড' : 'App Downloads',
               val: (analytics?.kpis.totalDownloads ?? 0).toLocaleString(),
               sub: `${analytics?.kpis.todayDownloads ?? 0} today`,
-              tone: 'text-[#0EA5E9]',
+              tone: 'text-[#FF9000]',
             },
             {
               label: lang === 'bn' ? 'বিতরণকৃত কয়েন' : 'Coins Distributed',
               val: (analytics?.kpis.totalCoinsDistributed ?? 0).toLocaleString(),
               sub: `${analytics?.kpis.totalRewardClaims ?? 0} claims`,
-              tone: 'text-[#FF8500]',
+              tone: 'text-[#FF9000]',
             },
             {
               label: lang === 'bn' ? 'অর্ডার রেভিনিউ' : 'Revenue & Activity',
@@ -336,13 +336,13 @@ export function AdminCharts({
           ].map((item) => (
             <div
               key={item.label}
-              className="rounded-xl bg-[#F8FAFF] dark:bg-slate-950/70 border border-[#E6ECFA] dark:border-slate-800 px-3.5 py-2.5"
+              className="rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] px-3.5 py-2.5"
             >
-              <p className="text-[10px] font-bold uppercase tracking-wide text-[#777777] dark:text-slate-400">
+              <p className="text-[10px] font-bold uppercase tracking-wide text-[#52627A] dark:text-[#AAB4C5]">
                 {item.label}
               </p>
               <p className={`text-lg font-extrabold font-mono-num mt-0.5 ${item.tone}`}>{item.val}</p>
-              <p className="text-[10px] text-[#777777] dark:text-slate-500 truncate mt-0.5">{item.sub}</p>
+              <p className="text-[10px] text-[#52627A] dark:text-[#AAB4C5] truncate mt-0.5">{item.sub}</p>
             </div>
           ))}
         </div>
@@ -350,22 +350,22 @@ export function AdminCharts({
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
       {/* 14-Day Activity & Volume SVG Chart */}
-      <div className="xl:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-5 space-y-4">
+      <div className="xl:col-span-2 rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 className="text-sm font-extrabold text-[#172033] dark:text-slate-100">
+            <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white">
               {lang === 'bn' ? '১৪ দিনের ইউজার ও লেনদেন প্রবাহ' : '14-Day Activity & Transaction Volume'}
             </h3>
-            <p className="text-xs text-[#777777] dark:text-slate-400">
+            <p className="text-xs text-[#52627A] dark:text-[#AAB4C5]">
               {lang === 'bn'
                 ? 'ডাটাবেস থেকে রিয়েল রেজিস্ট্রেশন ও লেনদেন ভলিউম'
                 : 'Real database registrations and wallet/order volume'}
             </p>
           </div>
           {activePoint && (
-            <div className="flex items-center gap-4 text-xs bg-[#F3F6FF] dark:bg-slate-800 px-3 py-1.5 rounded-xl border border-[#E6ECFA] dark:border-slate-700">
-              <span className="font-bold text-[#172033] dark:text-slate-200">{activePoint.label}</span>
-              <span className="font-mono-num font-bold text-[#FF8500]">
+            <div className="flex items-center gap-4 text-xs bg-[#F5F8FD] dark:bg-[#0B1933] px-3 py-1.5 rounded-xl border border-[#D5E0F2] dark:border-[#263752]">
+              <span className="font-bold text-[#06142F] dark:text-white">{activePoint.label}</span>
+              <span className="font-mono-num font-bold text-[#FF9000]">
                 ৳{activePoint.txVolumeBdt.toLocaleString()}
               </span>
               <span className="font-mono-num font-bold text-emerald-600 dark:text-emerald-400">
@@ -393,7 +393,7 @@ export function AdminCharts({
                   x2="628"
                   y2={y}
                   stroke="currentColor"
-                  className="text-slate-200 dark:text-slate-800"
+                  className="text-[#D5E0F2] dark:text-[#263752]"
                   strokeDasharray="3 3"
                   strokeWidth="1"
                 />
@@ -422,8 +422,8 @@ export function AdminCharts({
                     rx="6"
                     className={
                       isHover
-                        ? 'fill-[#FF8500]'
-                        : 'fill-[#FF8500]/30 dark:fill-[#FF8500]/35 transition-colors'
+                        ? 'fill-[#FF9000]'
+                        : 'fill-[#FF9000]/30 dark:fill-[#FF9000]/35 transition-colors'
                     }
                   />
                   {idx % 2 === 0 || idx === dailySeries.length - 1 ? (
@@ -431,7 +431,7 @@ export function AdminCharts({
                       x={cx}
                       y="184"
                       textAnchor="middle"
-                      className="fill-slate-500 dark:fill-slate-400 text-[10px] font-semibold"
+                      className="fill-[#52627A] dark:fill-[#AAB4C5] text-[10px] font-semibold"
                     >
                       {pt.label}
                     </text>
@@ -477,9 +477,9 @@ export function AdminCharts({
           </svg>
         </div>
 
-        <div className="flex flex-wrap items-center gap-5 text-[11px] font-semibold text-[#777777] dark:text-slate-400 pt-1">
+        <div className="flex flex-wrap items-center gap-5 text-[11px] font-semibold text-[#52627A] dark:text-[#AAB4C5] pt-1">
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-3 h-2 rounded-xs bg-[#FF8500]/60" />
+            <span className="w-3 h-2 rounded-xs bg-[#FF9000]/60" />
             {lang === 'bn' ? 'দৈনিক লেনদেন ভলিউম (৳)' : 'Daily Transaction Volume (BDT)'}
           </span>
           <span className="inline-flex items-center gap-1.5">
@@ -490,12 +490,12 @@ export function AdminCharts({
       </div>
 
       {/* Withdrawal Pipeline & Liquidity Breakdown */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-5 flex flex-col justify-between gap-4">
+      <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-5 flex flex-col justify-between gap-4">
         <div className="space-y-1">
-          <h3 className="text-sm font-extrabold text-[#172033] dark:text-slate-100">
+          <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white">
             {lang === 'bn' ? 'উইথড্রয়াল ও ব্যালেন্স অবস্থা' : 'Withdrawal Pipeline & Balances'}
           </h3>
-          <p className="text-xs text-[#777777] dark:text-slate-400">
+          <p className="text-xs text-[#52627A] dark:text-[#AAB4C5]">
             {lang === 'bn'
               ? `${withdrawals.length}টি মোট উইথড্র রিকোয়েস্টের স্ট্যাটাস ব্রেকডাউন`
               : `Status distribution across ${withdrawals.length} total requests`}
@@ -503,7 +503,7 @@ export function AdminCharts({
         </div>
 
         {/* Stacked proportional bar */}
-        <div className="h-3 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex">
+        <div className="h-3 w-full rounded-full bg-[#F5F8FD] dark:bg-[#0B1933] overflow-hidden flex">
           {withdrawalBreakdown.map((item) =>
             item.count > 0 ? (
               <div
@@ -521,11 +521,11 @@ export function AdminCharts({
             <div key={item.status} className="flex items-center justify-between text-xs">
               <div className="flex items-center gap-2">
                 <span className={`w-2.5 h-2.5 rounded-full ${item.barColor}`} />
-                <span className="font-semibold text-[#172033] dark:text-slate-200">{item.label}</span>
+                <span className="font-semibold text-[#06142F] dark:text-white">{item.label}</span>
               </div>
               <div className="flex items-center gap-3 font-mono-num">
                 <span className={`font-bold ${item.dotColor}`}>{item.count}</span>
-                <span className="text-[#777777] dark:text-slate-400 min-w-[74px] text-right">
+                <span className="text-[#52627A] dark:text-[#AAB4C5] min-w-[74px] text-right">
                   ৳{item.amount.toLocaleString()}
                 </span>
               </div>
@@ -533,17 +533,17 @@ export function AdminCharts({
           ))}
         </div>
 
-        <div className="pt-3 border-t border-[#E6ECFA] dark:border-slate-800 grid grid-cols-2 gap-3 text-xs">
+        <div className="pt-3 border-t border-[#D5E0F2] dark:border-[#263752] grid grid-cols-2 gap-3 text-xs">
           <div>
-            <p className="text-[11px] text-[#777777] dark:text-slate-400">
+            <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
               {lang === 'bn' ? 'ইউজার ওয়ালেট ব্যালেন্স' : 'Total User Wallets'}
             </p>
-            <p className="text-base font-extrabold font-mono-num text-[#172033] dark:text-slate-100">
+            <p className="text-base font-extrabold font-mono-num text-[#06142F] dark:text-white">
               ৳{totalWalletLiability.toLocaleString()}
             </p>
           </div>
           <div>
-            <p className="text-[11px] text-[#777777] dark:text-slate-400">
+            <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
               {lang === 'bn' ? 'অর্ডার সেলস' : 'Order Sales'}
             </p>
             <p className="text-base font-extrabold font-mono-num text-emerald-600 dark:text-emerald-400">
@@ -558,20 +558,20 @@ export function AdminCharts({
       {analytics && (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 text-xs">
           {/* Top Pages */}
-          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 space-y-2.5">
-            <h4 className="font-extrabold text-[#172033] dark:text-slate-100">
+          <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 space-y-2.5">
+            <h4 className="font-extrabold text-[#06142F] dark:text-white">
               {lang === 'bn' ? 'সর্বাধিক ভিজিট করা পেজ' : 'Most Visited Pages'}
             </h4>
             {analytics.topPages.length === 0 ? (
-              <p className="text-[#777777] py-4 text-center">No page views recorded in range.</p>
+              <p className="text-[#52627A] dark:text-[#AAB4C5] py-4 text-center">No page views recorded in range.</p>
             ) : (
               <div className="space-y-1.5">
                 {analytics.topPages.slice(0, 6).map((pg) => (
                   <div key={pg.path} className="flex items-center justify-between gap-2">
-                    <span className="font-mono-num text-[#172033] dark:text-slate-200 truncate">
+                    <span className="font-mono-num text-[#06142F] dark:text-white truncate">
                       {pg.path || '/'}
                     </span>
-                    <span className="font-mono-num font-bold text-[#FF8500] shrink-0">
+                    <span className="font-mono-num font-bold text-[#FF9000] shrink-0">
                       {pg.views.toLocaleString()}
                     </span>
                   </div>
@@ -581,20 +581,20 @@ export function AdminCharts({
           </div>
 
           {/* Most Downloaded Apps */}
-          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 space-y-2.5">
-            <h4 className="font-extrabold text-[#172033] dark:text-slate-100">
+          <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 space-y-2.5">
+            <h4 className="font-extrabold text-[#06142F] dark:text-white">
               {lang === 'bn' ? 'সর্বাধিক ডাউনলোডকৃত অ্যাপস' : 'Most Downloaded Apps'}
             </h4>
             {analytics.topApps.length === 0 ? (
-              <p className="text-[#777777] py-4 text-center">No downloads recorded in range.</p>
+              <p className="text-[#52627A] dark:text-[#AAB4C5] py-4 text-center">No downloads recorded in range.</p>
             ) : (
               <div className="space-y-1.5">
                 {analytics.topApps.slice(0, 6).map((ap) => (
                   <div key={ap.appId} className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-[#172033] dark:text-slate-200 truncate">
+                    <span className="font-bold text-[#06142F] dark:text-white truncate">
                       {ap.appId}
                     </span>
-                    <span className="font-mono-num font-bold text-[#0EA5E9] shrink-0">
+                    <span className="font-mono-num font-bold text-[#FFAA24] shrink-0">
                       {ap.downloads.toLocaleString()}
                     </span>
                   </div>
@@ -604,8 +604,8 @@ export function AdminCharts({
           </div>
 
           {/* Mobile vs Desktop Split */}
-          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 space-y-3">
-            <h4 className="font-extrabold text-[#172033] dark:text-slate-100">
+          <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 space-y-3">
+            <h4 className="font-extrabold text-[#06142F] dark:text-white">
               {lang === 'bn' ? 'ডিভাইস ধরন (মোবাইল বনাম ডেস্কটপ)' : 'Mobile vs Desktop Split'}
             </h4>
             {(() => {
@@ -616,43 +616,43 @@ export function AdminCharts({
               const dPct = Math.round((d / tot) * 100);
               return (
                 <div className="space-y-2">
-                  <div className="h-3 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex">
-                    <div style={{ width: `${mPct}%` }} className="bg-[#FF8500] h-full" />
-                    <div style={{ width: `${dPct}%` }} className="bg-[#0EA5E9] h-full" />
+                  <div className="h-3 w-full rounded-full bg-[#F5F8FD] dark:bg-[#0B1933] overflow-hidden flex">
+                    <div style={{ width: `${mPct}%` }} className="bg-[#FF9000] h-full" />
+                    <div style={{ width: `${dPct}%` }} className="bg-[#06142F] dark:bg-[#AAB4C5] h-full" />
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-[#FF8500]">Mobile: {m} ({mPct}%)</span>
-                    <span className="font-bold text-[#0EA5E9]">Desktop: {d} ({dPct}%)</span>
+                    <span className="font-bold text-[#FF9000]">Mobile: {m} ({mPct}%)</span>
+                    <span className="font-bold text-[#06142F] dark:text-[#AAB4C5]">Desktop: {d} ({dPct}%)</span>
                   </div>
                 </div>
               );
             })()}
-            <div className="pt-2 border-t border-[#E6ECFA] dark:border-slate-800 text-[11px] text-[#777777] flex justify-between">
+            <div className="pt-2 border-t border-[#D5E0F2] dark:border-[#263752] text-[11px] text-[#52627A] dark:text-[#AAB4C5] flex justify-between">
               <span>{lang === 'bn' ? 'পেন্ডিং উইথড্রয়াল' : 'Pending Withdrawals'}</span>
-              <strong className="font-mono-num text-[#172033] dark:text-slate-100">
+              <strong className="font-mono-num text-[#06142F] dark:text-white">
                 {analytics.kpis.pendingWithdrawals}
               </strong>
             </div>
-            <div className="text-[11px] text-[#777777] flex justify-between">
+            <div className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] flex justify-between">
               <span>{lang === 'bn' ? 'ওপেন সাপোর্ট টিকেট' : 'Open Support Tickets'}</span>
-              <strong className="font-mono-num text-[#172033] dark:text-slate-100">
+              <strong className="font-mono-num text-[#06142F] dark:text-white">
                 {analytics.kpis.pendingTickets}
               </strong>
             </div>
           </div>
 
           {/* Traffic Sources */}
-          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 space-y-2.5">
-            <h4 className="font-extrabold text-[#172033] dark:text-slate-100">
+          <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 space-y-2.5">
+            <h4 className="font-extrabold text-[#06142F] dark:text-white">
               {lang === 'bn' ? 'ট্রাফিক সোর্স' : 'Traffic Sources'}
             </h4>
             {analytics.trafficSources.length === 0 ? (
-              <p className="text-[#777777] py-4 text-center">No referrer sources logged yet.</p>
+              <p className="text-[#52627A] dark:text-[#AAB4C5] py-4 text-center">No referrer sources logged yet.</p>
             ) : (
               <div className="space-y-1.5">
                 {analytics.trafficSources.slice(0, 6).map((src) => (
                   <div key={src.source} className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-[#172033] dark:text-slate-200 truncate">
+                    <span className="font-semibold text-[#06142F] dark:text-white truncate">
                       {src.source || 'direct'}
                     </span>
                     <span className="font-mono-num font-bold text-emerald-600 shrink-0">

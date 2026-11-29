@@ -246,16 +246,16 @@ export function AdminBackupPanel({
   return (
     <div className="space-y-5">
       {/* Full Database Backup Hero Card */}
-      <div className="rounded-2xl bg-slate-900 border border-slate-800 p-5 sm:p-6 text-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="rounded-2xl bg-[#192943] border border-[#263752] p-5 sm:p-6 text-white flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-start gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-[#FF8500]/15 border border-[#FF8500]/30 text-[#FF8500] flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-2xl bg-[#FF9000]/15 border border-[#FF9000]/30 text-[#FF9000] flex items-center justify-center shrink-0">
             <Database className="w-5 h-5" />
           </div>
           <div>
             <h2 className="text-base sm:text-lg font-extrabold text-white">
               {lang === 'bn' ? 'নিরাপদ সম্পূর্ণ ডাটাবেস ব্যাকআপ (JSON)' : 'Sanitized Full Database Backup (JSON)'}
             </h2>
-            <p className="text-xs text-slate-400 mt-1 max-w-2xl leading-relaxed">
+            <p className="text-xs text-[#AAB4C5] mt-1 max-w-2xl leading-relaxed">
               {lang === 'bn'
                 ? 'সার্ভার থেকে সব ইউজার, ওয়ালেট, লেনদেন, অর্ডার, উইথড্রয়াল, প্যাকেজ ও অডিট লগের একটি নিরাপদ ব্যাকআপ ডাউনলোড করুন। পাসওয়ার্ড হ্যাশ বা সেশন টোকেন কখনোই ব্যাকআপে যুক্ত হয় না।'
                 : 'Download a verified server snapshot of users, wallets, orders, transactions, withdrawals, packages, settings, and audit logs. Password hashes, recovery hashes, and session tokens are strictly stripped.'}
@@ -271,7 +271,7 @@ export function AdminBackupPanel({
           type="button"
           disabled={downloadingBackup}
           onClick={() => void handleFullBackup()}
-          className="px-5 py-3 rounded-xl bg-[#FF8500] hover:bg-[#e57600] text-white text-xs font-extrabold inline-flex items-center justify-center gap-2 shrink-0 disabled:opacity-50 cursor-pointer"
+          className="px-5 py-3 rounded-xl bg-[#FF9000] hover:bg-[#FFAA24] text-white text-xs font-extrabold inline-flex items-center justify-center gap-2 shrink-0 disabled:opacity-50 cursor-pointer"
         >
           <Download className="w-4 h-4" />
           <span>
@@ -293,24 +293,24 @@ export function AdminBackupPanel({
           return (
             <div
               key={item.id}
-              className="rounded-2xl bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between gap-4 text-slate-100"
+              className="rounded-2xl bg-[#192943] border border-[#263752] p-4 flex flex-col justify-between gap-4 text-white"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="w-9 h-9 rounded-xl bg-slate-950 border border-slate-800 text-[#FF8500] flex items-center justify-center">
+                  <span className="w-9 h-9 rounded-xl bg-[#0B1933] border border-[#263752] text-[#FF9000] flex items-center justify-center">
                     <Icon className="w-4 h-4" />
                   </span>
-                  <span className="text-xs font-mono-num font-extrabold text-slate-300">
+                  <span className="text-xs font-mono-num font-extrabold text-[#AAB4C5]">
                     {item.count.toLocaleString()} rows
                   </span>
                 </div>
                 <h3 className="text-sm font-extrabold text-white">{item.title}</h3>
-                <p className="text-xs text-slate-400 leading-relaxed">{item.desc}</p>
+                <p className="text-xs text-[#AAB4C5] leading-relaxed">{item.desc}</p>
               </div>
               <button
                 type="button"
                 onClick={item.onClick}
-                className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                className="w-full py-2.5 rounded-xl bg-[#0B1933] hover:bg-[#263752] border border-[#263752] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
                 <span>{lang === 'bn' ? 'CSV ডাউনলোড করুন' : 'Export CSV'}</span>

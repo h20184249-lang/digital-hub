@@ -478,9 +478,9 @@ export function AdUnitCardOrBanner({
           className="w-full max-w-full rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 p-3.5 text-xs flex items-center justify-between gap-3"
         >
           <div className="flex items-center gap-2 min-w-0">
-            <AlertCircle className="w-4 h-4 text-[#FF8500] shrink-0" />
+            <AlertCircle className="w-4 h-4 text-[#FF9000] shrink-0" />
             <div className="min-w-0">
-              <p className="font-bold text-[#172033] dark:text-slate-100 truncate">
+              <p className="font-bold text-[#06142F] dark:text-white truncate">
                 {unit.provider} · {unit.id}
               </p>
               <p className="text-amber-800 dark:text-amber-300 truncate">
@@ -491,7 +491,7 @@ export function AdUnitCardOrBanner({
           <button
             type="button"
             onClick={handleRetry}
-            className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-amber-300 dark:border-amber-700 text-[#172033] dark:text-slate-100 font-bold inline-flex items-center gap-1 shrink-0"
+            className="px-3 py-1.5 rounded-xl bg-white dark:bg-[#0B1933] border border-amber-300 dark:border-amber-700 text-[#06142F] dark:text-white font-bold inline-flex items-center gap-1 shrink-0"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>{lang === 'bn' ? 'রিট্রাই' : 'Retry'}</span>
@@ -515,20 +515,20 @@ export function AdUnitCardOrBanner({
         target="_blank"
         rel="noopener noreferrer nofollow"
         onClick={onDirectCardClick}
-        className="w-full max-w-full group rounded-2xl bg-gradient-to-r from-[#172033] via-[#1f2c47] to-[#263659] border border-[#FF8500]/30 hover:border-[#FF8500] p-3.5 sm:p-4 text-white flex items-center justify-between gap-3 shadow-sm cursor-pointer transition-all overflow-hidden"
+        className="w-full max-w-full group rounded-2xl bg-gradient-to-r from-[#06142F] via-[#0B1933] to-[#192943] border border-[#FF9000]/30 hover:border-[#FF9000] p-3.5 sm:p-4 text-white flex items-center justify-between gap-3 shadow-sm cursor-pointer transition-all overflow-hidden"
       >
         <div className="min-w-0 space-y-0.5">
-          <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#FF9B19]">
+          <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#FFAA24]">
             <Megaphone className="w-3 h-3 shrink-0" />
             <span className="truncate">
               {unit.provider} · {unit.id} · {lang === 'bn' ? 'স্পন্সরড বিজ্ঞাপন' : 'Sponsored'}
             </span>
           </div>
-          <p className="text-xs sm:text-sm font-bold text-white group-hover:text-[#FF9B19] truncate transition-colors">
+          <p className="text-xs sm:text-sm font-bold text-white group-hover:text-[#FFAA24] truncate transition-colors">
             {lang === 'bn' ? unit.labelBn : unit.label}
           </p>
         </div>
-        <span className="px-3 sm:px-3.5 py-2 rounded-xl dh-orange-gradient text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0 group-hover:opacity-95 shadow-xs">
+        <span className="px-3 sm:px-3.5 py-2 rounded-xl dh-accent-gradient text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0 group-hover:opacity-95 shadow-xs">
           <Play className="w-3 h-3 fill-current" />
           <span>{lang === 'bn' ? 'ওপেন' : 'Open Ad'}</span>
           <ExternalLink className="w-3.5 h-3.5" />
@@ -551,7 +551,7 @@ export function AdUnitCardOrBanner({
     if (!strictRewardMode && partnerLaunch.ok) {
       return (
         <div id={`dh-ad-container-${slot}-${unit.id}`} className="w-full max-w-full overflow-hidden">
-          <div className="w-full rounded-2xl bg-gradient-to-r from-[#172033] via-[#1e2c47] to-[#253657] border border-[#FF8500]/35 px-3.5 py-2.5 sm:px-4 sm:py-3 text-white flex items-center justify-between gap-2.5 shadow-xs">
+          <div className="w-full rounded-2xl bg-gradient-to-r from-[#06142F] via-[#0B1933] to-[#192943] border border-[#FF9000]/35 px-3.5 py-2.5 sm:px-4 sm:py-3 text-white flex items-center justify-between gap-2.5 shadow-xs">
             <a
               href={partnerLaunch.href}
               target="_blank"
@@ -565,11 +565,11 @@ export function AdUnitCardOrBanner({
               }}
               className="flex-1 min-w-0 flex items-center gap-2.5 group"
             >
-              <span className="w-8 h-8 rounded-xl bg-[#FF8500]/20 border border-[#FF8500]/40 text-[#FF9B19] flex items-center justify-center shrink-0">
+              <span className="w-8 h-8 rounded-xl bg-[#FF9000]/20 border border-[#FF9000]/40 text-[#FFAA24] flex items-center justify-center shrink-0">
                 <Megaphone className="w-4 h-4" />
               </span>
               <div className="min-w-0">
-                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#FF9B19]">
+                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#FFAA24]">
                   <span>{unit.provider}</span>
                   {unit.dimensions && (
                     <>
@@ -582,7 +582,7 @@ export function AdUnitCardOrBanner({
                   <span>·</span>
                   <span>{lang === 'bn' ? 'স্পন্সরড ব্যানার' : 'Sponsored Banner'}</span>
                 </div>
-                <p className="text-xs sm:text-sm font-bold text-white group-hover:text-[#FF9B19] truncate transition-colors">
+                <p className="text-xs sm:text-sm font-bold text-white group-hover:text-[#FFAA24] truncate transition-colors">
                   {lang === 'bn' ? unit.labelBn : unit.label}
                 </p>
               </div>
@@ -600,7 +600,7 @@ export function AdUnitCardOrBanner({
                   }
                   trackUnitEvent(unit.id, 'click', slot, unit.format);
                 }}
-                className="px-3 py-1.5 rounded-xl dh-orange-gradient text-white text-[11px] font-bold inline-flex items-center gap-1 hover:opacity-95"
+                className="px-3 py-1.5 rounded-xl dh-accent-gradient text-white text-[11px] font-bold inline-flex items-center gap-1 hover:opacity-95"
               >
                 <span>{lang === 'bn' ? 'দেখুন' : 'Visit'}</span>
                 <ExternalLink className="w-3 h-3" />
@@ -621,14 +621,14 @@ export function AdUnitCardOrBanner({
     }
 
     return (
-      <div className="w-full max-w-full rounded-2xl border border-[#E6ECFA] dark:border-slate-700 bg-[#F8FAFC] dark:bg-slate-800/80 p-3 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+      <div className="w-full max-w-full rounded-2xl border border-[#D5E0F2] dark:border-[#263752] bg-[#F5F8FD] dark:bg-[#0B1933] p-3 flex flex-wrap items-center justify-between gap-2.5 text-xs">
         <div className="flex items-center gap-2 min-w-0">
-          <AlertCircle className="w-4 h-4 text-[#FF8500] shrink-0" />
+          <AlertCircle className="w-4 h-4 text-[#FF9000] shrink-0" />
           <div className="min-w-0">
-            <p className="font-bold text-[#172033] dark:text-slate-100 truncate">
+            <p className="font-bold text-[#06142F] dark:text-white truncate">
               {unit.provider} · {unit.id}
             </p>
-            <p className="text-[11px] text-[#777777] dark:text-slate-400 truncate">
+            <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] truncate">
               {lang === 'bn'
                 ? 'বিজ্ঞাপন স্ক্রিপ্টটি লোড হয়নি বা অ্যাডব্লকার দ্বারা ব্লক করা আছে।'
                 : errorReason || 'Ad script failed to load or is blocked by adblocker.'}
@@ -638,7 +638,7 @@ export function AdUnitCardOrBanner({
         <button
           type="button"
           onClick={handleRetry}
-          className="px-3 py-1.5 rounded-xl bg-[#172033] hover:bg-[#FF8500] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors shrink-0"
+          className="px-3 py-1.5 rounded-xl bg-[#0B1933] hover:bg-[#FF9000] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors shrink-0 border border-[#263752]"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           <span>{lang === 'bn' ? 'আবার চেষ্টা করুন' : 'Retry'}</span>
@@ -660,15 +660,15 @@ export function AdUnitCardOrBanner({
       className="flex flex-col items-center justify-center w-full max-w-full overflow-hidden"
     >
       <div
-        className="relative max-w-full overflow-hidden rounded-xl border border-[#E6ECFA] dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xs"
+        className="relative max-w-full overflow-hidden rounded-xl border border-[#D5E0F2] dark:border-[#263752] bg-white dark:bg-[#192943] shadow-xs"
         style={{
           width: `${scaledWidth}px`,
           height: `${scaledHeight}px`,
         }}
       >
         {status === 'loading' && (
-          <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center gap-2 bg-[#F3F6FF]/90 dark:bg-slate-900/90 text-[#172033] dark:text-slate-200 text-xs font-semibold">
-            <Loader2 className="w-4 h-4 text-[#FF8500] animate-spin shrink-0" />
+          <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center gap-2 bg-[#F5F8FD]/90 dark:bg-[#192943]/90 text-[#06142F] dark:text-white text-xs font-semibold">
+            <Loader2 className="w-4 h-4 text-[#FF9000] animate-spin shrink-0" />
             <span className="truncate px-2">{lang === 'bn' ? 'বিজ্ঞাপন লোড হচ্ছে...' : 'Loading ad...'}</span>
           </div>
         )}
@@ -697,7 +697,7 @@ export function AdUnitCardOrBanner({
           }}
         />
       </div>
-      <span className="mt-1 text-[10px] font-mono-num text-[#777777] dark:text-slate-400">
+      <span className="mt-1 text-[10px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
         {unit.provider} · {dims.width}×{dims.height} · {lang === 'bn' ? 'স্পন্সরড' : 'Sponsored'}
       </span>
     </div>
@@ -831,12 +831,12 @@ export function ManagedPlacementSlot({
         <section className={`w-full max-w-full overflow-hidden space-y-5 ${className}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <Sparkles className="w-4 h-4 text-[#FF8500] shrink-0" />
-              <h3 className="text-sm sm:text-base font-extrabold text-[#172033] dark:text-slate-100 truncate">
+              <Sparkles className="w-4 h-4 text-[#FF9000] shrink-0" />
+              <h3 className="text-sm sm:text-base font-extrabold text-[#06142F] dark:text-white truncate">
                 {lang === 'bn' ? AD_PLACEMENT_LABELS[placement].bn : AD_PLACEMENT_LABELS[placement].en}
               </h3>
             </div>
-            <span className="text-[11px] font-mono-num text-[#777777] dark:text-slate-400 shrink-0">
+            <span className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5] shrink-0">
               {candidates.length} {lang === 'bn' ? 'সক্রিয়' : 'active'}
             </span>
           </div>
@@ -848,8 +848,8 @@ export function ManagedPlacementSlot({
               onClick={() => setActiveSlotFilter('all')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-colors ${
                 activeSlotFilter === 'all'
-                  ? 'dh-orange-gradient text-white'
-                  : 'bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 text-[#172033] dark:text-slate-200'
+                  ? 'dh-accent-gradient text-white'
+                  : 'bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white'
               }`}
             >
               {lang === 'bn' ? 'সব স্লট (৭)' : 'All 7 Slots'}
@@ -861,8 +861,8 @@ export function ManagedPlacementSlot({
                 onClick={() => setActiveSlotFilter(cat.key)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-colors ${
                   activeSlotFilter === cat.key
-                    ? 'dh-orange-gradient text-white'
-                    : 'bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 text-[#172033] dark:text-slate-200'
+                    ? 'dh-accent-gradient text-white'
+                    : 'bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white'
                 }`}
               >
                 {lang === 'bn' ? cat.titleBn : cat.titleEn}
@@ -876,14 +876,14 @@ export function ManagedPlacementSlot({
                 return (
                   <div
                     key={cat.key}
-                    className="rounded-3xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 sm:p-5 space-y-3"
+                    className="rounded-3xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 sm:p-5 space-y-3"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <h4 className="text-sm font-extrabold text-[#172033] dark:text-slate-100">
+                        <h4 className="text-sm font-extrabold text-[#06142F] dark:text-white">
                           {lang === 'bn' ? cat.titleBn : cat.titleEn}
                         </h4>
-                        <p className="text-[11px] text-[#777777] dark:text-slate-400">
+                        <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
                           {lang === 'bn'
                             ? 'আপনার অনুমোদিত এক্সটার্নাল বিজ্ঞাপন লিংকসমূহ — নেটওয়ার্ক পলিসি অনুমোদন করলে ৫ সেকেন্ডে +৫ কয়েন রিওয়ার্ড।'
                             : 'Your external ad links — policy-approved units pay +5 Coins after 5s verification.'}
@@ -900,20 +900,20 @@ export function ManagedPlacementSlot({
                         return (
                           <div
                             key={`rew_${u.id}`}
-                            className="rounded-2xl p-3 bg-[#F3F6FF] dark:bg-slate-800/80 border border-[#E6ECFA] dark:border-slate-700 flex items-center justify-between gap-2.5"
+                            className="rounded-2xl p-3 bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between gap-2.5"
                           >
                             <div className="min-w-0">
-                              <span className="text-[10px] font-mono-num font-bold text-[#FF8500]">
+                              <span className="text-[10px] font-mono-num font-bold text-[#FF9000]">
                                 {u.id} · {u.provider}
                               </span>
-                              <p className="text-xs font-bold text-[#172033] dark:text-slate-100 truncate">
+                              <p className="text-xs font-bold text-[#06142F] dark:text-white truncate">
                                 {lang === 'bn' ? u.labelBn : u.label}
                               </p>
                               <p
                                 className={`text-[10px] font-bold ${
                                   u.supportsRewardedVerification
                                     ? 'text-emerald-600 dark:text-emerald-400'
-                                    : 'text-[#777777] dark:text-slate-400'
+                                    : 'text-[#52627A] dark:text-[#AAB4C5]'
                                 }`}
                               >
                                 {u.supportsRewardedVerification
@@ -930,7 +930,7 @@ export function ManagedPlacementSlot({
                                 href={launch.href}
                                 target="_blank"
                                 rel="noopener noreferrer nofollow"
-                                className="px-2.5 py-1.5 rounded-xl dh-orange-gradient text-white text-[11px] font-bold inline-flex items-center gap-1 shrink-0"
+                                className="px-2.5 py-1.5 rounded-xl dh-accent-gradient text-white text-[11px] font-bold inline-flex items-center gap-1 shrink-0"
                               >
                                 <span>{lang === 'bn' ? 'ওপেন' : 'Open'}</span>
                                 <ExternalLink className="w-3 h-3" />
@@ -949,18 +949,18 @@ export function ManagedPlacementSlot({
               return (
                 <div
                   key={cat.key}
-                  className="rounded-3xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 sm:p-5 space-y-3"
+                  className="rounded-3xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 sm:p-5 space-y-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <h4 className="text-sm font-extrabold text-[#172033] dark:text-slate-100">
+                      <h4 className="text-sm font-extrabold text-[#06142F] dark:text-white">
                         {lang === 'bn' ? cat.titleBn : cat.titleEn}
                       </h4>
-                      <p className="text-[11px] text-[#777777] dark:text-slate-400">
+                      <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
                         {lang === 'bn' ? cat.descBn : cat.descEn}
                       </p>
                     </div>
-                    <span className="text-[11px] font-mono-num text-[#777777] dark:text-slate-400">
+                    <span className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
                       {slotUnits.length} {lang === 'bn' ? 'টি ইউনিট' : 'units'}
                     </span>
                   </div>
@@ -991,12 +991,12 @@ export function ManagedPlacementSlot({
       <section className={`w-full max-w-full overflow-hidden space-y-3 ${className}`}>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <Sparkles className="w-4 h-4 text-[#FF8500] shrink-0" />
-            <h3 className="text-sm sm:text-base font-extrabold text-[#172033] dark:text-slate-100 truncate">
+            <Sparkles className="w-4 h-4 text-[#FF9000] shrink-0" />
+            <h3 className="text-sm sm:text-base font-extrabold text-[#06142F] dark:text-white truncate">
               {lang === 'bn' ? AD_PLACEMENT_LABELS[placement].bn : AD_PLACEMENT_LABELS[placement].en}
             </h3>
           </div>
-          <span className="text-[11px] font-mono-num text-[#777777] dark:text-slate-400 shrink-0">
+          <span className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5] shrink-0">
             {candidates.length} {lang === 'bn' ? 'সক্রিয়' : 'active'}
           </span>
         </div>
@@ -1029,7 +1029,7 @@ export function ManagedPlacementSlot({
             <button
               type="button"
               onClick={() => setSlideIdx((p) => (p - 1 + displayList.length) % displayList.length)}
-              className="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-[#172033] dark:text-slate-100"
+              className="p-1.5 rounded-lg bg-white dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
               aria-label="Previous ad"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
@@ -1041,7 +1041,7 @@ export function ManagedPlacementSlot({
                   type="button"
                   onClick={() => setSlideIdx(i)}
                   className={`h-1.5 rounded-full transition-all ${
-                    i === slideIdx % displayList.length ? 'w-5 bg-[#FF8500]' : 'w-2 bg-gray-300 dark:bg-slate-600'
+                    i === slideIdx % displayList.length ? 'w-5 bg-[#FF9000]' : 'w-2 bg-gray-300 dark:bg-[#263752]'
                   }`}
                   aria-label={`Ad ${i + 1}`}
                 />
@@ -1050,7 +1050,7 @@ export function ManagedPlacementSlot({
             <button
               type="button"
               onClick={() => setSlideIdx((p) => (p + 1) % displayList.length)}
-              className="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-[#172033] dark:text-slate-100"
+              className="p-1.5 rounded-lg bg-white dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
               aria-label="Next ad"
             >
               <ChevronRight className="w-3.5 h-3.5" />

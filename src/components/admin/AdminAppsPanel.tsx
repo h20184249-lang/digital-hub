@@ -264,13 +264,13 @@ export function AdminAppsPanel({ lang, onSuccess, onError }: AdminAppsPanelProps
   return (
     <div className="space-y-5 text-xs">
       {/* Header Toolbar */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="space-y-1">
-          <h2 className="text-base font-extrabold text-[#172033] dark:text-slate-100 flex items-center gap-2">
-            <Smartphone className="w-5 h-5 text-[#FF8500]" />
+          <h2 className="text-base font-extrabold text-[#06142F] dark:text-white flex items-center gap-2">
+            <Smartphone className="w-5 h-5 text-[#FF9000]" />
             {lang === 'bn' ? 'স্মার্ট অ্যাপ স্টোর ম্যানেজমেন্ট' : 'Smart App Store Management'}
           </h2>
-          <p className="text-xs text-[#777777] dark:text-slate-400">
+          <p className="text-xs text-[#52627A] dark:text-[#AAB4C5]">
             {apps.length} total apps · {apps.filter((a) => a.visible !== false).length} visible ·{' '}
             {openReports.length} open link report(s)
           </p>
@@ -279,7 +279,7 @@ export function AdminAppsPanel({ lang, onSuccess, onError }: AdminAppsPanelProps
         <button
           type="button"
           onClick={openCreateModal}
-          className="px-4 py-2.5 rounded-xl dh-orange-gradient text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-sm hover:opacity-95 cursor-pointer self-start lg:self-auto"
+          className="px-4 py-2.5 rounded-xl dh-accent-gradient text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-sm hover:opacity-95 cursor-pointer self-start lg:self-auto"
         >
           <Plus className="w-4 h-4" />
           <span>{lang === 'bn' ? 'নতুন মোবাইল অ্যাপ যোগ করুন' : 'Add Mobile App'}</span>
@@ -299,13 +299,13 @@ export function AdminAppsPanel({ lang, onSuccess, onError }: AdminAppsPanelProps
             {openReports.map((rep) => (
               <div
                 key={rep.id}
-                className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-amber-200/70 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                className="p-3 rounded-xl bg-white dark:bg-[#192943] border border-amber-200/70 dark:border-[#263752] flex flex-col sm:flex-row sm:items-center justify-between gap-2"
               >
                 <div>
-                  <p className="font-bold text-[#172033] dark:text-slate-100">
-                    {rep.appName} <span className="font-mono-num text-[10px] text-[#777777]">({rep.appId})</span>
+                  <p className="font-bold text-[#06142F] dark:text-white">
+                    {rep.appName} <span className="font-mono-num text-[10px] text-[#52627A] dark:text-[#AAB4C5]">({rep.appId})</span>
                   </p>
-                  <p className="text-[#777777] dark:text-slate-400">
+                  <p className="text-[#52627A] dark:text-[#AAB4C5]">
                     {rep.reason} · {rep.userId || 'Guest'} · {formatDateShort(rep.createdAt, lang)}
                   </p>
                 </div>
@@ -325,21 +325,21 @@ export function AdminAppsPanel({ lang, onSuccess, onError }: AdminAppsPanelProps
       )}
 
       {/* Search & Filters */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 grid grid-cols-1 md:grid-cols-4 gap-2.5">
+      <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 grid grid-cols-1 md:grid-cols-4 gap-2.5">
         <div className="relative md:col-span-2">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#52627A] dark:text-[#AAB4C5] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search app name, developer, version, ID..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+            className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
           />
         </div>
         <select
           value={catFilter}
           onChange={(e) => setCatFilter(e.target.value as 'all' | MobileAppCategoryId)}
-          className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+          className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
         >
           <option value="all">All Categories ({apps.length})</option>
           {MOBILE_APP_CATEGORIES.map((c) => (
@@ -351,7 +351,7 @@ export function AdminAppsPanel({ lang, onSuccess, onError }: AdminAppsPanelProps
         <select
           value={visFilter}
           onChange={(e) => setVisFilter(e.target.value as 'all' | 'visible' | 'hidden')}
-          className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+          className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
         >
           <option value="all">All Visibility</option>
           <option value="visible">Visible Only</option>
@@ -368,10 +368,10 @@ export function AdminAppsPanel({ lang, onSuccess, onError }: AdminAppsPanelProps
           return (
             <div
               key={app.id}
-              className={`rounded-2xl bg-white dark:bg-slate-900 border p-4 flex flex-col justify-between gap-3 ${
+              className={`rounded-2xl bg-white dark:bg-[#192943] border p-4 flex flex-col justify-between gap-3 ${
                 hidden
                   ? 'border-amber-300 dark:border-amber-900 opacity-75'
-                  : 'border-[#E6ECFA] dark:border-slate-800'
+                  : 'border-[#D5E0F2] dark:border-[#263752]'
               }`}
             >
               <div className="flex items-start gap-3">
@@ -380,34 +380,34 @@ export function AdminAppsPanel({ lang, onSuccess, onError }: AdminAppsPanelProps
                   alt={app.name}
                   loading="lazy"
                   referrerPolicy="no-referrer"
-                  className="w-12 h-12 rounded-xl object-cover border border-[#E6ECFA] dark:border-slate-700 shrink-0 bg-white"
+                  className="w-12 h-12 rounded-xl object-cover border border-[#D5E0F2] dark:border-[#263752] shrink-0 bg-white"
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-1.5">
-                    <p className="font-extrabold text-sm text-[#172033] dark:text-slate-100 truncate">
+                    <p className="font-extrabold text-sm text-[#06142F] dark:text-white truncate">
                       {app.name}
                     </p>
                     <span
                       className={`px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${
                         hidden
-                          ? 'bg-slate-100 dark:bg-slate-800 text-slate-500'
+                          ? 'bg-[#F5F8FD] dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5]'
                           : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600'
                       }`}
                     >
                       {hidden ? 'Hidden' : 'Live'}
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#777777] dark:text-slate-400 truncate">
+                  <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] truncate">
                     {catMeta.labelEn} · {app.developer}
                     {app.version ? ` · v${app.version}` : ''}
                     {app.sizeLabel ? ` · ${app.sizeLabel}` : ''}
                   </p>
                   <div className="flex flex-wrap items-center gap-2 mt-1 text-[10px] font-mono-num">
-                    <span className="font-bold text-[#FF8500]">
+                    <span className="font-bold text-[#FF9000]">
                       ৳{app.price1DeviceBdt ?? 50} / ৳{app.price2DevicesBdt ?? 70}
                     </span>
-                    <span className="inline-flex items-center gap-0.5 text-[#0EA5E9]">
-                      <Download className="w-3 h-3" />
+                    <span className="inline-flex items-center gap-0.5 text-[#52627A] dark:text-[#AAB4C5]">
+                      <Download className="w-3 h-3 text-[#FF9000]" />
                       {stats?.downloads || 0}
                     </span>
                     {stats?.ratingCount > 0 && (
@@ -416,28 +416,28 @@ export function AdminAppsPanel({ lang, onSuccess, onError }: AdminAppsPanelProps
                         {stats.ratingAvg.toFixed(1)}
                       </span>
                     )}
-                    {app.trending && <span className="px-1.5 py-0.5 rounded bg-orange-100 text-[#FF8500] font-bold">Trending</span>}
-                    {app.popular && <span className="px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 font-bold">Popular</span>}
+                    {app.trending && <span className="px-1.5 py-0.5 rounded bg-[#FFF7EE] dark:bg-[#FF9000]/15 text-[#FF9000] font-bold">Trending</span>}
+                    {app.popular && <span className="px-1.5 py-0.5 rounded bg-[#F5F8FD] dark:bg-[#0B1933] text-[#06142F] dark:text-[#FFAA24] font-bold">Popular</span>}
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E6ECFA] dark:border-slate-800">
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#D5E0F2] dark:border-[#263752]">
                 <button
                   type="button"
                   onClick={() => openEditModal(app)}
-                  className="px-3 py-1.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 hover:border-[#FF8500] border border-[#E6ECFA] dark:border-slate-700 font-bold inline-flex items-center gap-1 cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] hover:border-[#FF9000] border border-[#D5E0F2] dark:border-[#263752] font-bold inline-flex items-center gap-1 cursor-pointer"
                 >
-                  <Edit3 className="w-3.5 h-3.5 text-[#FF8500]" />
+                  <Edit3 className="w-3.5 h-3.5 text-[#FF9000]" />
                   <span>Edit</span>
                 </button>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => void handleToggleVisibility(app)}
-                    className="px-2.5 py-1.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 font-bold inline-flex items-center gap-1 cursor-pointer"
+                    className="px-2.5 py-1.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] font-bold inline-flex items-center gap-1 cursor-pointer"
                   >
-                    {hidden ? <Eye className="w-3.5 h-3.5 text-emerald-600" /> : <EyeOff className="w-3.5 h-3.5 text-slate-500" />}
+                    {hidden ? <Eye className="w-3.5 h-3.5 text-emerald-600" /> : <EyeOff className="w-3.5 h-3.5 text-[#52627A] dark:text-[#AAB4C5]" />}
                     <span>{hidden ? 'Show' : 'Hide'}</span>
                   </button>
                   <button
@@ -457,19 +457,19 @@ export function AdminAppsPanel({ lang, onSuccess, onError }: AdminAppsPanelProps
 
       {/* Add / Edit Mobile App Modal */}
       {editing && (
-        <div className="fixed inset-0 z-[85] bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[85] bg-[#06142F]/75 backdrop-blur-xs flex items-center justify-center p-4">
           <form
             onSubmit={handleSaveApp}
-            className="w-full max-w-3xl max-h-[92vh] flex flex-col rounded-3xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 shadow-2xl overflow-hidden"
+            className="w-full max-w-3xl max-h-[92vh] flex flex-col rounded-3xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] shadow-2xl overflow-hidden"
           >
-            <div className="px-5 py-4 border-b border-[#E6ECFA] dark:border-slate-800 flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-[#172033] dark:text-slate-100">
+            <div className="px-5 py-4 border-b border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between">
+              <h3 className="text-base font-extrabold text-[#06142F] dark:text-white">
                 {editing.isNew ? 'Add New Mobile App' : `Edit App: ${editing.draft.name}`}
               </h3>
               <button
                 type="button"
                 onClick={() => setEditing(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="p-1.5 rounded-lg text-[#52627A] dark:text-[#AAB4C5] hover:bg-[#F5F8FD] dark:hover:bg-[#0B1933]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -487,7 +487,7 @@ export function AdminAppsPanel({ lang, onSuccess, onError }: AdminAppsPanelProps
                       setEditing({ ...editing, draft: { ...editing.draft, name: e.target.value } })
                     }
                     placeholder="e.g., CapCut Pro"
-                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
                   />
                 </div>
                 <div>
@@ -499,7 +499,7 @@ export function AdminAppsPanel({ lang, onSuccess, onError }: AdminAppsPanelProps
                     onChange={(e) =>
                       setEditing({ ...editing, draft: { ...editing.draft, developer: e.target.value } })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
                   />
                 </div>
                 <div>
@@ -512,7 +512,7 @@ export function AdminAppsPanel({ lang, onSuccess, onError }: AdminAppsPanelProps
                         draft: { ...editing.draft, category: e.target.value as MobileAppCategoryId },
                       })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
                   >
                     {MOBILE_APP_CATEGORIES.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -531,7 +531,7 @@ export function AdminAppsPanel({ lang, onSuccess, onError }: AdminAppsPanelProps
                         setEditing({ ...editing, draft: { ...editing.draft, version: e.target.value } })
                       }
                       placeholder="12.4.0"
-                      className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+                      className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white font-mono-num"
                     />
                   </div>
                   <div>
@@ -543,7 +543,7 @@ export function AdminAppsPanel({ lang, onSuccess, onError }: AdminAppsPanelProps
                         setEditing({ ...editing, draft: { ...editing.draft, sizeLabel: e.target.value } })
                       }
                       placeholder="95 MB"
-                      className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+                      className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white font-mono-num"
                     />
                   </div>
                 </div>
@@ -559,7 +559,7 @@ export function AdminAppsPanel({ lang, onSuccess, onError }: AdminAppsPanelProps
                         draft: { ...editing.draft, price1DeviceBdt: Number(e.target.value) || 50 },
                       })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white font-mono-num"
                   />
                 </div>
                 <div>
@@ -574,7 +574,7 @@ export function AdminAppsPanel({ lang, onSuccess, onError }: AdminAppsPanelProps
                         draft: { ...editing.draft, price2DevicesBdt: Number(e.target.value) || 70 },
                       })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white font-mono-num"
                   />
                 </div>
               </div>
@@ -592,9 +592,9 @@ export function AdminAppsPanel({ lang, onSuccess, onError }: AdminAppsPanelProps
                         setEditing({ ...editing, draft: { ...editing.draft, iconUrl: e.target.value } })
                       }
                       placeholder="https://..."
-                      className="flex-1 px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                      className="flex-1 px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
                     />
-                    <label className="px-3 py-2 rounded-xl bg-[#172033] text-white font-bold inline-flex items-center gap-1 cursor-pointer shrink-0">
+                    <label className="px-3 py-2 rounded-xl bg-[#06142F] dark:bg-[#0B1933] border border-[#263752] text-white font-bold inline-flex items-center gap-1 cursor-pointer shrink-0">
                       <Upload className="w-3.5 h-3.5" />
                       <span>{uploadingField === 'icon' ? '...' : 'Upload'}</span>
                       <input
@@ -609,7 +609,7 @@ export function AdminAppsPanel({ lang, onSuccess, onError }: AdminAppsPanelProps
                     <img
                       src={editing.draft.iconUrl}
                       alt="Icon preview"
-                      className="w-12 h-12 rounded-xl object-cover border border-[#E6ECFA]"
+                      className="w-12 h-12 rounded-xl object-cover border border-[#D5E0F2] dark:border-[#263752]"
                     />
                   )}
                 </div>
@@ -632,9 +632,9 @@ export function AdminAppsPanel({ lang, onSuccess, onError }: AdminAppsPanelProps
                         })
                       }
                       placeholder="https://..."
-                      className="flex-1 px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                      className="flex-1 px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
                     />
-                    <label className="px-3 py-2 rounded-xl bg-[#172033] text-white font-bold inline-flex items-center gap-1 cursor-pointer shrink-0">
+                    <label className="px-3 py-2 rounded-xl bg-[#06142F] dark:bg-[#0B1933] border border-[#263752] text-white font-bold inline-flex items-center gap-1 cursor-pointer shrink-0">
                       <Upload className="w-3.5 h-3.5" />
                       <span>{uploadingField === 'screen' ? '...' : 'Upload'}</span>
                       <input
@@ -649,7 +649,7 @@ export function AdminAppsPanel({ lang, onSuccess, onError }: AdminAppsPanelProps
                     <img
                       src={editing.draft.bannerImageUrl || editing.draft.screenUrl}
                       alt="Screen preview"
-                      className="h-14 rounded-xl object-cover border border-[#E6ECFA]"
+                      className="h-14 rounded-xl object-cover border border-[#D5E0F2] dark:border-[#263752]"
                     />
                   )}
                 </div>
@@ -666,7 +666,7 @@ export function AdminAppsPanel({ lang, onSuccess, onError }: AdminAppsPanelProps
                     onChange={(e) =>
                       setEditing({ ...editing, draft: { ...editing.draft, officialStoreUrl: e.target.value } })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
                   />
                 </div>
                 <div>
@@ -678,7 +678,7 @@ export function AdminAppsPanel({ lang, onSuccess, onError }: AdminAppsPanelProps
                       setEditing({ ...editing, draft: { ...editing.draft, downloadUrl: e.target.value } })
                     }
                     placeholder="Defaults to Official Store URL if blank"
-                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
                   />
                 </div>
               </div>
@@ -692,7 +692,7 @@ export function AdminAppsPanel({ lang, onSuccess, onError }: AdminAppsPanelProps
                     onChange={(e) =>
                       setEditing({ ...editing, draft: { ...editing.draft, shortDescEn: e.target.value } })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
                   />
                 </div>
                 <div>
@@ -703,7 +703,7 @@ export function AdminAppsPanel({ lang, onSuccess, onError }: AdminAppsPanelProps
                     onChange={(e) =>
                       setEditing({ ...editing, draft: { ...editing.draft, shortDescBn: e.target.value } })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
                   />
                 </div>
               </div>
@@ -717,7 +717,7 @@ export function AdminAppsPanel({ lang, onSuccess, onError }: AdminAppsPanelProps
                     setEditing({ ...editing, draft: { ...editing.draft, screenshotsText: e.target.value } })
                   }
                   placeholder="https://..."
-                  className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                  className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
                 />
               </div>
 
@@ -734,7 +734,7 @@ export function AdminAppsPanel({ lang, onSuccess, onError }: AdminAppsPanelProps
                 ).map(([field, label]) => (
                   <label
                     key={field}
-                    className="p-2.5 rounded-xl bg-[#F8FAFF] dark:bg-slate-800/70 border border-[#E6ECFA] dark:border-slate-700 flex items-center justify-between gap-2 cursor-pointer font-bold"
+                    className="p-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between gap-2 cursor-pointer font-bold"
                   >
                     <span>{label}</span>
                     <input
@@ -746,25 +746,25 @@ export function AdminAppsPanel({ lang, onSuccess, onError }: AdminAppsPanelProps
                           draft: { ...editing.draft, [field]: e.target.checked },
                         })
                       }
-                      className="accent-[#FF8500] w-4 h-4"
+                      className="accent-[#FF9000] w-4 h-4"
                     />
                   </label>
                 ))}
               </div>
             </div>
 
-            <div className="px-5 py-4 border-t border-[#E6ECFA] dark:border-slate-800 flex items-center justify-end gap-2">
+            <div className="px-5 py-4 border-t border-[#D5E0F2] dark:border-[#263752] flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setEditing(null)}
-                className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold"
+                className="px-4 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] text-[#06142F] dark:text-white font-bold"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="px-5 py-2 rounded-xl dh-orange-gradient text-white font-extrabold disabled:opacity-50"
+                className="px-5 py-2 rounded-xl dh-accent-gradient text-white font-extrabold disabled:opacity-50"
               >
                 {saving ? 'Saving...' : editing.isNew ? 'Create App' : 'Save Changes'}
               </button>

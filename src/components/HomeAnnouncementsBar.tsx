@@ -14,8 +14,8 @@ function getAnnouncementBadgeMeta(type: AnnouncementType, lang: Language) {
     case 'promo':
       return {
         label: lang === 'bn' ? 'অফার' : 'OFFER',
-        pill: 'bg-[#FF8500] text-white',
-        card: 'bg-[#FFF8F0] dark:bg-orange-950/25 border-[#FF8500]/35',
+        pill: 'bg-[#FF9000] text-white',
+        card: 'bg-[#FFF7EE] dark:bg-[#192943] border-[#FF9000]/35',
         Icon: Tag,
       };
     case 'important':
@@ -36,8 +36,8 @@ function getAnnouncementBadgeMeta(type: AnnouncementType, lang: Language) {
     default:
       return {
         label: lang === 'bn' ? 'ঘোষণা' : 'ANNOUNCEMENT',
-        pill: 'bg-[#172033] text-white',
-        card: 'bg-white dark:bg-slate-900 border-[#E6ECFA] dark:border-slate-800',
+        pill: 'bg-[#06142F] text-white',
+        card: 'bg-white dark:bg-[#192943] border-[#D5E0F2] dark:border-[#263752]',
         Icon: Megaphone,
       };
   }
@@ -99,7 +99,7 @@ export function HomeAnnouncementsBar({ announcements, lang }: HomeAnnouncementsB
                 className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover border border-black/10 shrink-0"
               />
             ) : (
-              <div className="w-9 h-9 rounded-xl bg-[#FF8500]/15 text-[#FF8500] flex items-center justify-center shrink-0 mt-0.5">
+              <div className="w-9 h-9 rounded-xl bg-[#FF9000]/15 text-[#FF9000] flex items-center justify-center shrink-0 mt-0.5">
                 <Icon className="w-4 h-4" />
               </div>
             )}
@@ -109,17 +109,17 @@ export function HomeAnnouncementsBar({ announcements, lang }: HomeAnnouncementsB
                 <span className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wide ${meta.pill}`}>
                   {meta.label}
                 </span>
-                <h3 className="text-xs sm:text-sm font-extrabold text-[#172033] dark:text-slate-100">
+                <h3 className="text-xs sm:text-sm font-extrabold text-[#06142F] dark:text-white">
                   {title}
                 </h3>
                 {ann.expiresAt && (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-mono-num text-[#64748B] dark:text-slate-400">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
                     <Calendar className="w-3 h-3" />
                     {lang === 'bn' ? `মেয়াদ: ${ann.expiresAt}` : `Until ${ann.expiresAt}`}
                   </span>
                 )}
               </div>
-              <p className="text-xs text-[#475569] dark:text-slate-300 leading-relaxed whitespace-pre-line">
+              <p className="text-xs text-[#475569] dark:text-[#AAB4C5] leading-relaxed whitespace-pre-line">
                 {message}
               </p>
               <p className="text-[10px] text-[#94A3B8] flex items-center gap-1">
@@ -133,7 +133,7 @@ export function HomeAnnouncementsBar({ announcements, lang }: HomeAnnouncementsB
                 type="button"
                 onClick={() => dismiss(ann)}
                 aria-label={lang === 'bn' ? 'বন্ধ করুন' : 'Dismiss announcement'}
-                className="p-1.5 rounded-xl text-[#64748B] hover:text-[#172033] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors shrink-0"
+                className="p-1.5 rounded-xl text-[#52627A] hover:text-[#06142F] dark:text-[#AAB4C5] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>

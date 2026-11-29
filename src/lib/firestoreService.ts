@@ -58,6 +58,7 @@ import {
   GameItem,
   GameMetaPayload,
   HeroBanner,
+  Language,
   ManagedAdUnitConfig,
   Order,
   OrderStatus,
@@ -234,6 +235,67 @@ interface CatalogOverridesPayload {
 
 let catalogOverridesCache: { ts: number; data: CatalogOverridesPayload } | null = null;
 let catalogOverridesInFlight: Promise<CatalogOverridesPayload> | null = null;
+
+export async function fetchGeoSuggestion(): Promise<{
+  suggestedCountryCode: string;
+  defaultCurrency: string;
+  source: string;
+} | null> {
+  try {
+    const resp = await fetch(apiUrl('/api/geo'), {
+      method: 'GET',
+      credentials: 'include',
+      headers: { Accept: 'application/json' },
+    });
+    if (!resp.ok) return null;
+    const data = (await resp.json().catch(() => null)) as {
+      ok?: boolean;
+      suggestedCountryCode?: string;
+      defaultCurrency?: string;
+      source?: string;
+    } | null;
+    if (!data?.ok || !data.suggestedCountryCode) return null;
+    return {
+      suggestedCountryCode: data.suggestedCountryCode,
+      defaultCurrency: data.defaultCurrency || 'BDT',
+      source: data.source || 'default',
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchExchangeRatesServer(): Promise<{
+  base: string;
+  rates: Record<string, number>;
+  source: string;
+  updatedAt: number;
+} | null> {
+  try {
+    const resp = await fetch(apiUrl('/api/exchange-rates'), {
+      method: 'GET',
+      credentials: 'include',
+      headers: { Accept: 'application/json' },
+    });
+    if (!resp.ok) return null;
+    const data = (await resp.json().catch(() => null)) as {
+      ok?: boolean;
+      base?: string;
+      rates?: Record<string, number>;
+      source?: string;
+      updatedAt?: number;
+    } | null;
+    if (!data?.ok || !data.rates) return null;
+    return {
+      base: data.base || 'BDT',
+      rates: data.rates,
+      source: data.source || 'cache',
+      updatedAt: Number(data.updatedAt || Date.now()),
+    };
+  } catch {
+    return null;
+  }
+}
 
 async function fetchCatalogOverrides(force = false): Promise<CatalogOverridesPayload> {
   const now = Date.now();
@@ -953,7 +1015,15 @@ export async function checkIsAdminInDb(_uid: string): Promise<boolean> {
 
 export async function updateUserProfileFields(
   _uid: string,
-  updates: { displayName: string; phone: string; language: 'bn' | 'en'; photoUrl?: string; email?: string }
+  updates: {
+    displayName: string;
+    phone: string;
+    language: string;
+    photoUrl?: string;
+    email?: string;
+    countryCode?: string;
+    preferredCurrency?: string;
+  }
 ): Promise<{ user: AuthUser; profile: UserProfile }> {
   const res = await apiJson<{ ok: true; user: AuthUser; profile: UserProfile }>('/api/me/profile', {
     method: 'PATCH',
@@ -963,6 +1033,8 @@ export async function updateUserProfileFields(
       language: updates.language,
       ...(updates.photoUrl !== undefined ? { photoUrl: updates.photoUrl.slice(0, 250000) } : {}),
       ...(updates.email !== undefined ? { email: updates.email.trim().slice(0, 200) } : {}),
+      ...(updates.countryCode ? { countryCode: updates.countryCode } : {}),
+      ...(updates.preferredCurrency ? { preferredCurrency: updates.preferredCurrency } : {}),
     },
   });
   notifyDashboardInvalidation();
@@ -1021,6 +1093,8 @@ export async function submitOrderWithManualPayment(params: {
   deliveryNote: string;
   receiptDataUrl?: string;
   referenceAttachmentUrl?: string;
+  countryCode?: string;
+  displayCurrency?: string;
 }): Promise<{ orderId: string; orderNumber: string }> {
   const primary = params.items[0]?.product;
   if (!primary) throw new Error('Cart is empty.');
@@ -1049,6 +1123,8 @@ export async function submitOrderWithManualPayment(params: {
         deliveryNote: params.deliveryNote.trim(),
         receiptDataUrl: params.receiptDataUrl || '',
         referenceAttachmentUrl: params.referenceAttachmentUrl || '',
+        ...(params.countryCode ? { countryCode: params.countryCode } : {}),
+        ...(params.displayCurrency ? { displayCurrency: params.displayCurrency } : {}),
       },
     }
   );
@@ -1067,6 +1143,8 @@ export async function submitOrderWithWalletBalance(params: {
   totalPriceBdt: number;
   deliveryNote: string;
   referenceAttachmentUrl?: string;
+  countryCode?: string;
+  displayCurrency?: string;
 }): Promise<{ orderId: string; orderNumber: string }> {
   const primary = params.items[0]?.product;
   if (!primary) throw new Error('Cart is empty.');
@@ -1088,6 +1166,8 @@ export async function submitOrderWithWalletBalance(params: {
       totalPriceBdt: Math.max(1, Math.round(params.totalPriceBdt)),
       deliveryNote: params.deliveryNote.trim(),
       referenceAttachmentUrl: params.referenceAttachmentUrl || '',
+      ...(params.countryCode ? { countryCode: params.countryCode } : {}),
+      ...(params.displayCurrency ? { displayCurrency: params.displayCurrency } : {}),
     },
   });
   notifyDashboardInvalidation();
@@ -1103,6 +1183,8 @@ export async function submitAddMoneyDeposit(params: {
   senderNumber: string;
   transactionId: string;
   receiptDataUrl?: string;
+  countryCode?: string;
+  displayCurrency?: string;
 }): Promise<string> {
   const res = await apiJson<{ ok: true; id: string }>('/api/wallet/deposit', {
     method: 'POST',
@@ -1113,6 +1195,8 @@ export async function submitAddMoneyDeposit(params: {
       senderNumber: params.senderNumber.trim(),
       transactionId: params.transactionId.trim(),
       receiptDataUrl: params.receiptDataUrl || '',
+      ...(params.countryCode ? { countryCode: params.countryCode } : {}),
+      ...(params.displayCurrency ? { displayCurrency: params.displayCurrency } : {}),
     },
   });
   notifyDashboardInvalidation();
@@ -3377,7 +3461,7 @@ export function getTimeMs(ts: unknown): number {
   return 0;
 }
 
-export function formatDateShort(ts: unknown, lang: 'bn' | 'en'): string {
+export function formatDateShort(ts: unknown, lang: Language): string {
   const ms = getTimeMs(ts);
   if (!ms) return lang === 'bn' ? 'এইমাত্র' : 'Just now';
   return new Date(ms).toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-US', {

@@ -150,15 +150,15 @@ export function AdminReferralsPanel({
       {/* Program Settings Form */}
       <form
         onSubmit={handleSaveSettings}
-        className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-5 space-y-4 text-xs"
+        className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-5 space-y-4 text-xs"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-extrabold text-[#172033] dark:text-slate-100">
+            <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white">
               {lang === 'bn' ? 'রেফারেল প্রোগ্রাম কনফিগারেশন' : 'Referral Program Rules & Limits'}
             </h3>
-            <p className="text-[11px] text-[#777777] dark:text-slate-400">
-              Total Credited: <strong className="font-mono-num text-emerald-600">৳{creditedTotal}</strong> · Suspicious Flags:{' '}
+            <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
+              Total Credited: <strong className="font-mono-num text-emerald-600 dark:text-emerald-400">৳{creditedTotal}</strong> · Suspicious Flags:{' '}
               <strong className="font-mono-num text-[#DC2626]">{flaggedCount}</strong>
             </p>
           </div>
@@ -167,7 +167,7 @@ export function AdminReferralsPanel({
               type="checkbox"
               checked={enabled}
               onChange={(e) => setEnabled(e.target.checked)}
-              className="accent-[#FF8500] w-4 h-4"
+              className="accent-[#FF9000] w-4 h-4"
             />
             <span>{enabled ? 'Program Enabled' : 'Program Disabled'}</span>
           </label>
@@ -181,7 +181,7 @@ export function AdminReferralsPanel({
               min={0}
               value={bonusBdt}
               onChange={(e) => setBonusBdt(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+              className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
             />
           </div>
           <div>
@@ -191,7 +191,7 @@ export function AdminReferralsPanel({
               min={0}
               value={invitedRewardBdt}
               onChange={(e) => setInvitedRewardBdt(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+              className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
             />
           </div>
           <div>
@@ -201,7 +201,7 @@ export function AdminReferralsPanel({
               min={0}
               value={maxRewardBdt}
               onChange={(e) => setMaxRewardBdt(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+              className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
             />
           </div>
           <div>
@@ -211,7 +211,7 @@ export function AdminReferralsPanel({
               onChange={(e) =>
                 setEligibility(e.target.value as NonNullable<SiteSettings['referralEligibility']>)
               }
-              className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+              className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             >
               <option value="first_paid_order">First Completed Paid Order</option>
               <option value="verified_signup">Immediate Verified Signup</option>
@@ -224,7 +224,7 @@ export function AdminReferralsPanel({
           <button
             type="submit"
             disabled={savingSettings}
-            className="px-4 py-2 rounded-xl dh-orange-gradient text-white font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
+            className="px-4 py-2 rounded-xl dh-accent-gradient text-white font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
           >
             <Save className="w-3.5 h-3.5" />
             {savingSettings ? 'Saving...' : 'Save Referral Rules'}
@@ -233,8 +233,8 @@ export function AdminReferralsPanel({
       </form>
 
       {/* Referral Filter & Table */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 overflow-hidden">
-        <div className="p-4 border-b border-[#E6ECFA] dark:border-slate-800 flex flex-wrap gap-2">
+      <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] overflow-hidden">
+        <div className="p-4 border-b border-[#D5E0F2] dark:border-[#263752] flex flex-wrap gap-2">
           {(['all', 'pending', 'credited', 'flagged', 'revoked'] as const).map((f) => (
             <button
               key={f}
@@ -242,8 +242,8 @@ export function AdminReferralsPanel({
               onClick={() => setFilter(f)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold capitalize border ${
                 filter === f
-                  ? 'bg-[#FF8500] text-white border-[#FF8500]'
-                  : 'bg-[#F8FAFF] dark:bg-slate-800 border-[#E6ECFA] dark:border-slate-700'
+                  ? 'bg-[#FF9000] text-white border-[#FF9000]'
+                  : 'bg-[#F5F8FD] dark:bg-[#0B1933] border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white'
               }`}
             >
               {f} {f === 'flagged' && flaggedCount > 0 ? `(${flaggedCount})` : ''}
@@ -254,7 +254,7 @@ export function AdminReferralsPanel({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#E6ECFA] dark:border-slate-800 bg-[#F8FAFF] dark:bg-slate-800/60 text-[#777777] dark:text-slate-400 uppercase text-[10px]">
+              <tr className="border-b border-[#D5E0F2] dark:border-[#263752] bg-[#F5F8FD] dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5] uppercase text-[10px]">
                 <th className="py-3 px-4 font-bold">Referrer ID</th>
                 <th className="py-3 px-4 font-bold">Referred User</th>
                 <th className="py-3 px-4 font-bold">Reward</th>
@@ -263,23 +263,23 @@ export function AdminReferralsPanel({
                 <th className="py-3 px-4 font-bold text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E6ECFA] dark:divide-slate-800">
+            <tbody className="divide-y divide-[#D5E0F2] dark:divide-[#263752]">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-[#777777]">
+                  <td colSpan={6} className="py-10 text-center text-[#52627A] dark:text-[#AAB4C5]">
                     No referral records found.
                   </td>
                 </tr>
               ) : (
                 filtered.map((r) => (
-                  <tr key={r.id} className="hover:bg-[#F8FAFF] dark:hover:bg-slate-800/40">
+                  <tr key={r.id} className="hover:bg-[#F5F8FD] dark:hover:bg-[#0B1933]/60">
                     <td className="py-3 px-4 font-mono-num">
-                      <p className="font-bold text-[#172033] dark:text-slate-100">{r.referrerId}</p>
-                      <p className="text-[10px] text-[#FF8500]">Code: {r.referralCode}</p>
+                      <p className="font-bold text-[#06142F] dark:text-white">{r.referrerId}</p>
+                      <p className="text-[10px] text-[#FF9000]">Code: {r.referralCode}</p>
                     </td>
                     <td className="py-3 px-4">
-                      <p className="font-bold text-[#172033] dark:text-slate-100">{r.referredEmail || r.referredUserId}</p>
-                      <p className="text-[10px] font-mono-num text-[#777777]">{r.referredUserId}</p>
+                      <p className="font-bold text-[#06142F] dark:text-white">{r.referredEmail || r.referredUserId}</p>
+                      <p className="text-[10px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">{r.referredUserId}</p>
                     </td>
                     <td className="py-3 px-4 font-mono-num font-extrabold text-emerald-600 dark:text-emerald-400">
                       ৳{r.rewardAmountBdt}
@@ -292,7 +292,7 @@ export function AdminReferralsPanel({
                             : r.status === 'flagged' || r.suspiciousFlag
                               ? 'bg-red-100 dark:bg-red-950/50 text-[#DC2626]'
                               : r.status === 'revoked'
-                                ? 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                                ? 'bg-[#F5F8FD] dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5]'
                                 : 'bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300'
                         }`}
                       >
@@ -305,7 +305,7 @@ export function AdminReferralsPanel({
                         </p>
                       )}
                     </td>
-                    <td className="py-3 px-4 text-[#777777] dark:text-slate-400">
+                    <td className="py-3 px-4 text-[#52627A] dark:text-[#AAB4C5]">
                       {formatDateShort(r.createdAt, lang)}
                     </td>
                     <td className="py-3 px-4 text-right">
@@ -590,16 +590,16 @@ export function AdminAdsPanel({
       {/* Real Persistent D1 Ad Analytics Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
-          { label: 'Total Ad Impressions', val: (analytics?.totalImpressions ?? 0).toLocaleString(), tone: 'text-[#172033] dark:text-slate-100' },
-          { label: 'Verified Ad Clicks', val: (analytics?.totalClicks ?? 0).toLocaleString(), tone: 'text-[#FF8500]' },
+          { label: 'Total Ad Impressions', val: (analytics?.totalImpressions ?? 0).toLocaleString(), tone: 'text-[#06142F] dark:text-white' },
+          { label: 'Verified Ad Clicks', val: (analytics?.totalClicks ?? 0).toLocaleString(), tone: 'text-[#FF9000]' },
           { label: 'Click-Through Rate (CTR)', val: `${analytics?.ctr ?? 0}%`, tone: 'text-emerald-600 dark:text-emerald-400' },
           { label: 'Blocked Fake Clicks', val: (analytics?.blockedFakeClicks ?? 0).toLocaleString(), tone: 'text-rose-600 dark:text-rose-400' },
         ].map((k) => (
           <div
             key={k.label}
-            className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4"
+            className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4"
           >
-            <p className="text-[11px] font-semibold text-[#777777] dark:text-slate-400">{k.label}</p>
+            <p className="text-[11px] font-semibold text-[#52627A] dark:text-[#AAB4C5]">{k.label}</p>
             <p className={`text-xl font-extrabold font-mono-num mt-1 ${k.tone}`}>{k.val}</p>
           </div>
         ))}
@@ -622,8 +622,8 @@ export function AdminAdsPanel({
               onClick={() => setSubTab(id)}
               className={`px-3.5 py-2 rounded-xl text-xs font-bold border ${
                 subTab === id
-                  ? 'bg-[#FF8500] text-white border-[#FF8500]'
-                  : 'bg-white dark:bg-slate-900 border-[#E6ECFA] dark:border-slate-800'
+                  ? 'bg-[#FF9000] text-white border-[#FF9000]'
+                  : 'bg-white dark:bg-[#192943] border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white'
               }`}
             >
               {label}
@@ -633,7 +633,7 @@ export function AdminAdsPanel({
         <button
           type="button"
           onClick={() => void refreshAnalytics()}
-          className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 text-xs font-bold inline-flex items-center gap-1.5"
+          className="px-3 py-1.5 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white text-xs font-bold inline-flex items-center gap-1.5"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loadingStats ? 'animate-spin' : ''}`} />
           Refresh Stats
@@ -644,15 +644,15 @@ export function AdminAdsPanel({
         <div className="space-y-5">
           <form
             onSubmit={handleSaveAd}
-            className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-5 space-y-3 text-xs"
+            className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-5 space-y-3 text-xs"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-extrabold text-[#172033] dark:text-slate-100 flex items-center gap-1.5">
-                <Megaphone className="w-4 h-4 text-[#FF8500]" />
+              <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white flex items-center gap-1.5">
+                <Megaphone className="w-4 h-4 text-[#FF9000]" />
                 {editingAdId ? 'Edit Advertisement' : 'Create Advertisement (Image / Video / Link)'}
               </h3>
               {editingAdId && (
-                <button type="button" onClick={resetAdForm} className="text-xs font-bold text-[#777777] hover:underline">
+                <button type="button" onClick={resetAdForm} className="text-xs font-bold text-[#52627A] dark:text-[#AAB4C5] hover:underline">
                   Cancel Edit
                 </button>
               )}
@@ -664,7 +664,7 @@ export function AdminAdsPanel({
                 value={adCode}
                 onChange={(e) => setAdCode(e.target.value)}
                 placeholder="Code (e.g. AD08)"
-                className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+                className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
               />
               <input
                 type="text"
@@ -672,19 +672,19 @@ export function AdminAdsPanel({
                 value={adTitleEn}
                 onChange={(e) => setAdTitleEn(e.target.value)}
                 placeholder="Ad Title (EN) *"
-                className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
               />
               <input
                 type="text"
                 value={adTitleBn}
                 onChange={(e) => setAdTitleBn(e.target.value)}
                 placeholder="Ad Title (BN)"
-                className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
               />
               <select
                 value={adMediaType}
                 onChange={(e) => setAdMediaType(e.target.value as 'image' | 'video' | 'external')}
-                className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
               >
                 <option value="image">Image Banner / Card</option>
                 <option value="video">Video Ad</option>
@@ -696,19 +696,19 @@ export function AdminAdsPanel({
                 value={adTargetUrl}
                 onChange={(e) => setAdTargetUrl(e.target.value)}
                 placeholder="Target URL (https://...) *"
-                className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 sm:col-span-2"
+                className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white sm:col-span-2"
               />
               <input
                 type="url"
                 value={adMediaUrl}
                 onChange={(e) => setAdMediaUrl(e.target.value)}
                 placeholder="Image or Video URL (optional)"
-                className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 sm:col-span-2"
+                className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white sm:col-span-2"
               />
               <select
                 value={adPlacement}
                 onChange={(e) => setAdPlacement(e.target.value as AdPlacement)}
-                className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
               >
                 <option value="player">Ad Player</option>
                 <option value="ads_page">Ads Page</option>
@@ -723,7 +723,7 @@ export function AdminAdsPanel({
                 value={adDuration}
                 onChange={(e) => setAdDuration(e.target.value)}
                 placeholder="Duration (sec)"
-                className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+                className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
               />
               <input
                 type="number"
@@ -732,7 +732,7 @@ export function AdminAdsPanel({
                 value={adReward}
                 onChange={(e) => setAdReward(e.target.value)}
                 placeholder="Reward (BDT)"
-                className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+                className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
               />
               <input
                 type="number"
@@ -740,7 +740,7 @@ export function AdminAdsPanel({
                 value={adPriority}
                 onChange={(e) => setAdPriority(e.target.value)}
                 placeholder="Priority"
-                className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+                className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
               />
             </div>
 
@@ -750,14 +750,14 @@ export function AdminAdsPanel({
                   type="checkbox"
                   checked={adEnabled}
                   onChange={(e) => setAdEnabled(e.target.checked)}
-                  className="accent-[#FF8500]"
+                  className="accent-[#FF9000]"
                 />
                 <span>Visible & Active</span>
               </label>
               <button
                 type="submit"
                 disabled={savingAd}
-                className="px-4 py-2 rounded-xl dh-orange-gradient text-white font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
+                className="px-4 py-2 rounded-xl dh-accent-gradient text-white font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
               >
                 <Plus className="w-3.5 h-3.5" />
                 {savingAd ? 'Saving...' : editingAdId ? 'Update Ad' : 'Create Ad'}
@@ -775,37 +775,37 @@ export function AdminAdsPanel({
               return (
                 <div
                   key={ad.id}
-                  className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 flex flex-col justify-between gap-3 text-xs"
+                  className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 flex flex-col justify-between gap-3 text-xs"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono-num font-extrabold text-[#FF8500]">{ad.code || ad.id}</span>
+                      <span className="font-mono-num font-extrabold text-[#FF9000]">{ad.code || ad.id}</span>
                       <span
                         className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
                           ad.enabled
                             ? 'bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400'
-                            : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
+                            : 'bg-[#F5F8FD] dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5]'
                         }`}
                       >
                         {ad.enabled ? 'Active' : 'Disabled'}
                       </span>
                     </div>
-                    <p className="font-bold text-sm text-[#172033] dark:text-slate-100">
+                    <p className="font-bold text-sm text-[#06142F] dark:text-white">
                       {lang === 'bn' ? ad.titleBn || ad.titleEn : ad.titleEn}
                     </p>
-                    <p className="text-[11px] text-[#777777] dark:text-slate-400 truncate">{ad.targetUrl}</p>
-                    <p className="text-[11px] font-mono-num text-[#777777] dark:text-slate-400">
+                    <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] truncate">{ad.targetUrl}</p>
+                    <p className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
                       Type: {ad.mediaType} · Placement: {ad.placement} · Views: <strong>{imps}</strong> · Clicks:{' '}
                       <strong>{clicks}</strong> · CTR: <strong>{ctr}%</strong>
                     </p>
                   </div>
-                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E6ECFA] dark:border-slate-800">
+                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#D5E0F2] dark:border-[#263752]">
                     <button
                       type="button"
                       onClick={() => startEditAd(ad)}
-                      className="px-2.5 py-1 rounded-lg bg-[#F3F6FF] dark:bg-slate-800 font-bold inline-flex items-center gap-1"
+                      className="px-2.5 py-1 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] text-[#06142F] dark:text-white font-bold inline-flex items-center gap-1"
                     >
-                      <Edit3 className="w-3 h-3 text-[#FF8500]" />
+                      <Edit3 className="w-3 h-3 text-[#FF9000]" />
                       Edit
                     </button>
                     <button
@@ -818,7 +818,7 @@ export function AdminAdsPanel({
                           onError(err instanceof Error ? err.message : 'Toggle failed.');
                         }
                       }}
-                      className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold"
+                      className="px-2.5 py-1 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] text-[#06142F] dark:text-white font-bold"
                     >
                       {ad.enabled ? 'Disable' : 'Enable'}
                     </button>
@@ -840,12 +840,12 @@ export function AdminAdsPanel({
 
       {subTab === 'units' && (
         <div className="space-y-4 text-xs">
-          <div className="rounded-2xl bg-[#FFF7ED] dark:bg-orange-950/25 border border-[#FFDDB3] dark:border-orange-900/40 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="rounded-2xl bg-[#FFF7EE] dark:bg-[#FF9000]/15 border border-[#FF9000]/30 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
-              <p className="font-extrabold text-[#172033] dark:text-slate-100">
+              <p className="font-extrabold text-[#06142F] dark:text-white">
                 Active Ad Units: {managedAdUnits.filter((u) => u.enabled).length} / {managedAdUnits.length}
               </p>
-              <p className="text-[11px] text-[#555555] dark:text-slate-300 mt-0.5">
+              <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] mt-0.5">
                 Edit any ad link URL, mobile/desktop visibility, placement slots, priority, or enable/disable state. Runtime status reflects live script loads without masking blocked requests.
               </p>
             </div>
@@ -854,16 +854,16 @@ export function AdminAdsPanel({
           {editingUnitId && (
             <form
               onSubmit={handleSaveEditedUnit}
-              className="rounded-2xl bg-white dark:bg-slate-900 border-2 border-[#FF8500] p-4 sm:p-5 space-y-3"
+              className="rounded-2xl bg-white dark:bg-[#192943] border-2 border-[#FF9000] p-4 sm:p-5 space-y-3"
             >
               <div className="flex items-center justify-between gap-2">
-                <h4 className="text-sm font-extrabold text-[#172033] dark:text-slate-100">
+                <h4 className="text-sm font-extrabold text-[#06142F] dark:text-white">
                   Editing {editingUnitId}
                 </h4>
                 <button
                   type="button"
                   onClick={() => setEditingUnitId('')}
-                  className="text-xs font-bold text-[#777777] hover:underline"
+                  className="text-xs font-bold text-[#52627A] dark:text-[#AAB4C5] hover:underline"
                 >
                   Cancel
                 </button>
@@ -876,7 +876,7 @@ export function AdminAdsPanel({
                     required
                     value={unitOriginalUrl}
                     onChange={(e) => setUnitOriginalUrl(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
                   />
                 </div>
                 <div>
@@ -885,7 +885,7 @@ export function AdminAdsPanel({
                     type="text"
                     value={unitLabelEn}
                     onChange={(e) => setUnitLabelEn(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
                   />
                 </div>
                 <div>
@@ -894,7 +894,7 @@ export function AdminAdsPanel({
                     type="text"
                     value={unitLabelBn}
                     onChange={(e) => setUnitLabelBn(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
                   />
                 </div>
                 <div>
@@ -905,7 +905,7 @@ export function AdminAdsPanel({
                     max={999}
                     value={unitPriority}
                     onChange={(e) => setUnitPriority(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
                   />
                 </div>
                 <div>
@@ -916,7 +916,7 @@ export function AdminAdsPanel({
                     max={300}
                     value={unitRotation}
                     onChange={(e) => setUnitRotation(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
                   />
                 </div>
                 <div className="sm:col-span-2 flex flex-wrap items-center gap-4 pt-4">
@@ -925,7 +925,7 @@ export function AdminAdsPanel({
                       type="checkbox"
                       checked={unitShowMobile}
                       onChange={(e) => setUnitShowMobile(e.target.checked)}
-                      className="accent-[#FF8500]"
+                      className="accent-[#FF9000]"
                     />
                     <span>Show on Mobile</span>
                   </label>
@@ -934,7 +934,7 @@ export function AdminAdsPanel({
                       type="checkbox"
                       checked={unitShowDesktop}
                       onChange={(e) => setUnitShowDesktop(e.target.checked)}
-                      className="accent-[#FF8500]"
+                      className="accent-[#FF9000]"
                     />
                     <span>Show on Desktop</span>
                   </label>
@@ -943,7 +943,7 @@ export function AdminAdsPanel({
                       type="checkbox"
                       checked={unitEnabled}
                       onChange={(e) => setUnitEnabled(e.target.checked)}
-                      className="accent-[#FF8500]"
+                      className="accent-[#FF9000]"
                     />
                     <span>Enabled</span>
                   </label>
@@ -952,7 +952,7 @@ export function AdminAdsPanel({
                       type="checkbox"
                       checked={unitRewardApproved}
                       onChange={(e) => setUnitRewardApproved(e.target.checked)}
-                      className="accent-[#FF8500]"
+                      className="accent-[#FF9000]"
                     />
                     <span>Reward Approved (+5 Coins)</span>
                   </label>
@@ -975,8 +975,8 @@ export function AdminAdsPanel({
                         }
                         className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border ${
                           checked
-                            ? 'bg-[#FF8500] text-white border-[#FF8500]'
-                            : 'bg-[#F3F6FF] dark:bg-slate-800 border-[#E6ECFA] dark:border-slate-700'
+                            ? 'bg-[#FF9000] text-white border-[#FF9000]'
+                            : 'bg-[#F5F8FD] dark:bg-[#0B1933] border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white'
                         }`}
                       >
                         {AD_PLACEMENT_LABELS[slot]?.en || slot}
@@ -990,7 +990,7 @@ export function AdminAdsPanel({
                 <button
                   type="submit"
                   disabled={savingUnit}
-                  className="px-4 py-2 rounded-xl dh-orange-gradient text-white font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
+                  className="px-4 py-2 rounded-xl dh-accent-gradient text-white font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
                 >
                   <Save className="w-3.5 h-3.5" />
                   {savingUnit ? 'Saving...' : 'Save Ad Unit'}
@@ -1011,11 +1011,11 @@ export function AdminAdsPanel({
               return (
                 <div
                   key={unit.id}
-                  className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 flex flex-col justify-between gap-3"
+                  className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 flex flex-col justify-between gap-3"
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <p className="font-extrabold text-[#172033] dark:text-slate-100 truncate">
+                      <p className="font-extrabold text-[#06142F] dark:text-white truncate">
                         #{unit.unitNumber} · {unit.label}
                       </p>
                       <span
@@ -1026,34 +1026,34 @@ export function AdminAdsPanel({
                               ? 'bg-red-100 dark:bg-red-950/50 text-[#DC2626] dark:text-red-300'
                               : rtStatus === 'loading'
                                 ? 'bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300'
-                                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                                : 'bg-[#F5F8FD] dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5]'
                         }`}
                       >
                         Runtime: {rtStatus}
                       </span>
                     </div>
-                    <p className="text-[11px] font-mono-num text-[#FF8500] truncate">{unit.originalUrl}</p>
-                    <p className="text-[11px] font-mono-num text-[#777777] dark:text-slate-400 break-words">
+                    <p className="text-[11px] font-mono-num text-[#FF9000] truncate">{unit.originalUrl}</p>
+                    <p className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5] break-words">
                       {unit.provider} · {unit.format}
                       {unit.dimensions ? ` (${unit.dimensions.width}×${unit.dimensions.height})` : ''} ·{' '}
                       {unit.showOnMobile ? 'Mobile' : ''}
                       {unit.showOnMobile && unit.showOnDesktop ? '+' : ''}
                       {unit.showOnDesktop ? 'Desktop' : ''} · {unit.placements.join(', ')}
                     </p>
-                    <p className="text-[11px] font-mono-num text-[#555555] dark:text-slate-300">
+                    <p className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
                       Views: <strong>{imps}</strong> · Clicks: <strong>{clicks}</strong> · CTR: <strong>{ctr}%</strong>
                     </p>
                     {rt?.error && (rtStatus === 'blocked' || rtStatus === 'error') && (
                       <p className="text-[11px] text-[#DC2626] dark:text-red-400">{rt.error}</p>
                     )}
                   </div>
-                  <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[#E6ECFA] dark:border-slate-800">
+                  <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[#D5E0F2] dark:border-[#263752]">
                     <button
                       type="button"
                       onClick={() => startEditUnit(unit)}
-                      className="px-2.5 py-1.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 font-bold inline-flex items-center gap-1"
+                      className="px-2.5 py-1.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] text-[#06142F] dark:text-white font-bold inline-flex items-center gap-1"
                     >
-                      <Edit3 className="w-3 h-3 text-[#FF8500]" />
+                      <Edit3 className="w-3 h-3 text-[#FF9000]" />
                       Edit
                     </button>
                     <button
@@ -1080,8 +1080,8 @@ export function AdminAdsPanel({
                       }}
                       className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold shrink-0 ${
                         unit.supportsRewardedVerification
-                          ? 'bg-[#FFF3E5] dark:bg-orange-950/50 text-[#FF8500] border border-[#FF8500]/40'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                          ? 'bg-[#FFF7EE] dark:bg-[#FF9000]/15 text-[#FF9000] border border-[#FF9000]/40'
+                          : 'bg-[#F5F8FD] dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5]'
                       }`}
                     >
                       {unit.supportsRewardedVerification ? 'Reward: Approved' : 'Display Only'}
@@ -1108,7 +1108,7 @@ export function AdminAdsPanel({
                       className={`px-3 py-1.5 rounded-xl font-bold shrink-0 ${
                         unit.enabled
                           ? 'bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
+                          : 'bg-[#F5F8FD] dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5]'
                       }`}
                     >
                       {unit.enabled ? 'Enabled' : 'Disabled'}
@@ -1125,7 +1125,7 @@ export function AdminAdsPanel({
         <div className="space-y-4 text-xs">
           <form
             onSubmit={handleCreateBanner}
-            className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"
+            className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"
           >
             <input
               type="text"
@@ -1133,19 +1133,19 @@ export function AdminAdsPanel({
               value={banTitleEn}
               onChange={(e) => setBanTitleEn(e.target.value)}
               placeholder="Banner Title (EN) *"
-              className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+              className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             />
             <input
               type="text"
               value={banTitleBn}
               onChange={(e) => setBanTitleBn(e.target.value)}
               placeholder="Banner Title (BN)"
-              className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+              className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             />
             <select
               value={banSlot}
               onChange={(e) => setBanSlot(e.target.value as BannerSlot)}
-              className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+              className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             >
               <option value="home_top">Home Top</option>
               <option value="home_middle">Home Middle</option>
@@ -1159,12 +1159,12 @@ export function AdminAdsPanel({
               value={banTargetUrl}
               onChange={(e) => setBanTargetUrl(e.target.value)}
               placeholder="Target URL *"
-              className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+              className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             />
             <button
               type="submit"
               disabled={savingBanner}
-              className="px-4 py-2 rounded-xl dh-orange-gradient text-white font-bold disabled:opacity-50"
+              className="px-4 py-2 rounded-xl dh-accent-gradient text-white font-bold disabled:opacity-50"
             >
               {savingBanner ? 'Saving...' : '+ Add Banner'}
             </button>
@@ -1174,22 +1174,22 @@ export function AdminAdsPanel({
             {banners.map((b) => (
               <div
                 key={b.id}
-                className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 flex items-center justify-between gap-2"
+                className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 flex items-center justify-between gap-2"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <p className="font-bold text-[#172033] dark:text-slate-100 truncate">{b.titleEn}</p>
+                    <p className="font-bold text-[#06142F] dark:text-white truncate">{b.titleEn}</p>
                     <span
                       className={`px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${
                         b.enabled
                           ? 'bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300'
-                          : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
+                          : 'bg-[#F5F8FD] dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5]'
                       }`}
                     >
                       {b.enabled ? 'Active' : 'Disabled'}
                     </span>
                   </div>
-                  <p className="text-[11px] font-mono-num text-[#777777] truncate">
+                  <p className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5] truncate">
                     Slot: {b.slot} · {b.targetUrl}
                   </p>
                 </div>
@@ -1204,7 +1204,7 @@ export function AdminAdsPanel({
                         onError(err instanceof Error ? err.message : 'Failed to toggle banner.');
                       }
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold"
+                    className="px-2.5 py-1 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] text-[#06142F] dark:text-white font-bold"
                   >
                     {b.enabled ? 'Disable' : 'Enable'}
                   </button>
@@ -1225,7 +1225,7 @@ export function AdminAdsPanel({
       {subTab === 'claims' && (
         <div className="space-y-3 text-xs">
           {pendingClaims.length === 0 && pendingRedemptions.length === 0 ? (
-            <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-8 text-center text-[#777777]">
+            <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-8 text-center text-[#52627A] dark:text-[#AAB4C5]">
               No pending rewarded ad claims or Watch & Earn coin redemptions.
             </div>
           ) : (
@@ -1233,13 +1233,13 @@ export function AdminAdsPanel({
               {pendingClaims.map((c) => (
                 <div
                   key={c.id}
-                  className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 flex items-center justify-between gap-3"
+                  className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 flex items-center justify-between gap-3"
                 >
                   <div>
-                    <p className="font-bold text-[#172033] dark:text-slate-100">
+                    <p className="font-bold text-[#06142F] dark:text-white">
                       {c.networkName} · ৳{c.amountBdt}
                     </p>
-                    <p className="font-mono-num text-[11px] text-[#777777]">
+                    <p className="font-mono-num text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
                       User: {c.userEmail || c.userId} · {c.claimDate}
                     </p>
                   </div>
@@ -1272,7 +1272,7 @@ export function AdminAdsPanel({
                           onError(err instanceof Error ? err.message : 'Failed.');
                         }
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-red-50 text-[#DC2626] font-bold"
+                      className="px-3 py-1.5 rounded-lg bg-red-50 dark:bg-red-950/50 text-[#DC2626] font-bold"
                     >
                       Reject
                     </button>
@@ -1282,13 +1282,13 @@ export function AdminAdsPanel({
               {pendingRedemptions.map((tx) => (
                 <div
                   key={tx.id}
-                  className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 flex items-center justify-between gap-3"
+                  className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 flex items-center justify-between gap-3"
                 >
                   <div>
-                    <p className="font-bold text-[#172033] dark:text-slate-100">
+                    <p className="font-bold text-[#06142F] dark:text-white">
                       Watch & Earn Redemption: {tx.coins} coins → ৳{tx.bdtEquivalent}
                     </p>
-                    <p className="font-mono-num text-[11px] text-[#777777]">
+                    <p className="font-mono-num text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
                       User: {tx.userEmail || tx.userId}
                     </p>
                   </div>
@@ -1321,7 +1321,7 @@ export function AdminAdsPanel({
                           onError(err instanceof Error ? err.message : 'Failed.');
                         }
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-red-50 text-[#DC2626] font-bold"
+                      className="px-3 py-1.5 rounded-lg bg-red-50 dark:bg-red-950/50 text-[#DC2626] font-bold"
                     >
                       Reject
                     </button>
@@ -1497,12 +1497,12 @@ export function AdminPaymentMethodsPanel({
       {/* Add / Edit Form */}
       <form
         onSubmit={handleSave}
-        className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-5 space-y-3 text-xs"
+        className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-5 space-y-3 text-xs"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-extrabold text-[#172033] dark:text-slate-100 flex items-center gap-1.5">
-              <CreditCard className="w-4 h-4 text-[#FF8500]" />
+            <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white flex items-center gap-1.5">
+              <CreditCard className="w-4 h-4 text-[#FF9000]" />
               {editingId ? `Edit Payment Method (${name})` : 'Add Payment Method (bKash / Nagad / Rocket / Bank / Custom)'}
             </h3>
             <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold mt-0.5">
@@ -1528,13 +1528,13 @@ export function AdminPaymentMethodsPanel({
                   setSupportsWithdrawal(true);
                   setEnabled(true);
                 }}
-                className="px-2.5 py-1 rounded-lg bg-[#F3F6FF] dark:bg-slate-800 text-[#FF8500] font-bold hover:underline"
+                className="px-2.5 py-1 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] text-[#FF9000] font-bold hover:underline"
               >
                 + Preset Bank Transfer
               </button>
             )}
             {editingId && (
-              <button type="button" onClick={resetForm} className="text-xs font-bold text-[#777777] hover:underline">
+              <button type="button" onClick={resetForm} className="text-xs font-bold text-[#52627A] dark:text-[#AAB4C5] hover:underline">
                 Cancel Edit
               </button>
             )}
@@ -1548,19 +1548,19 @@ export function AdminPaymentMethodsPanel({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Method Name (e.g., Upay, Dutch-Bangla Bank) *"
-            className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+            className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
           />
           <input
             type="text"
             value={code}
             onChange={(e) => setCode(e.target.value)}
             placeholder="Code (e.g., upay, dbbl)"
-            className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+            className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white font-mono-num"
           />
           <select
             value={type}
             onChange={(e) => setType(e.target.value as 'mobile_banking' | 'bank_transfer' | 'custom')}
-            className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+            className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
           >
             <option value="mobile_banking">Mobile Banking</option>
             <option value="bank_transfer">Bank Transfer</option>
@@ -1571,14 +1571,14 @@ export function AdminPaymentMethodsPanel({
             value={accountNumber}
             onChange={(e) => setAccountNumber(e.target.value)}
             placeholder="Receiver Account Number"
-            className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+            className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white font-mono-num"
           />
           <input
             type="text"
             value={accountName}
             onChange={(e) => setAccountName(e.target.value)}
             placeholder="Account Type / Holder (Personal / Bank Name)"
-            className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+            className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
           />
           <input
             type="number"
@@ -1586,7 +1586,7 @@ export function AdminPaymentMethodsPanel({
             value={minAmount}
             onChange={(e) => setMinAmount(e.target.value)}
             placeholder="Min Amount (BDT)"
-            className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+            className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white font-mono-num"
           />
           <input
             type="number"
@@ -1594,28 +1594,28 @@ export function AdminPaymentMethodsPanel({
             value={maxAmount}
             onChange={(e) => setMaxAmount(e.target.value)}
             placeholder="Max Amount (BDT)"
-            className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+            className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white font-mono-num"
           />
           <input
             type="text"
             value={requirementsEn}
             onChange={(e) => setRequirementsEn(e.target.value)}
             placeholder="Withdrawal Requirement (e.g. 11-digit personal #)"
-            className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+            className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
           />
           <input
             type="text"
             value={instructionsEn}
             onChange={(e) => setInstructionsEn(e.target.value)}
             placeholder="Instructions (EN)"
-            className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 sm:col-span-2"
+            className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white sm:col-span-2"
           />
           <input
             type="text"
             value={instructionsBn}
             onChange={(e) => setInstructionsBn(e.target.value)}
             placeholder="Instructions (BN)"
-            className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 sm:col-span-2"
+            className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white sm:col-span-2"
           />
         </div>
 
@@ -1626,7 +1626,7 @@ export function AdminPaymentMethodsPanel({
                 type="checkbox"
                 checked={supportsDeposit}
                 onChange={(e) => setSupportsDeposit(e.target.checked)}
-                className="accent-[#FF8500]"
+                className="accent-[#FF9000]"
               />
               <span>Supports Deposit</span>
             </label>
@@ -1635,7 +1635,7 @@ export function AdminPaymentMethodsPanel({
                 type="checkbox"
                 checked={supportsWithdrawal}
                 onChange={(e) => setSupportsWithdrawal(e.target.checked)}
-                className="accent-[#FF8500]"
+                className="accent-[#FF9000]"
               />
               <span>Supports Withdrawal</span>
             </label>
@@ -1644,7 +1644,7 @@ export function AdminPaymentMethodsPanel({
                 type="checkbox"
                 checked={enabled}
                 onChange={(e) => setEnabled(e.target.checked)}
-                className="accent-[#FF8500]"
+                className="accent-[#FF9000]"
               />
               <span>Enabled</span>
             </label>
@@ -1652,7 +1652,7 @@ export function AdminPaymentMethodsPanel({
           <button
             type="submit"
             disabled={saving}
-            className="px-4 py-2 rounded-xl dh-orange-gradient text-white font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
+            className="px-4 py-2 rounded-xl dh-accent-gradient text-white font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
           >
             <Save className="w-3.5 h-3.5" />
             {saving ? 'Saving...' : editingId ? 'Update Method' : 'Save Payment Method'}
@@ -1665,13 +1665,13 @@ export function AdminPaymentMethodsPanel({
         {methods.map((pm) => (
           <div
             key={pm.id}
-            className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 flex flex-col justify-between gap-3"
+            className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 flex flex-col justify-between gap-3"
           >
             <div className="space-y-1">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-extrabold text-[#172033] dark:text-slate-100">{pm.name}</span>
-                  <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 font-mono-num text-[10px] font-bold">
+                  <span className="text-sm font-extrabold text-[#06142F] dark:text-white">{pm.name}</span>
+                  <span className="px-2 py-0.5 rounded-md bg-[#F5F8FD] dark:bg-[#0B1933] font-mono-num text-[10px] font-bold">
                     {pm.code}
                   </span>
                 </div>
@@ -1685,26 +1685,26 @@ export function AdminPaymentMethodsPanel({
                   {pm.enabled ? 'Enabled' : 'Disabled'}
                 </span>
               </div>
-              <p className="font-mono-num text-[11px] text-[#777777] dark:text-slate-400">
-                Account: <strong className="text-[#172033] dark:text-slate-200">{pm.accountNumber || 'User-provided'}</strong>
+              <p className="font-mono-num text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
+                Account: <strong className="text-[#06142F] dark:text-white">{pm.accountNumber || 'User-provided'}</strong>
                 {pm.accountName ? ` (${pm.accountName})` : ''}
               </p>
-              <p className="font-mono-num text-[11px] text-[#777777] dark:text-slate-400">
+              <p className="font-mono-num text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
                 Limits: ৳{pm.minAmount} – ৳{pm.maxAmount.toLocaleString()} · Deposit:{' '}
                 {pm.supportsDeposit ? 'Yes' : 'No'} · Withdrawal: {pm.supportsWithdrawal ? 'Yes' : 'No'}
               </p>
               {pm.instructionsEn && (
-                <p className="text-[11px] text-[#777777] dark:text-slate-400">{pm.instructionsEn}</p>
+                <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">{pm.instructionsEn}</p>
               )}
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E6ECFA] dark:border-slate-800">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#D5E0F2] dark:border-[#263752]">
               <button
                 type="button"
                 onClick={() => loadForEdit(pm)}
-                className="px-2.5 py-1 rounded-lg bg-[#F3F6FF] dark:bg-slate-800 font-bold inline-flex items-center gap-1"
+                className="px-2.5 py-1 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] text-[#06142F] dark:text-white font-bold inline-flex items-center gap-1"
               >
-                <Edit3 className="w-3 h-3 text-[#FF8500]" />
+                <Edit3 className="w-3 h-3 text-[#FF9000]" />
                 Edit
               </button>
               <button
@@ -1718,7 +1718,7 @@ export function AdminPaymentMethodsPanel({
                     onError(err instanceof Error ? err.message : 'Toggle failed.');
                   }
                 }}
-                className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold inline-flex items-center gap-1"
+                className="px-2.5 py-1 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] text-[#06142F] dark:text-white font-bold inline-flex items-center gap-1"
               >
                 {pm.enabled ? <XCircle className="w-3 h-3 text-amber-600" /> : <CheckCircle2 className="w-3 h-3 text-emerald-600" />}
                 {pm.enabled ? 'Disable' : 'Enable'}

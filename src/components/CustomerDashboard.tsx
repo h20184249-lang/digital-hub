@@ -520,15 +520,15 @@ export function CustomerDashboard({
       <div className="max-w-7xl mx-auto py-10 px-4 sm:px-6 space-y-8">
         <div className="max-w-xl mx-auto">
           <div className="dh-card rounded-3xl p-8 text-center space-y-4">
-            <div className="w-14 h-14 rounded-2xl bg-[#FFF3E5] text-[#FF8500] flex items-center justify-center mx-auto">
+            <div className="w-14 h-14 rounded-2xl bg-[#FFF7EE] dark:bg-[#FF9000]/15 text-[#FF9000] flex items-center justify-center mx-auto">
               <UserIcon className="w-7 h-7" />
             </div>
-            <h2 className="text-xl font-bold text-[#172033]">{t(lang, 'loginRequiredTitle')}</h2>
-            <p className="text-sm text-[#777777]">{t(lang, 'loginRequiredDesc')}</p>
+            <h2 className="text-xl font-bold text-[#06142F] dark:text-white">{t(lang, 'loginRequiredTitle')}</h2>
+            <p className="text-sm text-[#52627A] dark:text-[#AAB4C5]">{t(lang, 'loginRequiredDesc')}</p>
             <button
               type="button"
               onClick={onOpenAuth}
-              className="px-6 py-2.5 rounded-xl dh-orange-gradient text-white font-bold text-sm"
+              className="px-6 py-2.5 rounded-xl dh-accent-gradient text-white font-bold text-sm"
             >
               {t(lang, 'signIn')}
             </button>
@@ -793,22 +793,22 @@ export function CustomerDashboard({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
       {/* Top Account Banner */}
-      <div className="dh-card rounded-3xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 dark:bg-slate-900 dark:border-slate-800">
+      <div className="dh-card rounded-3xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 dark:bg-[#192943] dark:border-[#263752]">
         <div className="flex items-center gap-3.5 min-w-0">
           {profile?.photoUrl || photoUrl || user.photoURL ? (
             <img
               src={profile?.photoUrl || photoUrl || user.photoURL || ''}
               alt={profile?.displayName || 'Customer'}
-              className="w-14 h-14 rounded-2xl object-cover border-2 border-[#FF8500] shrink-0"
+              className="w-14 h-14 rounded-2xl object-cover border-2 border-[#FF9000] shrink-0"
             />
           ) : (
-            <div className="w-14 h-14 rounded-2xl dh-orange-gradient text-white flex items-center justify-center text-xl font-extrabold shrink-0">
+            <div className="w-14 h-14 rounded-2xl dh-accent-gradient text-white flex items-center justify-center text-xl font-extrabold shrink-0">
               {(profile?.displayName || user.displayName || user.phone || user.email || 'U').slice(0, 1).toUpperCase()}
             </div>
           )}
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-lg sm:text-xl font-extrabold text-[#172033] dark:text-slate-100 truncate">
+              <h1 className="text-lg sm:text-xl font-extrabold text-[#06142F] dark:text-white truncate">
                 {profile?.displayName || user.displayName || 'DIGITAL HUB Customer'}
               </h1>
               {(profile?.verified === true || user.verified === true) && (
@@ -818,12 +818,12 @@ export function CustomerDashboard({
                 </span>
               )}
               {user.role === 'super_admin' && (
-                <span className="px-2 py-0.5 rounded-md bg-[#172033] dark:bg-[#FF8500] text-white text-[10px] font-extrabold uppercase tracking-wider">
+                <span className="px-2 py-0.5 rounded-md bg-[#06142F] dark:bg-[#FF9000] text-white text-[10px] font-extrabold uppercase tracking-wider">
                   Super Admin
                 </span>
               )}
             </div>
-            <p className="text-xs font-mono-num text-[#777777] dark:text-slate-400 truncate">
+            <p className="text-xs font-mono-num text-[#52627A] dark:text-[#AAB4C5] truncate">
               {[profile?.email || user.email, profile?.phone || user.phone].filter(Boolean).join(' · ')}
             </p>
             <div className="flex flex-wrap items-center gap-2 mt-1.5">
@@ -831,10 +831,10 @@ export function CustomerDashboard({
                 type="button"
                 onClick={handleCopyUid}
                 title={lang === 'bn' ? 'ইউজার আইডি কপি করুন' : 'Copy Unique User ID'}
-                className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[#172033] dark:text-slate-200 text-[11px] font-mono-num font-bold inline-flex items-center gap-1 hover:border-[#FF8500] transition-colors"
+                className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white text-[11px] font-mono-num font-bold inline-flex items-center gap-1 hover:border-[#FF9000] transition-colors"
               >
                 <span>ID: {user.uid}</span>
-                <Copy className="w-3 h-3 text-[#FF8500]" />
+                <Copy className="w-3 h-3 text-[#FF9000]" />
                 {copiedUid && (
                   <span className="text-[#16A34A] ml-0.5">{lang === 'bn' ? 'কপিড' : 'Copied'}</span>
                 )}
@@ -854,7 +854,7 @@ export function CustomerDashboard({
                     ? 'সক্রিয় অ্যাকাউন্ট'
                     : 'Active'}
               </span>
-              <span className="px-2 py-0.5 rounded-md bg-[#FFF3E5] dark:bg-orange-950/40 text-[#FF8500] text-[11px] font-mono-num font-bold">
+              <span className="px-2 py-0.5 rounded-md bg-[#FFF7EE] dark:bg-[#FF9000]/15 text-[#FF9000] text-[11px] font-mono-num font-bold">
                 Ref: {refCode}
               </span>
             </div>
@@ -865,7 +865,7 @@ export function CustomerDashboard({
           <button
             type="button"
             onClick={() => onNavigate('add-money')}
-            className="px-4 py-2 rounded-xl dh-orange-gradient text-white text-xs font-bold flex items-center gap-1.5"
+            className="px-4 py-2 rounded-xl dh-accent-gradient text-white text-xs font-bold flex items-center gap-1.5"
           >
             <PlusCircle className="w-4 h-4" />
             {t(lang, 'navAddMoney')}
@@ -873,26 +873,26 @@ export function CustomerDashboard({
           <button
             type="button"
             onClick={() => onNavigate('wallet')}
-            className="px-4 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-[#172033] dark:text-slate-100 text-xs font-bold flex items-center gap-1.5"
+            className="px-4 py-2 rounded-xl bg-[#F3F6FF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white text-xs font-bold flex items-center gap-1.5"
           >
-            <Wallet className="w-4 h-4 text-[#FF8500]" />
+            <Wallet className="w-4 h-4 text-[#FF9000]" />
             <span className="font-mono-num">৳{(wallet?.availableBalanceBdt || 0).toFixed(2)}</span>
           </button>
           <button
             type="button"
             onClick={() => setTab('profile')}
-            className="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-[#172033] dark:text-slate-100 text-xs font-bold flex items-center gap-1.5 hover:border-[#FF8500]"
+            className="px-3.5 py-2 rounded-xl bg-white dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white text-xs font-bold flex items-center gap-1.5 hover:border-[#FF9000]"
           >
-            <Edit3 className="w-3.5 h-3.5 text-[#FF8500]" />
+            <Edit3 className="w-3.5 h-3.5 text-[#FF9000]" />
             <span>{lang === 'bn' ? 'প্রোফাইল এডিট' : 'Edit Profile'}</span>
           </button>
           {isAdmin && (
             <button
               type="button"
               onClick={() => onNavigate('admin')}
-              className="px-4 py-2 rounded-xl bg-[#172033] dark:bg-[#FF8500] text-white text-xs font-bold flex items-center gap-1.5"
+              className="px-4 py-2 rounded-xl bg-[#06142F] dark:bg-[#FF9000] text-white text-xs font-bold flex items-center gap-1.5"
             >
-              <Shield className="w-4 h-4 text-[#FF8500] dark:text-white" />
+              <Shield className="w-4 h-4 text-[#FF9000] dark:text-white" />
               {t(lang, 'navAdmin')}
             </button>
           )}
@@ -937,8 +937,8 @@ export function CustomerDashboard({
               onClick={() => setTab(item.id)}
               className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0 transition-colors ${
                 active
-                  ? 'dh-orange-gradient text-white shadow-xs'
-                  : 'bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 text-[#172033] dark:text-slate-200 hover:border-[#FF8500]'
+                  ? 'dh-accent-gradient text-white shadow-xs'
+                  : 'bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-[#AAB4C5] hover:border-[#FF9000] dark:hover:text-white'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -964,7 +964,7 @@ export function CustomerDashboard({
                 label: lang === 'bn' ? 'মোট কয়েন' : 'Total Coins',
                 val: `${wallet?.coinsAvailable || 0}`,
                 sub: `${lang === 'bn' ? 'আজীবন:' : 'Lifetime:'} ${wallet?.coinsLifetimeEarned || 0}`,
-                color: 'text-[#FF8500]',
+                color: 'text-[#FF9000]',
                 icon: Coins,
               },
               {
@@ -978,42 +978,42 @@ export function CustomerDashboard({
                 label: lang === 'bn' ? 'মোট ডাউনলোড' : 'Total Downloads',
                 val: `${totalDownloads}`,
                 sub: `${favoriteApps.length} ${lang === 'bn' ? 'পছন্দের অ্যাপ' : 'Favorite apps'}`,
-                color: 'text-[#0EA5E9]',
+                color: 'text-[#FFAA24]',
                 icon: Download,
               },
               {
                 label: lang === 'bn' ? 'রেফারেল সংখ্যা' : 'Referral Count',
                 val: `${referrals.length}`,
                 sub: `৳${earningStats.referralEarned.toFixed(0)} ${lang === 'bn' ? 'আয়' : 'earned'}`,
-                color: 'text-[#172033] dark:text-slate-100',
+                color: 'text-[#06142F] dark:text-white',
                 icon: Users,
               },
               {
                 label: t(lang, 'walletBalanceLabel'),
                 val: `৳${(wallet?.availableBalanceBdt || 0).toFixed(2)}`,
                 sub: `${lang === 'bn' ? 'মোট আয়:' : 'Total:'} ৳${earningStats.totalEarnings.toFixed(0)}`,
-                color: 'text-[#FF8500]',
+                color: 'text-[#FF9000]',
                 icon: Wallet,
               },
               {
                 label: lang === 'bn' ? 'মোট উইথড্র' : 'Total Withdrawn',
                 val: `৳${earningStats.totalWithdrawn.toFixed(0)}`,
                 sub: `${lang === 'bn' ? 'পেন্ডিং:' : 'Pending:'} ৳${earningStats.pendingWithdrawal.toFixed(0)}`,
-                color: 'text-[#172033] dark:text-slate-100',
+                color: 'text-[#06142F] dark:text-white',
                 icon: ArrowDownToLine,
               },
               {
                 label: lang === 'bn' ? 'মোট অর্ডার' : 'Total Orders',
                 val: `${orderStats.total}`,
                 sub: `${orderStats.completed} ${lang === 'bn' ? 'সম্পন্ন' : 'completed'}`,
-                color: 'text-[#172033] dark:text-slate-100',
+                color: 'text-[#06142F] dark:text-white',
                 icon: Package,
               },
               {
                 label: lang === 'bn' ? 'অপঠিত বার্তা' : 'Unread Alerts',
                 val: `${unreadCount}`,
                 sub: `${tickets.filter((tk) => tk.status !== 'closed').length} ${lang === 'bn' ? 'সক্রিয় টিকেট' : 'active tickets'}`,
-                color: unreadCount > 0 ? 'text-[#DC2626]' : 'text-[#172033] dark:text-slate-100',
+                color: unreadCount > 0 ? 'text-[#DC2626]' : 'text-[#06142F] dark:text-white',
                 icon: Bell,
               },
             ].map((kpi) => {
@@ -1021,21 +1021,21 @@ export function CustomerDashboard({
               return (
                 <div
                   key={kpi.label}
-                  className="dh-card rounded-2xl p-4 dark:bg-slate-900 dark:border-slate-800 flex items-start justify-between gap-2"
+                  className="dh-card rounded-2xl p-4 dark:bg-[#192943] dark:border-[#263752] flex items-start justify-between gap-2"
                 >
                   <div className="min-w-0">
-                    <p className="text-[11px] font-semibold text-[#777777] dark:text-slate-400 truncate">
+                    <p className="text-[11px] font-semibold text-[#52627A] dark:text-[#AAB4C5] truncate">
                       {kpi.label}
                     </p>
                     <p className={`text-xl sm:text-2xl font-extrabold font-mono-num mt-1 ${kpi.color}`}>
                       {kpi.val}
                     </p>
-                    <p className="text-[10px] font-semibold text-[#64748B] dark:text-slate-400 mt-0.5 truncate">
+                    <p className="text-[10px] font-semibold text-[#52627A] dark:text-[#AAB4C5] mt-0.5 truncate">
                       {kpi.sub}
                     </p>
                   </div>
-                  <div className="w-8 h-8 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 flex items-center justify-center shrink-0">
-                    <KpiIcon className="w-4 h-4 text-[#FF8500]" />
+                  <div className="w-8 h-8 rounded-xl bg-[#F3F6FF] dark:bg-[#0B1933] flex items-center justify-center shrink-0">
+                    <KpiIcon className="w-4 h-4 text-[#FF9000]" />
                   </div>
                 </div>
               );
@@ -1043,12 +1043,12 @@ export function CustomerDashboard({
           </div>
 
           {/* 10 Clean Quick Account Menu Cards */}
-          <div className="dh-card rounded-3xl p-4 sm:p-5 space-y-3 dark:bg-slate-900 dark:border-slate-800">
+          <div className="dh-card rounded-3xl p-4 sm:p-5 space-y-3 dark:bg-[#192943] dark:border-[#263752]">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-extrabold text-[#172033] dark:text-slate-100">
+              <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white">
                 {lang === 'bn' ? 'কুইক অ্যাকাউন্ট মেনু' : 'Quick Account Menu'}
               </h3>
-              <span className="text-[11px] font-semibold text-[#777777] dark:text-slate-400">
+              <span className="text-[11px] font-semibold text-[#52627A] dark:text-[#AAB4C5]">
                 {lang === 'bn' ? 'সহজ নেভিগেশন' : 'Account Shortcuts'}
               </span>
             </div>
@@ -1060,7 +1060,7 @@ export function CustomerDashboard({
                     title: lang === 'bn' ? 'আমার অর্ডার' : 'My Orders',
                     sub: lang === 'bn' ? `${orderStats.pending} চলমান` : `${orderStats.pending} active`,
                     icon: Package,
-                    tone: 'text-[#FF8500] bg-[#FFF7EE] dark:bg-orange-950/40',
+                    tone: 'text-[#FF9000] bg-[#FFF7EE] dark:bg-[#FF9000]/15',
                     onClick: () => {
                       setOrdersFilter('active');
                       setTab('orders');
@@ -1082,7 +1082,7 @@ export function CustomerDashboard({
                     title: lang === 'bn' ? 'অ্যাড মানি' : 'Add Money',
                     sub: lang === 'bn' ? 'bKash / Nagad / Rocket' : 'Deposit balance',
                     icon: PlusCircle,
-                    tone: 'text-[#FF8500] bg-[#FFF7EE] dark:bg-orange-950/40',
+                    tone: 'text-[#FF9000] bg-[#FFF7EE] dark:bg-[#FF9000]/15',
                     onClick: () => onNavigate('add-money'),
                   },
                   {
@@ -1090,7 +1090,7 @@ export function CustomerDashboard({
                     title: lang === 'bn' ? 'ওয়ালেট লেনদেন' : 'Wallet Transactions',
                     sub: `${walletTxs.length} ${lang === 'bn' ? 'রেকর্ড' : 'records'}`,
                     icon: Wallet,
-                    tone: 'text-[#0EA5E9] bg-sky-50 dark:bg-sky-950/40',
+                    tone: 'text-[#FFAA24] bg-[#FFF7EE] dark:bg-[#0B1933]',
                     onClick: () => onNavigate('wallet'),
                   },
                   {
@@ -1098,7 +1098,7 @@ export function CustomerDashboard({
                     title: lang === 'bn' ? 'রেফারেল প্রোগ্রাম' : 'Referral Program',
                     sub: `${referrals.length} ${lang === 'bn' ? 'বন্ধু' : 'friends'}`,
                     icon: Users,
-                    tone: 'text-purple-600 bg-purple-50 dark:bg-purple-950/40',
+                    tone: 'text-[#FF9000] bg-[#FFF7EE] dark:bg-[#FF9000]/15',
                     onClick: () => setTab('referrals'),
                   },
                   {
@@ -1114,7 +1114,7 @@ export function CustomerDashboard({
                           : 'All caught up',
                     badge: unreadCount > 0 ? unreadCount : undefined,
                     icon: BellRing,
-                    tone: 'text-[#FF8500] bg-[#FFF7EE] dark:bg-orange-950/40',
+                    tone: 'text-[#FF9000] bg-[#FFF7EE] dark:bg-[#FF9000]/15',
                     onClick: () => setTab('notifications'),
                   },
                   {
@@ -1122,7 +1122,7 @@ export function CustomerDashboard({
                     title: lang === 'bn' ? 'অ্যাকাউন্ট সেটিংস' : 'Account Settings',
                     sub: lang === 'bn' ? 'নাম, ছবি ও তথ্য' : 'Profile & details',
                     icon: Settings,
-                    tone: 'text-[#172033] dark:text-slate-200 bg-[#F3F6FF] dark:bg-slate-800',
+                    tone: 'text-[#06142F] dark:text-white bg-[#F3F6FF] dark:bg-[#0B1933]',
                     onClick: () => setTab('profile'),
                   },
                   {
@@ -1145,7 +1145,7 @@ export function CustomerDashboard({
                     title: lang === 'bn' ? 'হেল্প ও সাপোর্ট' : 'Help & Support',
                     sub: `${tickets.length} ${lang === 'bn' ? 'টিকেট' : 'tickets'}`,
                     icon: HelpCircle,
-                    tone: 'text-[#0EA5E9] bg-sky-50 dark:bg-sky-950/40',
+                    tone: 'text-[#FFAA24] bg-[#FFF7EE] dark:bg-[#0B1933]',
                     onClick: () => setTab('support'),
                   },
                   {
@@ -1174,19 +1174,19 @@ export function CustomerDashboard({
                     key={item.id}
                     type="button"
                     onClick={item.onClick}
-                    className="relative text-left p-3 rounded-2xl bg-[#F8FAFF] dark:bg-slate-800/80 border border-[#E6ECFA] dark:border-slate-700 hover:border-[#FF8500] hover:shadow-xs transition-all flex items-center gap-2.5 group"
+                    className="relative text-left p-3 rounded-2xl bg-[#F8FAFF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] hover:border-[#FF9000] hover:shadow-xs transition-all flex items-center gap-2.5 group"
                   >
                     <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${item.tone}`}>
                       <ItemIcon className="w-4 h-4" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-extrabold text-[#172033] dark:text-slate-100 truncate group-hover:text-[#FF8500] transition-colors">
+                      <p className="text-xs font-extrabold text-[#06142F] dark:text-white truncate group-hover:text-[#FF9000] transition-colors">
                         {item.title}
                       </p>
-                      <p className="text-[10px] text-[#777777] dark:text-slate-400 truncate">{item.sub}</p>
+                      <p className="text-[10px] text-[#52627A] dark:text-[#AAB4C5] truncate">{item.sub}</p>
                     </div>
                     {item.badge ? (
-                      <span className="px-1.5 py-0.5 rounded-full bg-[#FF8500] text-white text-[10px] font-extrabold font-mono-num shrink-0">
+                      <span className="px-1.5 py-0.5 rounded-full bg-[#FF9000] text-white text-[10px] font-extrabold font-mono-num shrink-0">
                         {item.badge}
                       </span>
                     ) : null}
@@ -1197,13 +1197,13 @@ export function CustomerDashboard({
           </div>
 
           {/* Quick Referral Invite & Wallet Actions Bar */}
-          <div className="dh-card rounded-3xl p-4 sm:p-5 dark:bg-slate-900 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="dh-card rounded-3xl p-4 sm:p-5 dark:bg-[#192943] dark:border-[#263752] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="space-y-1">
-              <p className="text-xs font-extrabold uppercase tracking-wider text-[#FF8500] flex items-center gap-1.5">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-[#FF9000] flex items-center gap-1.5">
                 <Gift className="w-3.5 h-3.5" />
                 {lang === 'bn' ? 'রেফারেল কোড ও ইনভাইট লিংক' : 'Referral Code & Invite Link'}
               </p>
-              <p className="text-xs text-[#777777] dark:text-slate-400">
+              <p className="text-xs text-[#52627A] dark:text-[#AAB4C5]">
                 {lang === 'bn'
                   ? `বন্ধুদের ইনভাইট করে প্রতি যোগ্য রেফারেলে ৳${settings.referralBonusBdt} বোনাস পান (${referrals.length} জন রেফার্ড)।`
                   : `Earn ৳${settings.referralBonusBdt} per qualified referral (${referrals.length} referred so far).`}
@@ -1213,15 +1213,15 @@ export function CustomerDashboard({
               <button
                 type="button"
                 onClick={handleCopyCode}
-                className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-xs font-mono-num font-extrabold text-[#172033] dark:text-slate-100 inline-flex items-center gap-1.5 hover:border-[#FF8500]"
+                className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs font-mono-num font-extrabold text-[#06142F] dark:text-white inline-flex items-center gap-1.5 hover:border-[#FF9000]"
               >
                 <span>{refCode}</span>
-                <Copy className="w-3.5 h-3.5 text-[#FF8500]" />
+                <Copy className="w-3.5 h-3.5 text-[#FF9000]" />
               </button>
               <button
                 type="button"
                 onClick={handleCopyRef}
-                className="px-3.5 py-2 rounded-xl dh-orange-gradient text-white text-xs font-bold inline-flex items-center gap-1.5"
+                className="px-3.5 py-2 rounded-xl dh-accent-gradient text-white text-xs font-bold inline-flex items-center gap-1.5"
               >
                 <Copy className="w-3.5 h-3.5" />
                 {copiedRef ? (lang === 'bn' ? 'লিংক কপি হয়েছে!' : 'Link Copied!') : lang === 'bn' ? 'লিংক কপি' : 'Copy Link'}
@@ -1229,9 +1229,9 @@ export function CustomerDashboard({
               <button
                 type="button"
                 onClick={handleShareRef}
-                className="px-3.5 py-2 rounded-xl bg-[#172033] dark:bg-slate-800 text-white text-xs font-bold inline-flex items-center gap-1.5"
+                className="px-3.5 py-2 rounded-xl bg-[#06142F] dark:bg-[#0B1933] border border-transparent dark:border-[#263752] text-white text-xs font-bold inline-flex items-center gap-1.5"
               >
-                <Share2 className="w-3.5 h-3.5 text-[#FF8500]" />
+                <Share2 className="w-3.5 h-3.5 text-[#FF9000]" />
                 {lang === 'bn' ? 'শেয়ার' : 'Share'}
               </button>
               <button
@@ -1247,34 +1247,34 @@ export function CustomerDashboard({
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* Recent Activity Feed */}
-            <div className="dh-card rounded-3xl p-5 dark:bg-slate-900 dark:border-slate-800">
+            <div className="dh-card rounded-3xl p-5 dark:bg-[#192943] dark:border-[#263752]">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-base font-bold text-[#172033] dark:text-slate-100 flex items-center gap-2">
-                  <Activity className="w-4 h-4 text-[#FF8500]" />
+                <h2 className="text-base font-bold text-[#06142F] dark:text-white flex items-center gap-2">
+                  <Activity className="w-4 h-4 text-[#FF9000]" />
                   {lang === 'bn' ? 'সাম্প্রতিক কার্যক্রম' : 'Recent Activity'}
                 </h2>
                 <button
                   type="button"
                   onClick={() => onNavigate('wallet')}
-                  className="text-xs font-bold text-[#FF8500] hover:underline inline-flex items-center gap-0.5"
+                  className="text-xs font-bold text-[#FF9000] hover:underline inline-flex items-center gap-0.5"
                 >
                   {lang === 'bn' ? 'ওয়ালেট লেজার' : 'Wallet Ledger'}
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </button>
               </div>
               {recentActivity.length === 0 ? (
-                <p className="text-sm text-[#777777] dark:text-slate-400 py-6 text-center">
+                <p className="text-sm text-[#52627A] dark:text-[#AAB4C5] py-6 text-center">
                   {lang === 'bn' ? 'এখনো কোনো কার্যক্রম রেকর্ড হয়নি।' : 'No account activity recorded yet.'}
                 </p>
               ) : (
-                <div className="divide-y divide-[#E6ECFA] dark:divide-slate-800">
+                <div className="divide-y divide-[#D5E0F2] dark:divide-[#263752]">
                   {recentActivity.map((act) => (
                     <div key={act.id} className="py-2.5 flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-xs sm:text-sm font-bold text-[#172033] dark:text-slate-100 truncate">
+                        <p className="text-xs sm:text-sm font-bold text-[#06142F] dark:text-white truncate">
                           {act.title}
                         </p>
-                        <p className="text-[11px] font-mono-num text-[#777777] dark:text-slate-400 truncate">
+                        <p className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5] truncate">
                           {act.subtitle} · {formatDateShort(act.ts, lang)}
                         </p>
                       </div>
@@ -1286,13 +1286,13 @@ export function CustomerDashboard({
                                 ? 'text-[#16A34A]'
                                 : act.amountTone === 'debit'
                                   ? 'text-[#DC2626]'
-                                  : 'text-[#172033] dark:text-slate-100'
+                                  : 'text-[#06142F] dark:text-white'
                             }`}
                           >
                             {act.amountLabel}
                           </p>
                         )}
-                        <span className="text-[10px] font-bold text-[#777777] dark:text-slate-400">
+                        <span className="text-[10px] font-bold text-[#52627A] dark:text-[#AAB4C5]">
                           {act.status}
                         </span>
                       </div>
@@ -1303,21 +1303,21 @@ export function CustomerDashboard({
             </div>
 
             {/* Recent Orders */}
-            <div className="dh-card rounded-3xl p-5 dark:bg-slate-900 dark:border-slate-800">
+            <div className="dh-card rounded-3xl p-5 dark:bg-[#192943] dark:border-[#263752]">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-base font-bold text-[#172033] dark:text-slate-100">
+                <h2 className="text-base font-bold text-[#06142F] dark:text-white">
                   {lang === 'bn' ? 'সাম্প্রতিক অর্ডার' : 'Recent Orders'}
                 </h2>
                 <button
                   type="button"
                   onClick={() => setTab('orders')}
-                  className="text-xs font-bold text-[#FF8500] hover:underline"
+                  className="text-xs font-bold text-[#FF9000] hover:underline"
                 >
                   {t(lang, 'viewAll')} →
                 </button>
               </div>
               {orders.length === 0 ? (
-                <p className="text-sm text-[#777777] dark:text-slate-400 py-6 text-center">
+                <p className="text-sm text-[#52627A] dark:text-[#AAB4C5] py-6 text-center">
                   {lang === 'bn' ? 'এখনো কোনো অর্ডার নেই।' : 'No orders placed yet.'}
                 </p>
               ) : (
@@ -1325,30 +1325,30 @@ export function CustomerDashboard({
                   {orders.slice(0, 5).map((ord) => (
                     <div
                       key={ord.id}
-                      className="p-3.5 rounded-2xl bg-[#F3F6FF] dark:bg-slate-800/70 border border-[#E6ECFA] dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                      className="p-3.5 rounded-2xl bg-[#F3F6FF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
-                        <p className="text-sm font-bold text-[#172033] dark:text-slate-100 truncate">
+                        <p className="text-sm font-bold text-[#06142F] dark:text-white truncate">
                           {lang === 'bn' ? ord.productTitleBn || ord.productTitleEn : ord.productTitleEn || ord.productTitleBn}
                           {ord.selectedPackageName ? (
-                            <span className="ml-1.5 text-xs font-semibold text-[#FF8500]">
+                            <span className="ml-1.5 text-xs font-semibold text-[#FF9000]">
                               ({ord.selectedPackageName})
                             </span>
                           ) : null}
                         </p>
-                        <p className="text-xs text-[#777777] dark:text-slate-400 font-mono-num">
+                        <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] font-mono-num">
                           #{ord.orderNumber} · {ord.paymentMethod.toUpperCase()} · {formatDateShort(ord.createdAt, lang)}
                         </p>
                       </div>
                       <div className="flex flex-wrap items-center gap-2 shrink-0">
-                        <span className="font-mono-num font-extrabold text-sm text-[#FF8500]">৳{ord.totalPriceBdt}</span>
-                        <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-700 text-[11px] font-bold text-[#172033] dark:text-slate-200">
+                        <span className="font-mono-num font-extrabold text-sm text-[#FF9000]">৳{ord.totalPriceBdt}</span>
+                        <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[11px] font-bold text-[#06142F] dark:text-white">
                           {ord.status}
                         </span>
                         <button
                           type="button"
                           onClick={() => setSelectedOrder(ord)}
-                          className="px-2.5 py-1 rounded-lg bg-[#172033] dark:bg-[#FF8500] text-white text-[11px] font-bold flex items-center gap-1 hover:bg-[#FF8500] transition-colors"
+                          className="px-2.5 py-1 rounded-lg bg-[#06142F] dark:bg-[#FF9000] text-white text-[11px] font-bold flex items-center gap-1 hover:bg-[#FF9000] transition-colors"
                         >
                           <Eye className="w-3 h-3" />
                           {lang === 'bn' ? 'বিস্তারিত' : 'Details'}
@@ -1363,66 +1363,66 @@ export function CustomerDashboard({
 
           {/* Account Information + Favorite Apps Quick Row */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div className="dh-card rounded-3xl p-5 dark:bg-slate-900 dark:border-slate-800 space-y-3">
+            <div className="dh-card rounded-3xl p-5 dark:bg-[#192943] dark:border-[#263752] space-y-3">
               <div className="flex items-center justify-between">
-                <h2 className="text-base font-bold text-[#172033] dark:text-slate-100 flex items-center gap-2">
-                  <UserIcon className="w-4 h-4 text-[#FF8500]" />
+                <h2 className="text-base font-bold text-[#06142F] dark:text-white flex items-center gap-2">
+                  <UserIcon className="w-4 h-4 text-[#FF9000]" />
                   {lang === 'bn' ? 'অ্যাকাউন্ট তথ্য' : 'Account Information'}
                 </h2>
                 <button
                   type="button"
                   onClick={() => setTab('profile')}
-                  className="text-xs font-bold text-[#FF8500] hover:underline"
+                  className="text-xs font-bold text-[#FF9000] hover:underline"
                 >
                   {lang === 'bn' ? 'সম্পাদনা' : 'Manage'} →
                 </button>
               </div>
               <div className="grid grid-cols-2 gap-2.5 text-xs">
-                <div className="p-3 rounded-2xl bg-[#F3F6FF] dark:bg-slate-800/70">
-                  <span className="text-[11px] text-[#777777] dark:text-slate-400 block">
+                <div className="p-3 rounded-2xl bg-[#F3F6FF] dark:bg-[#0B1933] border border-transparent dark:border-[#263752]">
+                  <span className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] block">
                     {lang === 'bn' ? 'নাম' : 'Account Name'}
                   </span>
-                  <strong className="text-[#172033] dark:text-slate-100 truncate block">
+                  <strong className="text-[#06142F] dark:text-white truncate block">
                     {profile?.displayName || user.displayName || 'Customer'}
                   </strong>
                 </div>
-                <div className="p-3 rounded-2xl bg-[#F3F6FF] dark:bg-slate-800/70">
-                  <span className="text-[11px] text-[#777777] dark:text-slate-400 block">
+                <div className="p-3 rounded-2xl bg-[#F3F6FF] dark:bg-[#0B1933] border border-transparent dark:border-[#263752]">
+                  <span className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] block">
                     {lang === 'bn' ? 'লগইন মাধ্যম' : 'Sign-in Method'}
                   </span>
-                  <strong className="text-[#172033] dark:text-slate-100 uppercase">
+                  <strong className="text-[#06142F] dark:text-white uppercase">
                     {profile?.authMethod || user.authMethod || 'phone'}
                   </strong>
                 </div>
-                <div className="p-3 rounded-2xl bg-[#F3F6FF] dark:bg-slate-800/70">
-                  <span className="text-[11px] text-[#777777] dark:text-slate-400 block">
+                <div className="p-3 rounded-2xl bg-[#F3F6FF] dark:bg-[#0B1933] border border-transparent dark:border-[#263752]">
+                  <span className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] block">
                     {lang === 'bn' ? 'যোগদানের তারিখ' : 'Member Since'}
                   </span>
-                  <strong className="text-[#172033] dark:text-slate-100 font-mono-num">
+                  <strong className="text-[#06142F] dark:text-white font-mono-num">
                     {formatDateShort(profile?.createdAt, lang)}
                   </strong>
                 </div>
-                <div className="p-3 rounded-2xl bg-[#F3F6FF] dark:bg-slate-800/70">
-                  <span className="text-[11px] text-[#777777] dark:text-slate-400 block">
+                <div className="p-3 rounded-2xl bg-[#F3F6FF] dark:bg-[#0B1933] border border-transparent dark:border-[#263752]">
+                  <span className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] block">
                     {lang === 'bn' ? 'ফোন / ইমেইল' : 'Contact'}
                   </span>
-                  <strong className="text-[#172033] dark:text-slate-100 font-mono-num truncate block">
+                  <strong className="text-[#06142F] dark:text-white font-mono-num truncate block">
                     {profile?.phone || user.phone || profile?.email || user.email || '-'}
                   </strong>
                 </div>
               </div>
             </div>
 
-            <div className="dh-card rounded-3xl p-5 dark:bg-slate-900 dark:border-slate-800 space-y-3">
+            <div className="dh-card rounded-3xl p-5 dark:bg-[#192943] dark:border-[#263752] space-y-3">
               <div className="flex items-center justify-between">
-                <h2 className="text-base font-bold text-[#172033] dark:text-slate-100 flex items-center gap-2">
-                  <Heart className="w-4 h-4 text-[#FF8500]" />
+                <h2 className="text-base font-bold text-[#06142F] dark:text-white flex items-center gap-2">
+                  <Heart className="w-4 h-4 text-[#FF9000]" />
                   {lang === 'bn' ? 'পছন্দের অ্যাপস' : 'Favorite Apps'} ({favoriteApps.length})
                 </h2>
                 <button
                   type="button"
                   onClick={() => (favoriteApps.length > 0 ? setTab('favorites') : onNavigate('mobile-apps'))}
-                  className="text-xs font-bold text-[#FF8500] hover:underline"
+                  className="text-xs font-bold text-[#FF9000] hover:underline"
                 >
                   {favoriteApps.length > 0
                     ? lang === 'bn'
@@ -1434,8 +1434,8 @@ export function CustomerDashboard({
                 </button>
               </div>
               {favoriteApps.length === 0 ? (
-                <div className="p-4 rounded-2xl bg-[#F3F6FF] dark:bg-slate-800/70 text-center space-y-2">
-                  <p className="text-xs text-[#777777] dark:text-slate-400">
+                <div className="p-4 rounded-2xl bg-[#F3F6FF] dark:bg-[#0B1933] text-center space-y-2">
+                  <p className="text-xs text-[#52627A] dark:text-[#AAB4C5]">
                     {lang === 'bn'
                       ? 'আপনি এখনো কোনো মোবাইল অ্যাপ ফেভারিট করেননি।'
                       : 'You have not saved any favorite mobile apps yet.'}
@@ -1443,7 +1443,7 @@ export function CustomerDashboard({
                   <button
                     type="button"
                     onClick={() => onNavigate('mobile-apps')}
-                    className="px-3.5 py-1.5 rounded-xl dh-orange-gradient text-white text-xs font-bold"
+                    className="px-3.5 py-1.5 rounded-xl dh-accent-gradient text-white text-xs font-bold"
                   >
                     {lang === 'bn' ? 'Mobile App Store দেখুন' : 'Explore Mobile App Store'}
                   </button>
@@ -1453,7 +1453,7 @@ export function CustomerDashboard({
                   {favoriteApps.slice(0, 4).map((app) => (
                     <div
                       key={app.id}
-                      className="p-2.5 rounded-2xl bg-[#F3F6FF] dark:bg-slate-800/70 border border-[#E6ECFA] dark:border-slate-700 flex items-center justify-between gap-2"
+                      className="p-2.5 rounded-2xl bg-[#F3F6FF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between gap-2"
                     >
                       <button
                         type="button"
@@ -1465,13 +1465,13 @@ export function CustomerDashboard({
                           alt={app.name}
                           loading="lazy"
                           referrerPolicy="no-referrer"
-                          className="w-9 h-9 rounded-xl object-cover shrink-0 border border-[#E6ECFA]"
+                          className="w-9 h-9 rounded-xl object-cover shrink-0 border border-[#D5E0F2] dark:border-[#263752]"
                         />
                         <div className="min-w-0">
-                          <p className="text-xs font-bold text-[#172033] dark:text-slate-100 truncate">
+                          <p className="text-xs font-bold text-[#06142F] dark:text-white truncate">
                             {app.name}
                           </p>
-                          <p className="text-[10px] text-[#64748B] dark:text-slate-400 truncate">
+                          <p className="text-[10px] text-[#52627A] dark:text-[#AAB4C5] truncate">
                             {app.version ? `v${app.version}` : app.developer}
                           </p>
                         </div>
@@ -1493,22 +1493,22 @@ export function CustomerDashboard({
           </div>
 
           {/* Recent Download History Card (Synced from DB analytics_events) */}
-          <div className="dh-card rounded-3xl p-5 dark:bg-slate-900 dark:border-slate-800 space-y-3">
+          <div className="dh-card rounded-3xl p-5 dark:bg-[#192943] dark:border-[#263752] space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-base font-bold text-[#172033] dark:text-slate-100 flex items-center gap-2">
-                <Download className="w-4 h-4 text-[#0EA5E9]" />
+              <h2 className="text-base font-bold text-[#06142F] dark:text-white flex items-center gap-2">
+                <Download className="w-4 h-4 text-[#FF9000]" />
                 {lang === 'bn' ? 'সাম্প্রতিক ডাউনলোড ও প্লে হিস্টোরি' : 'Recent Downloads & Plays'}
               </h2>
               <button
                 type="button"
                 onClick={() => setTab('downloads')}
-                className="text-xs font-bold text-[#FF8500] hover:underline cursor-pointer"
+                className="text-xs font-bold text-[#FF9000] hover:underline cursor-pointer"
               >
                 {lang === 'bn' ? 'সব হিস্টোরি →' : 'Full History →'}
               </button>
             </div>
             {downloadHistory.length === 0 ? (
-              <p className="text-xs text-[#777777] dark:text-slate-400 py-3 text-center">
+              <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] py-3 text-center">
                 {lang === 'bn'
                   ? 'এখনো কোনো অ্যাপ বা গেম ডাউনলোড/প্লে রেকর্ড হয়নি।'
                   : 'No app downloads or game plays recorded yet.'}
@@ -1527,12 +1527,12 @@ export function CustomerDashboard({
                       key={dl.id}
                       type="button"
                       onClick={() => onNavigate(dl.contentType === 'game' ? 'games-store' : 'mobile-apps')}
-                      className="p-3 rounded-2xl bg-[#F3F6FF] dark:bg-slate-800/70 border border-[#E6ECFA] dark:border-slate-700 text-left hover:border-[#FF8500] transition-colors cursor-pointer"
+                      className="p-3 rounded-2xl bg-[#F3F6FF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-left hover:border-[#FF9000] transition-colors cursor-pointer"
                     >
-                      <p className="text-xs font-extrabold text-[#172033] dark:text-slate-100 truncate">
+                      <p className="text-xs font-extrabold text-[#06142F] dark:text-white truncate">
                         {itemTitle}
                       </p>
-                      <p className="text-[10px] font-mono-num text-[#64748B] dark:text-slate-400 mt-0.5 truncate">
+                      <p className="text-[10px] font-mono-num text-[#52627A] dark:text-[#AAB4C5] mt-0.5 truncate">
                         {dl.contentType.toUpperCase()} · {dl.eventType.replace(/_/g, ' ')} · {formatDateShort(dl.createdAt, lang)}
                       </p>
                     </button>
@@ -1542,13 +1542,13 @@ export function CustomerDashboard({
             )}
           </div>
 
-          <div className="p-4 rounded-3xl bg-gradient-to-r from-[#172033] to-[#23314d] text-white flex flex-wrap items-center justify-between gap-3">
+          <div className="p-4 rounded-3xl bg-gradient-to-r from-[#06142F] via-[#0B1933] to-[#192943] border border-[#263752] text-white flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1">
-              <p className="text-xs font-extrabold uppercase text-[#FF8500] flex items-center gap-1.5">
+              <p className="text-xs font-extrabold uppercase text-[#FFAA24] flex items-center gap-1.5">
                 <Film className="w-4 h-4" />
                 {lang === 'bn' ? 'ওয়াচ অ্যান্ড আর্ন (S2S ভেরিফায়েড)' : 'Watch & Earn (S2S Verified)'}
               </p>
-              <p className="text-xs text-white/80">
+              <p className="text-xs text-[#AAB4C5]">
                 {lang === 'bn'
                   ? 'অনুমোদিত ইনসেন্টিভাইজড সেশনে অংশ নিয়ে কয়েন আয় করুন এবং ওয়ালেটে কনভার্ট করুন।'
                   : 'Complete verified incentivized sessions to earn coins and redeem them into your DIGITAL HUB wallet.'}
@@ -1557,7 +1557,7 @@ export function CustomerDashboard({
             <button
               type="button"
               onClick={() => onNavigate('watch-earn')}
-              className="px-4 py-2 rounded-xl dh-orange-gradient text-white text-xs font-bold shrink-0"
+              className="px-4 py-2 rounded-xl dh-accent-gradient text-white text-xs font-bold shrink-0"
             >
               {lang === 'bn' ? 'Watch & Earn খুলুন →' : 'Open Watch & Earn →'}
             </button>
@@ -1593,7 +1593,7 @@ export function CustomerDashboard({
         return (
           <div className="dh-card rounded-3xl p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-lg font-bold text-[#172033]">{t(lang, 'navOrders')}</h2>
+              <h2 className="text-lg font-bold text-[#06142F] dark:text-white">{t(lang, 'navOrders')}</h2>
               <div className="flex items-center gap-1.5">
                 {(
                   [
@@ -1608,8 +1608,8 @@ export function CustomerDashboard({
                     onClick={() => setOrdersFilter(pill.id)}
                     className={`px-3 py-1 rounded-xl text-xs font-bold transition-colors ${
                       ordersFilter === pill.id
-                        ? 'bg-[#FF8500] text-white'
-                        : 'bg-[#F3F6FF] border border-[#E6ECFA] text-[#475569] hover:border-[#FF8500]'
+                        ? 'bg-[#FF9000] text-white'
+                        : 'bg-[#F8FAFF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#52627A] dark:text-[#AAB4C5] hover:border-[#FF9000]'
                     }`}
                   >
                     {lang === 'bn' ? pill.bn : pill.en}
@@ -1618,32 +1618,32 @@ export function CustomerDashboard({
               </div>
             </div>
             {filteredOrders.length === 0 ? (
-              <p className="text-sm text-[#777777] py-8 text-center">
+              <p className="text-sm text-[#52627A] dark:text-[#AAB4C5] py-8 text-center">
                 {lang === 'bn' ? 'এই তালিকায় কোনো অর্ডার পাওয়া যায়নি।' : 'No orders found in this view.'}
               </p>
             ) : (
               filteredOrders.map((ord) => (
                 <div
                   key={ord.id}
-                  className="p-4 rounded-2xl bg-[#F3F6FF] border border-[#E6ECFA] flex flex-col md:flex-row md:items-center justify-between gap-3"
+                  className="p-4 rounded-2xl bg-[#F8FAFF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex flex-col md:flex-row md:items-center justify-between gap-3"
                 >
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-mono-num font-bold text-[#FF8500]">#{ord.orderNumber}</span>
-                      <span className="px-2.5 py-0.5 rounded-md bg-white border border-[#E6ECFA] text-[11px] font-bold">
+                      <span className="text-xs font-mono-num font-bold text-[#FF9000]">#{ord.orderNumber}</span>
+                      <span className="px-2.5 py-0.5 rounded-md bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[11px] font-bold text-[#06142F] dark:text-white">
                         {ord.status}
                       </span>
-                      <span className="text-xs text-[#777777]">{formatDateShort(ord.createdAt, lang)}</span>
+                      <span className="text-xs text-[#52627A] dark:text-[#AAB4C5]">{formatDateShort(ord.createdAt, lang)}</span>
                     </div>
-                    <p className="text-sm font-bold text-[#172033]">
+                    <p className="text-sm font-bold text-[#06142F] dark:text-white">
                       {lang === 'bn' ? ord.productTitleBn || ord.productTitleEn : ord.productTitleEn}
                       {ord.selectedPackageName ? (
-                        <span className="ml-1.5 text-xs font-semibold text-[#FF8500]">
+                        <span className="ml-1.5 text-xs font-semibold text-[#FF9000]">
                           [{ord.selectedPackageName}]
                         </span>
                       ) : null}
                     </p>
-                    {ord.itemsSummary && <p className="text-xs text-[#777777]">{ord.itemsSummary}</p>}
+                    {ord.itemsSummary && <p className="text-xs text-[#52627A] dark:text-[#AAB4C5]">{ord.itemsSummary}</p>}
                     {ord.adminNote && (
                       <p className="text-xs font-semibold text-[#16A34A]">
                         {lang === 'bn' ? 'ডেলিভারি নোট:' : 'Delivery Note:'} {ord.adminNote}
@@ -1657,15 +1657,15 @@ export function CustomerDashboard({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    <span className="text-base font-extrabold font-mono-num text-[#172033] mr-2">
+                    <span className="text-base font-extrabold font-mono-num text-[#06142F] dark:text-white mr-2">
                       ৳{ord.totalPriceBdt}
                     </span>
                     <button
                       type="button"
                       onClick={() => setSelectedOrder(ord)}
-                      className="px-3 py-1.5 rounded-xl bg-white border border-[#E6ECFA] text-[#172033] text-xs font-bold flex items-center gap-1 hover:border-[#FF8500]"
+                      className="px-3 py-1.5 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white text-xs font-bold flex items-center gap-1 hover:border-[#FF9000]"
                     >
-                      <Eye className="w-3.5 h-3.5 text-[#FF8500]" />
+                      <Eye className="w-3.5 h-3.5 text-[#FF9000]" />
                       {lang === 'bn' ? 'ট্র্যাক / বিস্তারিত' : 'Track / Details'}
                     </button>
                     {(ord.status === 'Pending Payment' || ord.status === 'Verification Pending') && (
@@ -1683,7 +1683,7 @@ export function CustomerDashboard({
                             )
                           )
                         }
-                        className="px-3 py-1.5 rounded-xl bg-red-50 text-[#DC2626] text-xs font-bold flex items-center gap-1 hover:bg-red-100"
+                        className="px-3 py-1.5 rounded-xl bg-red-50 dark:bg-red-950/40 text-[#DC2626] text-xs font-bold flex items-center gap-1 hover:bg-red-100 dark:hover:bg-red-950/60"
                       >
                         <XCircle className="w-3.5 h-3.5" />
                         {lang === 'bn' ? 'বাতিল করুন' : 'Cancel'}
@@ -1693,7 +1693,7 @@ export function CustomerDashboard({
                       <button
                         type="button"
                         onClick={() => setReviewOrder(ord)}
-                        className="px-3 py-1.5 rounded-xl dh-orange-gradient text-white text-xs font-bold flex items-center gap-1"
+                        className="px-3 py-1.5 rounded-xl dh-accent-gradient text-white text-xs font-bold flex items-center gap-1"
                       >
                         <Star className="w-3.5 h-3.5" />
                         {lang === 'bn' ? 'রিভিউ লিখুন' : 'Write Review'}
@@ -1709,26 +1709,26 @@ export function CustomerDashboard({
 
       {tab === 'payments' && (
         <div className="dh-card rounded-3xl p-5 space-y-3">
-          <h2 className="text-lg font-bold text-[#172033]">
+          <h2 className="text-lg font-bold text-[#06142F] dark:text-white">
             {lang === 'bn' ? 'পেমেন্ট যাচাইকরণ ইতিহাস' : 'Payment Verification History'}
           </h2>
           {payments.length === 0 ? (
-            <p className="text-sm text-[#777777] py-8 text-center">
+            <p className="text-sm text-[#52627A] dark:text-[#AAB4C5] py-8 text-center">
               {lang === 'bn' ? 'কোনো পেমেন্ট রেকর্ড নেই।' : 'No payment records yet.'}
             </p>
           ) : (
             payments.map((pay) => (
               <div
                 key={pay.id}
-                className="p-4 rounded-2xl bg-[#F3F6FF] border border-[#E6ECFA] flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                className="p-4 rounded-2xl bg-[#F8FAFF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex flex-col sm:flex-row sm:items-center justify-between gap-2"
               >
                 <div className="flex items-center gap-3">
                   <PaymentProviderLogo method={pay.method} compact settings={settings} />
                   <div>
-                    <p className="text-sm font-bold text-[#172033]">
+                    <p className="text-sm font-bold text-[#06142F] dark:text-white">
                       <span className="font-mono-num">{pay.transactionId}</span>
                     </p>
-                    <p className="text-xs text-[#777777]">
+                    <p className="text-xs text-[#52627A] dark:text-[#AAB4C5]">
                       {pay.purpose === 'add_money' ? 'Add Money' : `Order #${pay.orderNumber || pay.orderId}`} ·{' '}
                       {pay.senderNumber} → {pay.receiverNumber}
                     </p>
@@ -1738,14 +1738,14 @@ export function CustomerDashboard({
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-sm font-extrabold font-mono-num text-[#FF8500]">৳{pay.amountBdt}</span>
+                  <span className="text-sm font-extrabold font-mono-num text-[#FF9000]">৳{pay.amountBdt}</span>
                   <span
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-bold ${
                       pay.status === 'Approved'
-                        ? 'bg-emerald-100 text-[#16A34A]'
+                        ? 'bg-emerald-100 dark:bg-emerald-950/60 text-[#16A34A]'
                         : pay.status === 'Rejected'
-                          ? 'bg-red-100 text-[#DC2626]'
-                          : 'bg-amber-100 text-amber-800'
+                          ? 'bg-red-100 dark:bg-red-950/60 text-[#DC2626]'
+                          : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
                     }`}
                   >
                     {pay.status}
@@ -1763,10 +1763,10 @@ export function CustomerDashboard({
           <div className="dh-card rounded-3xl p-5 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-lg font-bold text-[#172033]">
+                <h2 className="text-lg font-bold text-[#06142F] dark:text-white">
                   {lang === 'bn' ? 'অর্ডার ক্যাশব্যাক প্রোগ্রাম' : 'Order Cashback Program'}
                 </h2>
-                <p className="text-xs text-[#777777]">
+                <p className="text-xs text-[#52627A] dark:text-[#AAB4C5]">
                   {settings.cashbackEnabled !== false
                     ? lang === 'bn'
                       ? `প্রতিটি সম্পন্ন অর্ডারে (ন্যূনতম ৳${settings.cashbackMinOrderBdt ?? 100}) ${settings.cashbackPercent ?? 2}% ক্যাশব্যাক (সর্বোচ্চ ৳${settings.cashbackMaxPerOrderBdt ?? 100}) সরাসরি ওয়ালেটে যোগ হয়।`
@@ -1776,13 +1776,13 @@ export function CustomerDashboard({
                       : 'Cashback program is currently paused by admin.'}
                 </p>
               </div>
-              <div className="px-4 py-2 rounded-2xl bg-emerald-50 text-[#16A34A] font-mono-num font-extrabold text-sm">
+              <div className="px-4 py-2 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 text-[#16A34A] dark:text-emerald-400 font-mono-num font-extrabold text-sm">
                 {lang === 'bn' ? 'মোট ক্যাশব্যাক:' : 'Total Earned:'} ৳{earningStats.cashbackEarned}
               </div>
             </div>
 
             {walletTxs.filter((tx) => tx.type === 'cashback').length === 0 ? (
-              <p className="text-xs text-[#777777] py-4 text-center">
+              <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] py-4 text-center">
                 {lang === 'bn' ? 'এখনো কোনো ক্যাশব্যাক যোগ হয়নি।' : 'No cashback transactions credited yet.'}
               </p>
             ) : (
@@ -1792,13 +1792,13 @@ export function CustomerDashboard({
                   .map((tx) => (
                     <div
                       key={tx.id}
-                      className="p-3 rounded-2xl bg-[#F3F6FF] border border-[#E6ECFA] flex items-center justify-between text-xs"
+                      className="p-3 rounded-2xl bg-[#F8FAFF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between text-xs"
                     >
                       <div>
-                        <p className="font-bold text-[#172033]">{tx.note || 'Order Cashback'}</p>
-                        <p className="text-[#777777]">{formatDateShort(tx.createdAt, lang)}</p>
+                        <p className="font-bold text-[#06142F] dark:text-white">{tx.note || 'Order Cashback'}</p>
+                        <p className="text-[#52627A] dark:text-[#AAB4C5]">{formatDateShort(tx.createdAt, lang)}</p>
                       </div>
-                      <span className="font-mono-num font-extrabold text-[#16A34A]">+৳{tx.amountBdt}</span>
+                      <span className="font-mono-num font-extrabold text-[#16A34A] dark:text-emerald-400">+৳{tx.amountBdt}</span>
                     </div>
                   ))}
               </div>
@@ -1809,10 +1809,10 @@ export function CustomerDashboard({
           <div className="dh-card rounded-3xl p-5 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-lg font-bold text-[#172033]">
+                <h2 className="text-lg font-bold text-[#06142F] dark:text-white">
                   {lang === 'bn' ? 'রিওয়ার্ডেড অ্যাড (পলিসি-সম্মত)' : 'Rewarded Ads (Policy-Compliant)'}
                 </h2>
-                <p className="text-xs text-[#777777]">
+                <p className="text-xs text-[#52627A] dark:text-[#AAB4C5]">
                   {lang === 'bn'
                     ? `প্রতি ভেরিফায়েড রিওয়ার্ড ক্লেইমে ৳${settings.rewardedAdAmountBdt ?? 2} · দৈনিক সীমা: ${settings.rewardedAdDailyLimit ?? 10}টি · কুলডাউন: ${settings.rewardedAdCooldownMinutes ?? 5} মিনিট। (Google AdSense কখনোই রিওয়ার্ডেড হিসেবে ব্যবহার করা হয় না)`
                     : `Earn ৳${settings.rewardedAdAmountBdt ?? 2} per verified incentivized ad claim · Daily cap: ${settings.rewardedAdDailyLimit ?? 10} · Cooldown: ${settings.rewardedAdCooldownMinutes ?? 5}m. (Google AdSense is strictly excluded from incentivized clicks)`}
@@ -1821,20 +1821,20 @@ export function CustomerDashboard({
               <button
                 type="button"
                 onClick={() => onNavigate('wallet')}
-                className="px-4 py-2 rounded-xl bg-[#172033] text-white text-xs font-bold hover:bg-[#FF8500] transition-colors"
+                className="px-4 py-2 rounded-xl bg-[#06142F] dark:bg-[#0B1933] border border-[#263752] text-white text-xs font-bold hover:bg-[#FF9000] hover:border-[#FF9000] transition-colors"
               >
                 {lang === 'bn' ? 'ওয়ালেট ও উইথড্র দেখুন' : 'Go to Wallet & Withdraw'}
               </button>
             </div>
 
             {settings.rewardedAdEnabled === false ? (
-              <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-semibold">
+              <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-800 dark:text-amber-300 font-semibold">
                 {lang === 'bn'
                   ? 'রিওয়ার্ডেড অ্যাড বর্তমানে অ্যাডমিন দ্বারা সাময়িকভাবে বন্ধ রাখা হয়েছে।'
                   : 'Rewarded ads are currently paused by the administrator.'}
               </div>
             ) : incentivizedNetworks.length === 0 ? (
-              <div className="p-4 rounded-2xl bg-[#F3F6FF] border border-[#E6ECFA] text-xs text-[#777777]">
+              <div className="p-4 rounded-2xl bg-[#F8FAFF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#52627A] dark:text-[#AAB4C5]">
                 {lang === 'bn'
                   ? 'এই মুহূর্তে কোনো অনুমোদিত ইনসেন্টিভাইজড অ্যাড নেটওয়ার্ক সক্রিয় নেই। অ্যাডমিন প্যানেল থেকে সাপোর্টেড নেটওয়ার্ক সক্রিয় করলে এখানে দেখতে পাবেন।'
                   : 'No incentivized-compatible ad networks are currently active. Admin must explicitly enable a non-AdSense incentivized network before claims open.'}
@@ -1848,11 +1848,11 @@ export function CustomerDashboard({
                   return (
                     <div
                       key={net.id}
-                      className="p-4 rounded-2xl bg-[#FFF7EE] border border-[#FF8500]/30 flex items-center justify-between gap-3"
+                      className="p-4 rounded-2xl bg-[#FFF7EE] dark:bg-[#0B1933] border border-[#FF9000]/30 flex items-center justify-between gap-3"
                     >
                       <div>
-                        <p className="text-sm font-bold text-[#172033]">{net.name}</p>
-                        <p className="text-[11px] text-[#777777] uppercase">
+                        <p className="text-sm font-bold text-[#06142F] dark:text-white">{net.name}</p>
+                        <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] uppercase">
                           {net.provider} · {todayCount}/{limit} {lang === 'bn' ? 'আজকের ক্লেইম' : 'today'}
                         </p>
                       </div>
@@ -1864,7 +1864,7 @@ export function CustomerDashboard({
                           todayCount >= limit
                         }
                         onClick={() => handleClaimRewardedAd(net.id)}
-                        className="px-4 py-2 rounded-xl dh-orange-gradient text-white text-xs font-bold disabled:opacity-50 shrink-0"
+                        className="px-4 py-2 rounded-xl dh-accent-gradient text-white text-xs font-bold disabled:opacity-50 shrink-0"
                       >
                         {claimingNetId === net.id
                           ? '...'
@@ -1878,30 +1878,30 @@ export function CustomerDashboard({
 
             {rewardClaims.length > 0 && (
               <div className="space-y-2 pt-2">
-                <h3 className="text-xs font-bold text-[#172033] uppercase">
+                <h3 className="text-xs font-bold text-[#06142F] dark:text-white uppercase">
                   {lang === 'bn' ? 'সাম্প্রতিক রিওয়ার্ড ক্লেইম' : 'Recent Reward Claims'}
                 </h3>
                 {rewardClaims.slice(0, 8).map((c) => (
                   <div
                     key={c.id}
-                    className="p-3 rounded-2xl bg-[#F3F6FF] border border-[#E6ECFA] flex items-center justify-between text-xs"
+                    className="p-3 rounded-2xl bg-[#F8FAFF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between text-xs"
                   >
                     <div>
-                      <p className="font-bold text-[#172033]">{c.networkName}</p>
-                      <p className="text-[11px] text-[#777777]">
+                      <p className="font-bold text-[#06142F] dark:text-white">{c.networkName}</p>
+                      <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
                         {c.claimDate}
                         {c.rejectionReason ? ` · ${c.rejectionReason}` : ''}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono-num font-bold text-[#172033]">৳{c.amountBdt}</span>
+                      <span className="font-mono-num font-bold text-[#06142F] dark:text-white">৳{c.amountBdt}</span>
                       <span
                         className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
                           c.status === 'Credited'
-                            ? 'bg-emerald-100 text-[#16A34A]'
+                            ? 'bg-emerald-100 dark:bg-emerald-950/60 text-[#16A34A] dark:text-emerald-400'
                             : c.status === 'Rejected'
-                              ? 'bg-red-100 text-[#DC2626]'
-                              : 'bg-amber-100 text-amber-800'
+                              ? 'bg-red-100 dark:bg-red-950/60 text-[#DC2626] dark:text-red-400'
+                              : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
                         }`}
                       >
                         {c.status}
@@ -1938,34 +1938,34 @@ export function CustomerDashboard({
                 case 'daily_login_reward':
                   return {
                     label: lang === 'bn' ? 'ডেইলি লগইন' : 'Daily Login',
-                    badge: 'bg-amber-100 text-amber-800 border-amber-200',
+                    badge: 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800/60',
                   };
                 case 'daily_login_streak_bonus':
                   return {
                     label: lang === 'bn' ? 'স্ট্রিক বোনাস' : 'Streak Bonus',
-                    badge: 'bg-emerald-100 text-[#16A34A] border-emerald-200',
+                    badge: 'bg-emerald-100 dark:bg-emerald-950/60 text-[#16A34A] dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/60',
                   };
                 case 'watch_earn_credit':
                 case 'coin_credit':
                   return {
                     label: lang === 'bn' ? 'ওয়াচ ও আর্ন' : 'Watch & Earn',
-                    badge: 'bg-blue-100 text-blue-700 border-blue-200',
+                    badge: 'bg-[#FFF7EE] dark:bg-[#FF9000]/15 text-[#FF9000] border-[#FF9000]/30',
                   };
                 case 'admin_coin_credit':
                 case 'admin_coin_deduct':
                   return {
                     label: lang === 'bn' ? 'অ্যাডমিন সমন্বয়' : 'Admin Bonus',
-                    badge: 'bg-violet-100 text-violet-700 border-violet-200',
+                    badge: 'bg-[#FFF7EE] dark:bg-[#0B1933] text-[#FFAA24] border-[#FF9000]/40',
                   };
                 case 'coin_redemption':
                   return {
                     label: lang === 'bn' ? 'কয়েন রিডিম' : 'Redemption',
-                    badge: 'bg-rose-100 text-rose-700 border-rose-200',
+                    badge: 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800/60',
                   };
                 default:
                   return {
                     label: ct.provider || 'REWARD',
-                    badge: 'bg-slate-100 text-slate-700 border-slate-200',
+                    badge: 'bg-slate-100 dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5] border-[#D5E0F2] dark:border-[#263752]',
                   };
               }
             };
@@ -1991,24 +1991,24 @@ export function CustomerDashboard({
               <div className="dh-card rounded-3xl p-5 sm:p-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h2 className="text-lg font-bold text-[#172033] flex items-center gap-2">
-                      <Coins className="w-5 h-5 text-[#FF8500]" />
+                    <h2 className="text-lg font-bold text-[#06142F] dark:text-white flex items-center gap-2">
+                      <Coins className="w-5 h-5 text-[#FF9000]" />
                       {lang === 'bn' ? 'সম্পূর্ণ কয়েন ও রিওয়ার্ড হিস্টোরি' : 'Coin Reward History & Ledger'}
                     </h2>
-                    <p className="text-xs text-[#777777]">
+                    <p className="text-xs text-[#52627A] dark:text-[#AAB4C5]">
                       {lang === 'bn'
                         ? 'ডেইলি লগইন, স্ট্রিক বোনাস, ওয়াচ অ্যান্ড আর্ন, অ্যাডমিন বোনাস এবং কয়েন রিডেম্পশন ইতিহাস'
                         : 'Daily login rewards, streak bonuses, watch & earn, admin adjustments, and redemptions'}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="px-3 py-1.5 rounded-xl bg-[#FFF7EE] border border-[#FF8500]/30 text-xs font-extrabold font-mono-num text-[#FF8500]">
+                    <span className="px-3 py-1.5 rounded-xl bg-[#FFF7EE] dark:bg-[#FF9000]/15 border border-[#FF9000]/30 text-xs font-extrabold font-mono-num text-[#FF9000]">
                       {liveCoinBalance ?? wallet?.coinsAvailable ?? 0} Coins
                     </span>
                     <button
                       type="button"
                       onClick={() => onNavigate('watch-earn')}
-                      className="px-3.5 py-1.5 rounded-xl dh-orange-gradient text-white text-xs font-bold"
+                      className="px-3.5 py-1.5 rounded-xl dh-accent-gradient text-white text-xs font-bold"
                     >
                       {lang === 'bn' ? 'আরও কয়েন আয়' : 'Earn More'}
                     </button>
@@ -2031,8 +2031,8 @@ export function CustomerDashboard({
                       onClick={() => setCoinFilter(f.id)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
                         coinFilter === f.id
-                          ? 'bg-[#FF8500] text-white'
-                          : 'bg-[#F3F6FF] border border-[#E6ECFA] text-[#475569] hover:border-[#FF8500]'
+                          ? 'bg-[#FF9000] text-white'
+                          : 'bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#52627A] dark:text-[#AAB4C5] hover:border-[#FF9000]'
                       }`}
                     >
                       {lang === 'bn' ? f.bn : f.en}
@@ -2041,7 +2041,7 @@ export function CustomerDashboard({
                 </div>
 
                 {filteredCoinTxs.length === 0 ? (
-                  <p className="text-xs text-[#777777] py-4 text-center">
+                  <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] py-4 text-center">
                     {lang === 'bn' ? 'এই ফিল্টারে কোনো কয়েন লেনদেন রেকর্ড নেই।' : 'No coin transactions recorded for this filter.'}
                   </p>
                 ) : (
@@ -2055,25 +2055,25 @@ export function CustomerDashboard({
                       return (
                         <div
                           key={ct.id}
-                          className="p-3.5 rounded-2xl bg-[#F3F6FF] border border-[#E6ECFA] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs"
+                          className="p-3.5 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs"
                         >
                           <div className="min-w-0 space-y-1">
                             <div className="flex flex-wrap items-center gap-1.5">
                               <span className={`px-2 py-0.5 rounded-md border text-[10px] font-extrabold ${srcMeta.badge}`}>
                                 {srcMeta.label}
                               </span>
-                              <p className="font-bold text-[#172033] truncate">
+                              <p className="font-bold text-[#06142F] dark:text-white truncate">
                                 {ct.note || ct.adTitle || ct.type.replace(/_/g, ' ')}
                               </p>
                             </div>
-                            <p className="text-[11px] text-[#777777] font-mono-num">
+                            <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] font-mono-num">
                               {formatDhakaDateTime(ct.createdAt)} · Ref: {ct.refId || ct.id}
                             </p>
                           </div>
                           <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
                             <span
                               className={`font-mono-num text-sm font-extrabold ${
-                                isDebit ? 'text-[#DC2626]' : 'text-[#16A34A]'
+                                isDebit ? 'text-[#DC2626] dark:text-red-400' : 'text-[#16A34A] dark:text-emerald-400'
                               }`}
                             >
                               {isDebit ? '-' : '+'}
@@ -2082,10 +2082,10 @@ export function CustomerDashboard({
                             <span
                               className={`px-2 py-0.5 rounded-md border text-[10px] font-bold ${
                                 ct.status === 'Credited'
-                                  ? 'bg-emerald-50 border-emerald-200 text-[#16A34A]'
+                                  ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800/60 text-[#16A34A] dark:text-emerald-400'
                                   : ct.status === 'Rejected'
-                                    ? 'bg-red-50 border-red-200 text-[#DC2626]'
-                                    : 'bg-amber-50 border-amber-200 text-amber-800'
+                                    ? 'bg-red-50 dark:bg-red-950/60 border-red-200 dark:border-red-800/60 text-[#DC2626] dark:text-red-400'
+                                    : 'bg-amber-50 dark:bg-amber-950/60 border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300'
                               }`}
                             >
                               {ct.status}
@@ -2106,11 +2106,11 @@ export function CustomerDashboard({
         <div className="dh-card rounded-3xl p-5 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg font-bold text-[#172033] flex items-center gap-2">
-                <Heart className="w-5 h-5 text-rose-500 fill-current" />
+              <h2 className="text-lg font-bold text-[#06142F] dark:text-white flex items-center gap-2">
+                <Heart className="w-5 h-5 text-[#FF9000] fill-current" />
                 {lang === 'bn' ? 'আপনার পছন্দের মোবাইল অ্যাপস' : 'Favorite Mobile Apps'}
               </h2>
-              <p className="text-xs text-[#777777]">
+              <p className="text-xs text-[#52627A] dark:text-[#AAB4C5]">
                 {lang === 'bn'
                   ? 'Mobile App Store থেকে সেভ করা আপনার প্রিয় অ্যাপগুলো এখানে দ্রুত পাবেন।'
                   : 'Quick access to Android apps you bookmarked in Mobile App Store.'}
@@ -2119,7 +2119,7 @@ export function CustomerDashboard({
             <button
               type="button"
               onClick={() => onNavigate('mobile-apps')}
-              className="px-4 py-2 rounded-xl dh-orange-gradient text-white text-xs font-bold"
+              className="px-4 py-2 rounded-xl dh-accent-gradient text-white text-xs font-bold"
             >
               {lang === 'bn' ? 'Mobile App Store খুলুন →' : 'Open App Store →'}
             </button>
@@ -2127,8 +2127,8 @@ export function CustomerDashboard({
 
           {favoriteApps.length === 0 ? (
             <div className="py-10 text-center space-y-3">
-              <Heart className="w-10 h-10 text-[#CBD5E1] mx-auto" />
-              <p className="text-sm text-[#777777]">
+              <Heart className="w-10 h-10 text-[#CBD5E1] dark:text-[#263752] mx-auto" />
+              <p className="text-sm text-[#52627A] dark:text-[#AAB4C5]">
                 {lang === 'bn'
                   ? 'কোনো অ্যাপ এখনো ফেভারিট তালিকায় যোগ করা হয়নি।'
                   : 'No favorite apps saved yet. Tap the heart icon on any app in the Mobile App Store.'}
@@ -2139,7 +2139,7 @@ export function CustomerDashboard({
               {favoriteApps.map((app) => (
                 <div
                   key={app.id}
-                  className="p-4 rounded-2xl bg-[#F3F6FF] border border-[#E6ECFA] flex flex-col justify-between gap-3"
+                  className="p-4 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex flex-col justify-between gap-3"
                 >
                   <div className="flex items-start gap-3">
                     <img
@@ -2147,24 +2147,24 @@ export function CustomerDashboard({
                       alt={app.name}
                       loading="lazy"
                       referrerPolicy="no-referrer"
-                      className="w-12 h-12 rounded-xl object-cover border border-[#E6ECFA] shrink-0"
+                      className="w-12 h-12 rounded-xl object-cover border border-[#D5E0F2] dark:border-[#263752] shrink-0"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-extrabold text-[#172033] truncate">{app.name}</p>
-                      <p className="text-[11px] text-[#777777] truncate">
+                      <p className="text-sm font-extrabold text-[#06142F] dark:text-white truncate">{app.name}</p>
+                      <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] truncate">
                         {app.developer}
                         {app.version ? ` · v${app.version}` : ''}
                       </p>
-                      <p className="text-xs text-[#475569] line-clamp-2 mt-1">
+                      <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] line-clamp-2 mt-1">
                         {lang === 'bn' ? app.shortDescBn : app.shortDescEn}
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E6ECFA]">
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#D5E0F2] dark:border-[#263752]">
                     <button
                       type="button"
                       onClick={() => onNavigate('mobile-apps')}
-                      className="px-3 py-1.5 rounded-xl bg-[#172033] text-white text-xs font-bold hover:bg-[#FF8500] transition-colors"
+                      className="px-3 py-1.5 rounded-xl bg-[#06142F] dark:bg-[#192943] border border-[#263752] text-white text-xs font-bold hover:bg-[#FF9000] hover:border-[#FF9000] transition-colors"
                     >
                       {lang === 'bn' ? 'অ্যাপ দেখুন' : 'View in Store'}
                     </button>
@@ -2172,7 +2172,7 @@ export function CustomerDashboard({
                       type="button"
                       disabled={unfavoritingId === app.id}
                       onClick={() => handleUnfavoriteApp(app.id)}
-                      className="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold inline-flex items-center gap-1 hover:bg-rose-100"
+                      className="px-3 py-1.5 rounded-xl bg-red-50 dark:bg-red-950/60 text-[#DC2626] dark:text-red-400 text-xs font-bold inline-flex items-center gap-1 hover:bg-red-100 dark:hover:bg-red-900/60"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       {lang === 'bn' ? 'সরান' : 'Remove'}
@@ -2189,11 +2189,11 @@ export function CustomerDashboard({
         <div className="dh-card rounded-3xl p-5 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg font-bold text-[#172033] dark:text-slate-100 flex items-center gap-2">
-                <Download className="w-5 h-5 text-[#0EA5E9]" />
+              <h2 className="text-lg font-bold text-[#06142F] dark:text-white flex items-center gap-2">
+                <Download className="w-5 h-5 text-[#FF9000]" />
                 {lang === 'bn' ? 'অ্যাপ ও গেম ডাউনলোড হিস্টোরি' : 'Download & Play History'}
               </h2>
-              <p className="text-xs text-[#777777] dark:text-slate-400">
+              <p className="text-xs text-[#52627A] dark:text-[#AAB4C5]">
                 {lang === 'bn'
                   ? 'আপনার অ্যাকাউন্ট থেকে করা সাম্প্রতিক অ্যাপ ডাউনলোড ও গেম প্লে ক্লিকের ইতিহাস।'
                   : 'Verified record of mobile app downloads and game play/install clicks from your account.'}
@@ -2203,14 +2203,14 @@ export function CustomerDashboard({
               <button
                 type="button"
                 onClick={() => onNavigate('mobile-apps')}
-                className="px-3.5 py-2 rounded-xl bg-[#172033] text-white text-xs font-bold hover:bg-[#FF8500] transition-colors cursor-pointer"
+                className="px-3.5 py-2 rounded-xl bg-[#06142F] dark:bg-[#0B1933] border border-[#263752] text-white text-xs font-bold hover:bg-[#FF9000] hover:border-[#FF9000] transition-colors cursor-pointer"
               >
                 {lang === 'bn' ? 'অ্যাপ স্টোর' : 'App Store'}
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('games-store')}
-                className="px-3.5 py-2 rounded-xl dh-orange-gradient text-white text-xs font-bold cursor-pointer"
+                className="px-3.5 py-2 rounded-xl dh-accent-gradient text-white text-xs font-bold cursor-pointer"
               >
                 {lang === 'bn' ? 'গেমস স্টোর' : 'Games Store'}
               </button>
@@ -2219,8 +2219,8 @@ export function CustomerDashboard({
 
           {downloadHistory.length === 0 ? (
             <div className="py-10 text-center space-y-3">
-              <Download className="w-10 h-10 text-[#CBD5E1] mx-auto" />
-              <p className="text-sm text-[#777777] dark:text-slate-400">
+              <Download className="w-10 h-10 text-[#CBD5E1] dark:text-[#263752] mx-auto" />
+              <p className="text-sm text-[#52627A] dark:text-[#AAB4C5]">
                 {lang === 'bn'
                   ? 'এখনো কোনো ডাউনলোড হিস্টোরি নেই।'
                   : 'No downloads or game plays recorded yet.'}
@@ -2240,7 +2240,7 @@ export function CustomerDashboard({
                 return (
                   <div
                     key={dl.id}
-                    className="p-3.5 rounded-2xl bg-[#F3F6FF] dark:bg-slate-800/70 border border-[#E6ECFA] dark:border-slate-700 flex flex-wrap items-center justify-between gap-3 text-xs"
+                    className="p-3.5 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex flex-wrap items-center justify-between gap-3 text-xs"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       {thumb ? (
@@ -2249,23 +2249,23 @@ export function CustomerDashboard({
                           alt={title}
                           loading="lazy"
                           referrerPolicy="no-referrer"
-                          className="w-10 h-10 rounded-xl object-cover border border-[#E6ECFA] shrink-0"
+                          className="w-10 h-10 rounded-xl object-cover border border-[#D5E0F2] dark:border-[#263752] shrink-0"
                         />
                       ) : (
-                        <div className="w-10 h-10 rounded-xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-700 flex items-center justify-center shrink-0">
-                          <Download className="w-4 h-4 text-[#0EA5E9]" />
+                        <div className="w-10 h-10 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-center shrink-0">
+                          <Download className="w-4 h-4 text-[#FF9000]" />
                         </div>
                       )}
                       <div className="min-w-0">
-                        <p className="font-extrabold text-[#172033] dark:text-slate-100 truncate">{title}</p>
-                        <p className="text-[11px] font-mono-num text-[#64748B] dark:text-slate-400">
+                        <p className="font-extrabold text-[#06142F] dark:text-white truncate">{title}</p>
+                        <p className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
                           {dl.contentType.toUpperCase()}
                           {catLabel ? ` · ${catLabel}` : ''} · {dl.deviceType} · {formatDateShort(dl.createdAt, lang)}
                         </p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-700 text-[10px] font-bold uppercase text-[#0EA5E9]">
+                      <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[10px] font-bold uppercase text-[#FF9000]">
                         {dl.eventType === 'play_click'
                           ? lang === 'bn'
                             ? 'প্লে ক্লিক'
@@ -2277,7 +2277,7 @@ export function CustomerDashboard({
                       <button
                         type="button"
                         onClick={() => onNavigate(dl.contentType === 'game' ? 'games-store' : 'mobile-apps')}
-                        className="px-3 py-1.5 rounded-xl bg-[#172033] text-white text-xs font-bold hover:bg-[#FF8500] transition-colors cursor-pointer"
+                        className="px-3 py-1.5 rounded-xl bg-[#06142F] dark:bg-[#192943] border border-[#263752] text-white text-xs font-bold hover:bg-[#FF9000] hover:border-[#FF9000] transition-colors cursor-pointer"
                       >
                         {lang === 'bn' ? 'স্টোর খুলুন' : 'Open Store'}
                       </button>
@@ -2294,10 +2294,10 @@ export function CustomerDashboard({
         <div className="dh-card rounded-3xl p-5 sm:p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-lg font-bold text-[#172033]">
+              <h2 className="text-lg font-bold text-[#06142F] dark:text-white">
                 {lang === 'bn' ? 'রেফারেল প্রোগ্রাম' : 'Referral Dashboard'}
               </h2>
-              <p className="text-xs text-[#777777]">
+              <p className="text-xs text-[#52627A] dark:text-[#AAB4C5]">
                 {settings.referralEnabled === false
                   ? lang === 'bn'
                     ? 'রেফারেল প্রোগ্রাম বর্তমানে সাময়িকভাবে বন্ধ আছে।'
@@ -2307,63 +2307,63 @@ export function CustomerDashboard({
                     : `Earn ৳${settings.referralBonusBdt} per qualified friend (welcome bonus ৳${settings.invitedUserRewardBdt ?? 20}) · Rule: ${(settings.referralEligibility || 'first_paid_order').replace(/_/g, ' ')}.`}
               </p>
             </div>
-            <span className="px-3.5 py-1.5 rounded-xl bg-emerald-50 text-[#16A34A] text-xs font-extrabold font-mono-num">
+            <span className="px-3.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 text-[#16A34A] dark:text-emerald-400 text-xs font-extrabold font-mono-num">
               {lang === 'bn' ? 'মোট রেফারেল আয়:' : 'Total Referral Rewards:'} ৳{earningStats.referralEarned}
             </span>
           </div>
 
           {/* 4 Referral KPI Cards */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-            <div className="p-3.5 rounded-2xl bg-[#F3F6FF] border border-[#E6ECFA]">
-              <p className="text-[#777777] font-semibold">{lang === 'bn' ? 'মোট আমন্ত্রিত' : 'Total Invited Users'}</p>
-              <p className="text-xl font-extrabold font-mono-num text-[#172033] mt-1">{referrals.length}</p>
+            <div className="p-3.5 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752]">
+              <p className="text-[#52627A] dark:text-[#AAB4C5] font-semibold">{lang === 'bn' ? 'মোট আমন্ত্রিত' : 'Total Invited Users'}</p>
+              <p className="text-xl font-extrabold font-mono-num text-[#06142F] dark:text-white mt-1">{referrals.length}</p>
             </div>
-            <div className="p-3.5 rounded-2xl bg-[#F3F6FF] border border-[#E6ECFA]">
-              <p className="text-[#777777] font-semibold">{lang === 'bn' ? 'সফল রেজিস্ট্রেশন' : 'Successful Registrations'}</p>
-              <p className="text-xl font-extrabold font-mono-num text-[#16A34A] mt-1">
+            <div className="p-3.5 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752]">
+              <p className="text-[#52627A] dark:text-[#AAB4C5] font-semibold">{lang === 'bn' ? 'সফল রেজিস্ট্রেশন' : 'Successful Registrations'}</p>
+              <p className="text-xl font-extrabold font-mono-num text-[#16A34A] dark:text-emerald-400 mt-1">
                 {referrals.filter((r) => r.status !== 'revoked' && r.status !== 'flagged').length}
               </p>
             </div>
-            <div className="p-3.5 rounded-2xl bg-[#F3F6FF] border border-[#E6ECFA]">
-              <p className="text-[#777777] font-semibold">{lang === 'bn' ? 'পেন্ডিং রেফারেল' : 'Pending Referrals'}</p>
-              <p className="text-xl font-extrabold font-mono-num text-[#FF8500] mt-1">
+            <div className="p-3.5 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752]">
+              <p className="text-[#52627A] dark:text-[#AAB4C5] font-semibold">{lang === 'bn' ? 'পেন্ডিং রেফারেল' : 'Pending Referrals'}</p>
+              <p className="text-xl font-extrabold font-mono-num text-[#FF9000] mt-1">
                 {referrals.filter((r) => r.status === 'pending' || r.status === 'qualified').length}
               </p>
             </div>
-            <div className="p-3.5 rounded-2xl bg-[#FFF7EE] border border-[#FF8500]/30">
-              <p className="text-[#777777] font-semibold">{lang === 'bn' ? 'মোট পুরস্কার' : 'Total Rewards'}</p>
-              <p className="text-xl font-extrabold font-mono-num text-[#FF8500] mt-1">৳{earningStats.referralEarned}</p>
+            <div className="p-3.5 rounded-2xl bg-[#FFF7EE] dark:bg-[#FF9000]/15 border border-[#FF9000]/30">
+              <p className="text-[#52627A] dark:text-[#AAB4C5] font-semibold">{lang === 'bn' ? 'মোট পুরস্কার' : 'Total Rewards'}</p>
+              <p className="text-xl font-extrabold font-mono-num text-[#FF9000] mt-1">৳{earningStats.referralEarned}</p>
             </div>
           </div>
 
           {/* My Referral Code & Link Box */}
-          <div className="p-4 rounded-2xl bg-[#F3F6FF] border border-[#E6ECFA] space-y-3">
+          <div className="p-4 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs">
-                <span className="text-[#777777] font-semibold block">{lang === 'bn' ? 'আমার রেফারেল কোড' : 'My Referral Code'}</span>
-                <span className="text-base font-mono-num font-extrabold text-[#172033]">{refCode}</span>
+                <span className="text-[#52627A] dark:text-[#AAB4C5] font-semibold block">{lang === 'bn' ? 'আমার রেফারেল কোড' : 'My Referral Code'}</span>
+                <span className="text-base font-mono-num font-extrabold text-[#06142F] dark:text-white">{refCode}</span>
               </div>
               <button
                 type="button"
                 onClick={handleCopyCode}
-                className="px-3 py-1.5 rounded-xl bg-white border border-[#E6ECFA] text-xs font-bold text-[#172033] hover:border-[#FF8500]"
+                className="px-3 py-1.5 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold text-[#06142F] dark:text-white hover:border-[#FF9000]"
               >
                 {lang === 'bn' ? 'কোড কপি' : 'Copy Code'}
               </button>
             </div>
 
-            <div className="pt-2 border-t border-[#E6ECFA] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="pt-2 border-t border-[#D5E0F2] dark:border-[#263752] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="min-w-0">
-                <span className="text-[11px] font-semibold text-[#777777] block">
+                <span className="text-[11px] font-semibold text-[#52627A] dark:text-[#AAB4C5] block">
                   {lang === 'bn' ? 'আমার রেফারেল লিংক' : 'My Referral Link'}
                 </span>
-                <span className="text-xs font-mono-num text-[#172033] break-all">{referralUrl}</span>
+                <span className="text-xs font-mono-num text-[#06142F] dark:text-white break-all">{referralUrl}</span>
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={handleCopyRef}
-                  className="px-3.5 py-2 rounded-xl dh-orange-gradient text-white text-xs font-bold flex items-center gap-1.5"
+                  className="px-3.5 py-2 rounded-xl dh-accent-gradient text-white text-xs font-bold flex items-center gap-1.5"
                 >
                   <Copy className="w-3.5 h-3.5" />
                   {copiedRef ? t(lang, 'copied') : lang === 'bn' ? 'লিংক কপি' : 'Copy Link'}
@@ -2371,7 +2371,7 @@ export function CustomerDashboard({
                 <button
                   type="button"
                   onClick={handleShareRef}
-                  className="px-3.5 py-2 rounded-xl bg-[#172033] text-white text-xs font-bold flex items-center gap-1.5"
+                  className="px-3.5 py-2 rounded-xl bg-[#06142F] dark:bg-[#192943] border border-[#263752] text-white text-xs font-bold flex items-center gap-1.5 hover:bg-[#FF9000] hover:border-[#FF9000] transition-colors"
                 >
                   <Share2 className="w-3.5 h-3.5" />
                   {lang === 'bn' ? 'শেয়ার' : 'Share Link'}
@@ -2382,33 +2382,33 @@ export function CustomerDashboard({
 
           {/* Referral History */}
           <div className="space-y-2">
-            <h3 className="text-sm font-bold text-[#172033]">
+            <h3 className="text-sm font-bold text-[#06142F] dark:text-white">
               {lang === 'bn' ? 'রেফারেল ইতিহাস' : 'Referral History'}
             </h3>
             {referrals.length === 0 ? (
-              <p className="text-xs text-[#777777] py-4 text-center">
+              <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] py-4 text-center">
                 {lang === 'bn' ? 'এখনো কোনো রেফারেল রেকর্ড নেই।' : 'No referral records yet.'}
               </p>
             ) : (
               referrals.map((r) => (
-                <div key={r.id} className="p-3 rounded-xl bg-white border border-[#E6ECFA] flex flex-wrap justify-between items-center gap-2 text-xs">
+                <div key={r.id} className="p-3 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex flex-wrap justify-between items-center gap-2 text-xs">
                   <div>
-                    <p className="font-bold text-[#172033] font-mono-num">
+                    <p className="font-bold text-[#06142F] dark:text-white font-mono-num">
                       {r.referredEmail || `${r.referredUserId.slice(0, 12)}...`}
                     </p>
-                    <p className="text-[11px] text-[#777777]">
+                    <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
                       Code: {r.referralCode} · {formatDateShort(r.createdAt, lang)}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono-num font-bold text-[#172033]">৳{r.rewardAmountBdt}</span>
+                    <span className="font-mono-num font-bold text-[#06142F] dark:text-white">৳{r.rewardAmountBdt}</span>
                     <span
                       className={`px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase ${
                         r.status === 'credited'
-                          ? 'bg-emerald-100 text-[#16A34A]'
+                          ? 'bg-emerald-100 dark:bg-emerald-950/60 text-[#16A34A] dark:text-emerald-400'
                           : r.status === 'flagged' || r.status === 'revoked'
-                            ? 'bg-red-100 text-[#DC2626]'
-                            : 'bg-amber-100 text-amber-800'
+                            ? 'bg-red-100 dark:bg-red-950/60 text-[#DC2626] dark:text-red-400'
+                            : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
                       }`}
                     >
                       {r.status}
@@ -2423,20 +2423,20 @@ export function CustomerDashboard({
 
       {tab === 'coupons' && (
         <div className="dh-card rounded-3xl p-5 space-y-3">
-          <h2 className="text-lg font-bold text-[#172033]">{t(lang, 'specialOffers')}</h2>
+          <h2 className="text-lg font-bold text-[#06142F] dark:text-white">{t(lang, 'specialOffers')}</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {coupons.map((c) => (
-              <div key={c.id} className="p-4 rounded-2xl bg-[#FFF7EE] border border-[#FF8500]/30 flex justify-between items-center">
+              <div key={c.id} className="p-4 rounded-2xl bg-[#FFF7EE] dark:bg-[#FF9000]/15 border border-[#FF9000]/30 flex justify-between items-center">
                 <div>
-                  <span className="px-2.5 py-1 rounded-lg bg-[#172033] text-white font-mono-num text-xs font-bold">
+                  <span className="px-2.5 py-1 rounded-lg bg-[#06142F] dark:bg-[#0B1933] border border-[#263752] text-white font-mono-num text-xs font-bold">
                     {c.code}
                   </span>
-                  <p className="text-xs text-[#777777] mt-1.5">
+                  <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] mt-1.5">
                     {lang === 'bn' ? `ন্যূনতম অর্ডার ৳${c.minOrderBdt}` : `Min order ৳${c.minOrderBdt}`}
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-lg font-extrabold font-mono-num text-[#FF8500]">
+                  <p className="text-lg font-extrabold font-mono-num text-[#FF9000]">
                     {c.discountType === 'percent' ? `${c.discountValue}% OFF` : `৳${c.discountValue} OFF`}
                   </p>
                 </div>
@@ -2449,14 +2449,14 @@ export function CustomerDashboard({
       {tab === 'notifications' && (
         <div className="space-y-5">
           {/* Web Push Notification Opt-In & 6 Category Preferences */}
-          <div className="dh-card rounded-3xl p-5 space-y-4 border border-[#E6ECFA] dark:bg-slate-900 dark:border-slate-800">
+          <div className="dh-card rounded-3xl p-5 space-y-4 border border-[#D5E0F2] dark:bg-[#192943] dark:border-[#263752]">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-0.5">
-                <h2 className="text-base sm:text-lg font-extrabold text-[#172033] dark:text-slate-100 flex items-center gap-2">
-                  <BellRing className="w-5 h-5 text-[#FF8500]" />
+                <h2 className="text-base sm:text-lg font-extrabold text-[#06142F] dark:text-white flex items-center gap-2">
+                  <BellRing className="w-5 h-5 text-[#FF9000]" />
                   <span>{lang === 'bn' ? 'পুশ নোটিফিকেশন ও অ্যালার্ট সেটিংস' : 'Push Notifications & Alert Preferences'}</span>
                 </h2>
-                <p className="text-xs text-[#777777] dark:text-slate-400">
+                <p className="text-xs text-[#52627A] dark:text-[#AAB4C5]">
                   {lang === 'bn'
                     ? 'অ্যাপ বন্ধ থাকলেও সরাসরি ব্রাউজার বা মোবাইলে তাৎক্ষণিক অর্ডার ও অফার আপডেট পান।'
                     : 'Receive instant browser & mobile alerts for orders, payments, and offers even when the app is closed.'}
@@ -2501,7 +2501,7 @@ export function CustomerDashboard({
                   className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-colors disabled:opacity-60 ${
                     pushSubscribed
                       ? 'bg-emerald-50 dark:bg-emerald-950/40 text-[#16A34A] border border-emerald-200 dark:border-emerald-800 hover:bg-red-50 hover:text-[#DC2626] hover:border-red-200'
-                      : 'dh-orange-gradient text-white'
+                      : 'dh-accent-gradient text-white'
                   }`}
                 >
                   {pushBusy
@@ -2515,7 +2515,7 @@ export function CustomerDashboard({
                         : 'Enable Push Alerts'}
                 </button>
               ) : (
-                <span className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] font-bold text-[#777777]">
+                <span className="px-3 py-1.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[11px] font-bold text-[#52627A] dark:text-[#AAB4C5]">
                   {lang === 'bn' ? 'এই ব্রাউজারে পুশ সমর্থিত নয়' : 'Push unsupported on this browser'}
                 </span>
               )}
@@ -2536,7 +2536,7 @@ export function CustomerDashboard({
             {pushLoading ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 animate-pulse">
                 {Array.from({ length: 6 }).map((_, idx) => (
-                  <div key={idx} className="h-14 rounded-2xl bg-[#F3F6FF] dark:bg-slate-800" />
+                  <div key={idx} className="h-14 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933]" />
                 ))}
               </div>
             ) : (
@@ -2608,19 +2608,19 @@ export function CustomerDashboard({
                           .then((saved) => setPushPrefs(saved))
                           .catch(() => {});
                       }}
-                      className="text-left p-3 rounded-2xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 hover:border-[#FF8500] transition-colors flex items-center justify-between gap-2"
+                      className="text-left p-3 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] hover:border-[#FF9000] transition-colors flex items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
-                        <p className="text-xs font-extrabold text-[#172033] dark:text-slate-100 truncate">
+                        <p className="text-xs font-extrabold text-[#06142F] dark:text-white truncate">
                           {lang === 'bn' ? item.bn : item.en}
                         </p>
-                        <p className="text-[10px] text-[#777777] dark:text-slate-400 truncate">
+                        <p className="text-[10px] text-[#52627A] dark:text-[#AAB4C5] truncate">
                           {lang === 'bn' ? item.descBn : item.descEn}
                         </p>
                       </div>
                       <span
                         className={`w-10 h-5 rounded-full p-0.5 transition-colors shrink-0 flex items-center ${
-                          enabled ? 'bg-[#FF8500] justify-end' : 'bg-slate-300 dark:bg-slate-600 justify-start'
+                          enabled ? 'bg-[#FF9000] justify-end' : 'bg-[#CBD5E1] dark:bg-[#263752] justify-start'
                         }`}
                       >
                         <span className="w-4 h-4 rounded-full bg-white shadow-xs" />
@@ -2633,13 +2633,13 @@ export function CustomerDashboard({
           </div>
 
           {announcements.length > 0 && (
-            <div className="dh-card rounded-3xl p-5 space-y-3 border border-[#FF8500]/30">
-              <h2 className="text-lg font-bold text-[#172033]">
+            <div className="dh-card rounded-3xl p-5 space-y-3 border border-[#FF9000]/30">
+              <h2 className="text-lg font-bold text-[#06142F] dark:text-white">
                 {lang === 'bn' ? 'অফিশিয়াল ঘোষণা (Announcements)' : 'Official Announcements'}
               </h2>
               <div className="space-y-2.5">
                 {announcements.map((ann) => (
-                  <div key={ann.id} className="p-3.5 rounded-2xl bg-[#FFF7EE] border border-[#FF8500]/30 flex items-start gap-3">
+                  <div key={ann.id} className="p-3.5 rounded-2xl bg-[#FFF7EE] dark:bg-[#FF9000]/15 border border-[#FF9000]/30 flex items-start gap-3">
                     {ann.imageUrl && (
                       <img
                         src={ann.imageUrl}
@@ -2647,23 +2647,23 @@ export function CustomerDashboard({
                         onError={(e) => {
                           e.currentTarget.style.display = 'none';
                         }}
-                        className="w-14 h-14 rounded-xl object-cover border border-[#FF8500]/30 shrink-0"
+                        className="w-14 h-14 rounded-xl object-cover border border-[#FF9000]/30 shrink-0"
                       />
                     )}
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <p className="text-sm font-bold text-[#172033]">
-                          <span className="px-2 py-0.5 rounded-md bg-[#172033] text-white text-[10px] uppercase mr-2">
+                        <p className="text-sm font-bold text-[#06142F] dark:text-white">
+                          <span className="px-2 py-0.5 rounded-md bg-[#06142F] dark:bg-[#0B1933] border border-[#263752] text-white text-[10px] uppercase mr-2">
                             {ann.type}
                           </span>
                           {lang === 'bn' ? ann.titleBn : ann.titleEn}
                         </p>
-                        <span className="text-[11px] text-[#777777] shrink-0 font-mono-num">
+                        <span className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] shrink-0 font-mono-num">
                           {formatDateShort(ann.createdAt, lang)}
                           {ann.expiresAt ? ` · ${lang === 'bn' ? 'মেয়াদ' : 'Exp'}: ${ann.expiresAt}` : ''}
                         </span>
                       </div>
-                      <p className="text-xs text-[#172033]/85 mt-1.5 whitespace-pre-line">
+                      <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] mt-1.5 whitespace-pre-line">
                         {lang === 'bn' ? ann.messageBn : ann.messageEn}
                       </p>
                     </div>
@@ -2675,7 +2675,7 @@ export function CustomerDashboard({
 
           <div className="dh-card rounded-3xl p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-lg font-bold text-[#172033]">
+              <h2 className="text-lg font-bold text-[#06142F] dark:text-white">
                 {lang === 'bn' ? 'নোটিফিকেশন ও পেমেন্ট স্ট্যাটাস' : 'Notifications & Alerts'}
               </h2>
               {unreadCount > 0 && (
@@ -2683,7 +2683,7 @@ export function CustomerDashboard({
                   type="button"
                   disabled={markingAllRead}
                   onClick={handleMarkAllRead}
-                  className="px-3.5 py-1.5 rounded-xl bg-[#172033] text-white text-xs font-bold inline-flex items-center gap-1.5 hover:bg-[#FF8500] transition-colors disabled:opacity-60"
+                  className="px-3.5 py-1.5 rounded-xl bg-[#06142F] dark:bg-[#0B1933] border border-[#263752] text-white text-xs font-bold inline-flex items-center gap-1.5 hover:bg-[#FF9000] hover:border-[#FF9000] transition-colors disabled:opacity-60"
                 >
                   <CheckCheck className="w-3.5 h-3.5" />
                   <span>{lang === 'bn' ? 'সব পঠিত করুন' : 'Mark All Read'}</span>
@@ -2710,8 +2710,8 @@ export function CustomerDashboard({
                   onClick={() => setNotifFilter(cat.id)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
                     notifFilter === cat.id
-                      ? 'bg-[#FF8500] text-white'
-                      : 'bg-[#F3F6FF] border border-[#E6ECFA] text-[#475569] hover:border-[#FF8500]'
+                      ? 'bg-[#FF9000] text-white'
+                      : 'bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#52627A] dark:text-[#AAB4C5] hover:border-[#FF9000]'
                   }`}
                 >
                   {lang === 'bn' ? cat.bn : cat.en}
@@ -2720,7 +2720,7 @@ export function CustomerDashboard({
             </div>
 
             {filteredNotifications.length === 0 ? (
-              <p className="text-sm text-[#777777] py-6 text-center">
+              <p className="text-sm text-[#52627A] dark:text-[#AAB4C5] py-6 text-center">
                 {lang === 'bn' ? 'এই ক্যাটাগরিতে কোনো বার্তা নেই।' : 'No notifications in this category.'}
               </p>
             ) : (
@@ -2732,21 +2732,23 @@ export function CustomerDashboard({
                     if (n.link && onDeepLink) onDeepLink(n.link);
                   }}
                   className={`p-3.5 rounded-2xl border cursor-pointer transition-colors ${
-                    n.read ? 'bg-white border-[#E6ECFA] hover:border-[#FF8500]/50' : 'bg-[#FFF7EE] border-[#FF8500]/40 hover:border-[#FF8500]'
+                    n.read
+                      ? 'bg-[#F5F8FD] dark:bg-[#0B1933] border-[#D5E0F2] dark:border-[#263752] hover:border-[#FF9000]/50'
+                      : 'bg-[#FFF7EE] dark:bg-[#FF9000]/15 border-[#FF9000]/40 hover:border-[#FF9000]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className="px-2 py-0.5 rounded-md bg-[#F3F6FF] border border-[#E6ECFA] text-[10px] font-bold uppercase text-[#FF8500] shrink-0">
+                      <span className="px-2 py-0.5 rounded-md bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[10px] font-bold uppercase text-[#FF9000] shrink-0">
                         {n.type.replace(/_/g, ' ')}
                       </span>
-                      <p className="text-sm font-bold text-[#172033] truncate">
+                      <p className="text-sm font-bold text-[#06142F] dark:text-white truncate">
                         {lang === 'bn' ? n.titleBn : n.titleEn}
                       </p>
                     </div>
-                    <span className="text-[11px] text-[#777777] shrink-0">{formatDateShort(n.createdAt, lang)}</span>
+                    <span className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] shrink-0">{formatDateShort(n.createdAt, lang)}</span>
                   </div>
-                  <p className="text-xs text-[#777777] mt-1">{lang === 'bn' ? n.messageBn : n.messageEn}</p>
+                  <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] mt-1">{lang === 'bn' ? n.messageBn : n.messageEn}</p>
                 </div>
               ))
             )}
@@ -2757,13 +2759,13 @@ export function CustomerDashboard({
       {tab === 'support' && (
         <div className="space-y-5">
           {/* Quick WhatsApp Support Banner */}
-          <div className="p-4 rounded-3xl bg-[#16A34A]/10 border border-[#16A34A]/25 flex flex-wrap items-center justify-between gap-3">
+          <div className="p-4 rounded-3xl bg-[#16A34A]/10 dark:bg-emerald-950/30 border border-[#16A34A]/25 dark:border-emerald-800/50 flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-0.5">
-              <p className="text-xs font-extrabold uppercase text-[#16A34A] flex items-center gap-1.5">
+              <p className="text-xs font-extrabold uppercase text-[#16A34A] dark:text-emerald-400 flex items-center gap-1.5">
                 <MessageCircle className="w-4 h-4" />
                 {lang === 'bn' ? 'তাৎক্ষণিক WhatsApp সাপোর্ট' : 'Instant WhatsApp Support'}
               </p>
-              <p className="text-xs text-[#172033]">
+              <p className="text-xs text-[#06142F] dark:text-[#AAB4C5]">
                 {lang === 'bn'
                   ? 'জরুরি অর্ডার বা পেমেন্ট যাচাইয়ের জন্য সরাসরি WhatsApp-এ মেসেজ দিন।'
                   : 'Need urgent help with an order or payment? Reach our support desk directly on WhatsApp.'}
@@ -2782,17 +2784,17 @@ export function CustomerDashboard({
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <form onSubmit={handleTicketSubmit} className="dh-card rounded-3xl p-5 space-y-3">
-              <h2 className="text-lg font-bold text-[#172033]">
+              <h2 className="text-lg font-bold text-[#06142F] dark:text-white">
                 {lang === 'bn' ? 'নতুন সাপোর্ট টিকেট' : 'Submit Support Ticket'}
               </h2>
               <div>
-                <label className="block text-[11px] font-bold text-[#172033] mb-1">
+                <label className="block text-[11px] font-bold text-[#06142F] dark:text-[#AAB4C5] mb-1">
                   {lang === 'bn' ? 'সমস্যার ধরন (Category)' : 'Issue Category'}
                 </label>
                 <select
                   value={ticketCategory}
                   onChange={(e) => setTicketCategory(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F6FF] border border-[#E6ECFA] text-xs font-semibold text-[#172033] focus:outline-none focus:border-[#FF8500]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs font-semibold text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
                 >
                   <option value="general">{lang === 'bn' ? 'সাধারণ সহায়তা (General)' : 'General Support'}</option>
                   <option value="order">{lang === 'bn' ? 'অর্ডার ও ডেলিভারি (Order)' : 'Order & Delivery'}</option>
@@ -2809,14 +2811,14 @@ export function CustomerDashboard({
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 placeholder={lang === 'bn' ? 'বিষয় লিখুন' : 'Subject'}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F6FF] border border-[#E6ECFA] text-xs focus:outline-none focus:border-[#FF8500]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70 focus:outline-none focus:border-[#FF9000]"
               />
               <input
                 type="text"
                 value={orderNumber}
                 onChange={(e) => setOrderNumber(e.target.value)}
                 placeholder={lang === 'bn' ? 'অর্ডার নম্বর (ঐচ্ছিক, যেমন DH-123456)' : 'Order # (Optional)'}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F6FF] border border-[#E6ECFA] text-xs font-mono-num focus:outline-none focus:border-[#FF8500]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs font-mono-num text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70 focus:outline-none focus:border-[#FF9000]"
               />
               <textarea
                 rows={3}
@@ -2824,11 +2826,11 @@ export function CustomerDashboard({
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder={lang === 'bn' ? 'সমস্যার বিস্তারিত লিখুন...' : 'Describe your issue...'}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F6FF] border border-[#E6ECFA] text-xs focus:outline-none focus:border-[#FF8500]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70 focus:outline-none focus:border-[#FF9000]"
               />
               <div className="space-y-2">
-                <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FFF7EE] border border-[#FF8500]/35 text-xs font-bold text-[#172033] cursor-pointer hover:border-[#FF8500]">
-                  <ImageIcon className="w-4 h-4 text-[#FF8500]" />
+                <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FFF7EE] dark:bg-[#FF9000]/15 border border-[#FF9000]/35 text-xs font-bold text-[#06142F] dark:text-white cursor-pointer hover:border-[#FF9000]">
+                  <ImageIcon className="w-4 h-4 text-[#FF9000]" />
                   <span>{lang === 'bn' ? 'স্ক্রিনশট সংযুক্ত করুন (ঐচ্ছিক)' : 'Attach Screenshot (Optional)'}</span>
                   <input
                     type="file"
@@ -2842,7 +2844,7 @@ export function CustomerDashboard({
                     <img
                       src={ticketScreenshot}
                       alt="Ticket screenshot preview"
-                      className="max-h-32 rounded-xl border border-[#E6ECFA] object-contain bg-white"
+                      className="max-h-32 rounded-xl border border-[#D5E0F2] dark:border-[#263752] object-contain bg-white dark:bg-[#0B1933]"
                     />
                     <button
                       type="button"
@@ -2858,47 +2860,47 @@ export function CustomerDashboard({
               <button
                 type="submit"
                 disabled={ticketSubmitting}
-                className="w-full py-2.5 rounded-xl dh-orange-gradient text-white font-bold text-xs"
+                className="w-full py-2.5 rounded-xl dh-accent-gradient text-white font-bold text-xs"
               >
                 {ticketSubmitting ? '...' : lang === 'bn' ? 'টিকেট পাঠান' : 'Send Ticket'}
               </button>
             </form>
 
             <div className="dh-card rounded-3xl p-5 space-y-3">
-              <h2 className="text-lg font-bold text-[#172033]">
+              <h2 className="text-lg font-bold text-[#06142F] dark:text-white">
                 {lang === 'bn' ? 'পূর্ববর্তী সাপোর্ট টিকেট' : 'Your Tickets'}
               </h2>
               {tickets.length === 0 ? (
-                <p className="text-xs text-[#777777] py-6 text-center">
+                <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] py-6 text-center">
                   {lang === 'bn' ? 'কোনো টিকেট নেই।' : 'No support tickets yet.'}
                 </p>
               ) : (
                 tickets.map((tk) => (
-                  <div key={tk.id} className="p-3.5 rounded-2xl bg-[#F3F6FF] border border-[#E6ECFA] space-y-1.5">
+                  <div key={tk.id} className="p-3.5 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] space-y-1.5">
                     <div className="flex flex-wrap justify-between items-center gap-2">
                       <div className="flex items-center gap-1.5 min-w-0">
                         {tk.category && (
-                          <span className="px-2 py-0.5 rounded-md bg-white border border-[#E6ECFA] text-[10px] font-bold uppercase text-[#475569] shrink-0">
+                          <span className="px-2 py-0.5 rounded-md bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[10px] font-bold uppercase text-[#52627A] dark:text-[#AAB4C5] shrink-0">
                             {tk.category.replace(/_/g, ' ')}
                           </span>
                         )}
-                        <span className="text-xs font-bold text-[#172033] truncate">{tk.subject}</span>
+                        <span className="text-xs font-bold text-[#06142F] dark:text-white truncate">{tk.subject}</span>
                       </div>
-                      <span className="px-2 py-0.5 rounded-md bg-white text-[10px] font-bold uppercase text-[#FF8500] shrink-0">
+                      <span className="px-2 py-0.5 rounded-md bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[10px] font-bold uppercase text-[#FF9000] shrink-0">
                         {tk.status}
                       </span>
                     </div>
-                    <p className="text-xs text-[#777777]">{tk.message}</p>
+                    <p className="text-xs text-[#52627A] dark:text-[#AAB4C5]">{tk.message}</p>
                     {tk.screenshotDataUrl && (
                       <img
                         src={tk.screenshotDataUrl}
                         alt="Ticket attachment"
                         loading="lazy"
-                        className="max-h-28 rounded-xl border border-[#E6ECFA] bg-white object-contain"
+                        className="max-h-28 rounded-xl border border-[#D5E0F2] dark:border-[#263752] bg-white dark:bg-[#192943] object-contain"
                       />
                     )}
                     {tk.adminReply && (
-                      <p className="text-xs text-[#16A34A] font-semibold pt-1.5 border-t border-[#E6ECFA]">
+                      <p className="text-xs text-[#16A34A] dark:text-emerald-400 font-semibold pt-1.5 border-t border-[#D5E0F2] dark:border-[#263752]">
                         Admin: {tk.adminReply}
                       </p>
                     )}
@@ -2914,23 +2916,23 @@ export function CustomerDashboard({
         <div className="space-y-6">
         <div className="space-y-6 max-w-2xl">
           <form onSubmit={handleProfileSave} className="dh-card rounded-3xl p-5 sm:p-6 space-y-4">
-            <h2 className="text-lg font-bold text-[#172033]">
+            <h2 className="text-lg font-bold text-[#06142F] dark:text-white">
               {lang === 'bn' ? 'প্রোফাইল ও অ্যাকাউন্ট সেটিংস' : 'Profile & Settings'}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-[#172033] mb-1">
+                <label className="block text-xs font-bold text-[#06142F] dark:text-[#AAB4C5] mb-1">
                   {lang === 'bn' ? 'নাম' : 'Display Name'}
                 </label>
                 <input
                   type="text"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F6FF] border border-[#E6ECFA] text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-sm text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#172033] mb-1">
+                <label className="block text-xs font-bold text-[#06142F] dark:text-[#AAB4C5] mb-1">
                   {lang === 'bn' ? 'মোবাইল নম্বর' : 'Mobile Number'}
                 </label>
                 <input
@@ -2938,27 +2940,27 @@ export function CustomerDashboard({
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="01XXXXXXXXX"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F6FF] border border-[#E6ECFA] text-sm font-mono-num"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-sm font-mono-num text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
                 />
               </div>
               {(profile?.email || user.email) && (
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-bold text-[#172033] mb-1">
+                  <label className="block text-xs font-bold text-[#06142F] dark:text-[#AAB4C5] mb-1">
                     {lang === 'bn' ? 'ইমেইল ঠিকানা' : 'Email Address'}
                   </label>
                   <input
                     type="email"
                     readOnly
                     value={profile?.email || user.email || ''}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#EEF2FC] border border-[#E6ECFA] text-sm text-[#475569] cursor-not-allowed"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933]/60 border border-[#D5E0F2] dark:border-[#263752] text-sm text-[#52627A] dark:text-[#AAB4C5] cursor-not-allowed"
                   />
                 </div>
               )}
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#FFF7EE] border border-[#FF8500]/40 text-xs font-bold text-[#172033] cursor-pointer">
-                <Upload className="w-4 h-4 text-[#FF8500]" />
+              <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#FFF7EE] dark:bg-[#FF9000]/15 border border-[#FF9000]/40 text-xs font-bold text-[#06142F] dark:text-white cursor-pointer">
+                <Upload className="w-4 h-4 text-[#FF9000]" />
                 <span>{lang === 'bn' ? 'প্রোফাইল ছবি আপলোড' : 'Upload Avatar'}</span>
                 <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
               </label>
@@ -2966,7 +2968,7 @@ export function CustomerDashboard({
               <button
                 type="button"
                 onClick={() => setLang(lang === 'bn' ? 'en' : 'bn')}
-                className="px-4 py-2 rounded-xl bg-[#F3F6FF] border border-[#E6ECFA] text-xs font-bold text-[#172033]"
+                className="px-4 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold text-[#06142F] dark:text-white hover:border-[#FF9000]"
               >
                 {lang === 'bn' ? 'ভাষা: বাংলা → English' : 'Language: English → বাংলা'}
               </button>
@@ -2975,7 +2977,7 @@ export function CustomerDashboard({
             <button
               type="submit"
               disabled={profileSaving}
-              className="px-6 py-2.5 rounded-xl dh-orange-gradient text-white font-bold text-sm"
+              className="px-6 py-2.5 rounded-xl dh-accent-gradient text-white font-bold text-sm"
             >
               {profileSaving ? '...' : lang === 'bn' ? 'সংরক্ষণ করুন' : 'Save Changes'}
             </button>
@@ -2985,11 +2987,11 @@ export function CustomerDashboard({
           <div id="customer-security-section" className="dh-card rounded-3xl p-5 sm:p-6 space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 className="text-base font-bold text-[#172033] flex items-center gap-2">
-                  <Shield className="w-4 h-4 text-[#FF8500]" />
+                <h3 className="text-base font-bold text-[#06142F] dark:text-white flex items-center gap-2">
+                  <Shield className="w-4 h-4 text-[#FF9000]" />
                   {lang === 'bn' ? 'নিরাপত্তা ও সেশন নিয়ন্ত্রণ' : 'Account Security & Sessions'}
                 </h3>
-                <p className="text-xs text-[#777777] mt-0.5">
+                <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] mt-0.5">
                   {lang === 'bn'
                     ? 'সংযুক্ত লগইন পদ্ধতি পরিচালনা করুন, অন্যান্য ডিভাইস থেকে লগআউট করুন অথবা অ্যাকাউন্ট মুছে ফেলার অনুরোধ পাঠান।'
                     : 'Manage linked sign-in methods, revoke sessions across devices, or submit an account deletion request.'}
@@ -2998,13 +3000,13 @@ export function CustomerDashboard({
             </div>
 
             {/* Account Authentication & Recovery Code Management */}
-            <div className="p-4 rounded-2xl bg-[#F3F6FF] border border-[#E6ECFA] space-y-3">
+            <div className="p-4 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <p className="text-xs font-extrabold text-[#172033] flex items-center gap-1.5">
+                <p className="text-xs font-extrabold text-[#06142F] dark:text-white flex items-center gap-1.5">
                   {(profile?.authMethod || user.authMethod) === 'email' ? (
-                    <Mail className="w-3.5 h-3.5 text-[#FF8500]" />
+                    <Mail className="w-3.5 h-3.5 text-[#FF9000]" />
                   ) : (
-                    <Phone className="w-3.5 h-3.5 text-[#FF8500]" />
+                    <Phone className="w-3.5 h-3.5 text-[#FF9000]" />
                   )}
                   <span>
                     {(profile?.authMethod || user.authMethod) === 'email'
@@ -3016,7 +3018,7 @@ export function CustomerDashboard({
                         : 'Mobile & Password Security'}
                   </span>
                 </p>
-                <span className="px-2.5 py-1 rounded-lg border bg-emerald-50 border-emerald-200 text-[#16A34A] text-[11px] font-bold font-mono-num">
+                <span className="px-2.5 py-1 rounded-lg border bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800/60 text-[#16A34A] dark:text-emerald-400 text-[11px] font-bold font-mono-num">
                   ✓ {profile?.phone || user.phone || profile?.email || user.email}
                 </span>
               </div>
@@ -3028,9 +3030,9 @@ export function CustomerDashboard({
                     setPwdFormOpen((v) => !v);
                     setRegenOpen(false);
                   }}
-                  className="px-3.5 py-2 rounded-xl bg-white border border-[#E6ECFA] hover:border-[#FF8500] text-[#172033] text-xs font-bold inline-flex items-center gap-1.5"
+                  className="px-3.5 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] hover:border-[#FF9000] text-[#06142F] dark:text-white text-xs font-bold inline-flex items-center gap-1.5"
                 >
-                  <KeyRound className="w-3.5 h-3.5 text-[#FF8500]" />
+                  <KeyRound className="w-3.5 h-3.5 text-[#FF9000]" />
                   <span>{lang === 'bn' ? 'পাসওয়ার্ড পরিবর্তন করুন' : 'Change Password'}</span>
                 </button>
                 <button
@@ -3039,20 +3041,20 @@ export function CustomerDashboard({
                     setRegenOpen((v) => !v);
                     setPwdFormOpen(false);
                   }}
-                  className="px-3.5 py-2 rounded-xl bg-white border border-[#E6ECFA] hover:border-[#FF8500] text-[#172033] text-xs font-bold inline-flex items-center gap-1.5"
+                  className="px-3.5 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] hover:border-[#FF9000] text-[#06142F] dark:text-white text-xs font-bold inline-flex items-center gap-1.5"
                 >
-                  <RefreshCw className="w-3.5 h-3.5 text-[#FF8500]" />
+                  <RefreshCw className="w-3.5 h-3.5 text-[#FF9000]" />
                   <span>{lang === 'bn' ? 'নতুন রিকভারি কোড তৈরি করুন' : 'Generate New Recovery Code'}</span>
                 </button>
               </div>
 
               {freshRecoveryCode && (
-                <div className="p-3 rounded-xl bg-white border-2 border-dashed border-[#FF8500]/50 flex flex-wrap items-center justify-between gap-2">
+                <div className="p-3 rounded-xl bg-white dark:bg-[#192943] border-2 border-dashed border-[#FF9000]/50 flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p className="text-[11px] font-bold text-[#777777]">
+                    <p className="text-[11px] font-bold text-[#52627A] dark:text-[#AAB4C5]">
                       {lang === 'bn' ? 'নতুন ব্যাকআপ রিকভারি কোড (একবারই দেখানো হবে):' : 'New Backup Recovery Code (shown once):'}
                     </p>
-                    <p className="text-base font-mono-num font-extrabold text-[#172033] tracking-wider">
+                    <p className="text-base font-mono-num font-extrabold text-[#06142F] dark:text-white tracking-wider">
                       {freshRecoveryCode}
                     </p>
                   </div>
@@ -3062,9 +3064,9 @@ export function CustomerDashboard({
                       navigator.clipboard.writeText(freshRecoveryCode).catch(() => {});
                       setFeedback(lang === 'bn' ? 'রিকভারি কোড কপি হয়েছে।' : 'Recovery code copied.');
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-[#FFF7EE] border border-[#FF8500]/40 text-xs font-bold text-[#172033] inline-flex items-center gap-1"
+                    className="px-3 py-1.5 rounded-lg bg-[#FFF7EE] dark:bg-[#FF9000]/15 border border-[#FF9000]/40 text-xs font-bold text-[#06142F] dark:text-white inline-flex items-center gap-1"
                   >
-                    <Copy className="w-3.5 h-3.5 text-[#FF8500]" />
+                    <Copy className="w-3.5 h-3.5 text-[#FF9000]" />
                     <span>{lang === 'bn' ? 'কপি' : 'Copy'}</span>
                   </button>
                 </div>
@@ -3073,7 +3075,7 @@ export function CustomerDashboard({
               {pwdFormOpen && (
                 <form
                   onSubmit={handleChangePassword}
-                  className="pt-2 border-t border-[#DCE4F7] grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+                  className="pt-2 border-t border-[#D5E0F2] dark:border-[#263752] grid grid-cols-1 sm:grid-cols-2 gap-2.5"
                 >
                   <input
                     type="password"
@@ -3081,7 +3083,7 @@ export function CustomerDashboard({
                     value={currentPwd}
                     onChange={(e) => setCurrentPwd(e.target.value)}
                     placeholder={lang === 'bn' ? 'বর্তমান পাসওয়ার্ড' : 'Current password'}
-                    className="sm:col-span-2 px-3 py-2 rounded-xl bg-white border border-[#E6ECFA] text-xs"
+                    className="sm:col-span-2 px-3 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70 focus:outline-none focus:border-[#FF9000]"
                   />
                   <input
                     type="password"
@@ -3090,7 +3092,7 @@ export function CustomerDashboard({
                     value={newPwd}
                     onChange={(e) => setNewPwd(e.target.value)}
                     placeholder={lang === 'bn' ? 'নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)' : 'New password (min 6 chars)'}
-                    className="px-3 py-2 rounded-xl bg-white border border-[#E6ECFA] text-xs"
+                    className="px-3 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70 focus:outline-none focus:border-[#FF9000]"
                   />
                   <input
                     type="password"
@@ -3099,13 +3101,13 @@ export function CustomerDashboard({
                     value={confirmNewPwd}
                     onChange={(e) => setConfirmNewPwd(e.target.value)}
                     placeholder={lang === 'bn' ? 'নতুন পাসওয়ার্ড নিশ্চিত করুন' : 'Confirm new password'}
-                    className="px-3 py-2 rounded-xl bg-white border border-[#E6ECFA] text-xs"
+                    className="px-3 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70 focus:outline-none focus:border-[#FF9000]"
                   />
                   <div className="sm:col-span-2 flex items-center gap-2">
                     <button
                       type="submit"
                       disabled={pwdBusy}
-                      className="px-4 py-2 rounded-xl dh-orange-gradient text-white text-xs font-bold disabled:opacity-60"
+                      className="px-4 py-2 rounded-xl dh-accent-gradient text-white text-xs font-bold disabled:opacity-60"
                     >
                       {pwdBusy ? '...' : lang === 'bn' ? 'পাসওয়ার্ড আপডেট করুন' : 'Update Password'}
                     </button>
@@ -3117,7 +3119,7 @@ export function CustomerDashboard({
                         setNewPwd('');
                         setConfirmNewPwd('');
                       }}
-                      className="px-3 py-2 rounded-xl bg-white border border-[#E6ECFA] text-xs font-bold text-[#777777]"
+                      className="px-3 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold text-[#52627A] dark:text-[#AAB4C5]"
                     >
                       {lang === 'bn' ? 'বাতিল' : 'Cancel'}
                     </button>
@@ -3128,7 +3130,7 @@ export function CustomerDashboard({
               {regenOpen && (
                 <form
                   onSubmit={handleRegenerateRecoveryCode}
-                  className="pt-2 border-t border-[#DCE4F7] flex flex-wrap items-center gap-2"
+                  className="pt-2 border-t border-[#D5E0F2] dark:border-[#263752] flex flex-wrap items-center gap-2"
                 >
                   <input
                     type="password"
@@ -3136,12 +3138,12 @@ export function CustomerDashboard({
                     value={regenCurrentPwd}
                     onChange={(e) => setRegenCurrentPwd(e.target.value)}
                     placeholder={lang === 'bn' ? 'যাচাইয়ের জন্য বর্তমান পাসওয়ার্ড দিন' : 'Enter current password to confirm'}
-                    className="flex-1 min-w-[200px] px-3 py-2 rounded-xl bg-white border border-[#E6ECFA] text-xs"
+                    className="flex-1 min-w-[200px] px-3 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70 focus:outline-none focus:border-[#FF9000]"
                   />
                   <button
                     type="submit"
                     disabled={regenBusy}
-                    className="px-4 py-2 rounded-xl dh-orange-gradient text-white text-xs font-bold disabled:opacity-60"
+                    className="px-4 py-2 rounded-xl dh-accent-gradient text-white text-xs font-bold disabled:opacity-60"
                   >
                     {regenBusy ? '...' : lang === 'bn' ? 'তৈরি করুন' : 'Generate'}
                   </button>
@@ -3151,7 +3153,7 @@ export function CustomerDashboard({
                       setRegenOpen(false);
                       setRegenCurrentPwd('');
                     }}
-                    className="px-3 py-2 rounded-xl bg-white border border-[#E6ECFA] text-xs font-bold text-[#777777]"
+                    className="px-3 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold text-[#52627A] dark:text-[#AAB4C5]"
                   >
                     {lang === 'bn' ? 'বাতিল' : 'Cancel'}
                   </button>
@@ -3175,7 +3177,7 @@ export function CustomerDashboard({
                     setRevokingSessions(false);
                   }
                 }}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#172033] text-white text-xs font-bold hover:opacity-90 disabled:opacity-60"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#06142F] dark:bg-[#0B1933] border border-[#263752] text-white text-xs font-bold hover:bg-[#FF9000] hover:border-[#FF9000] transition-colors disabled:opacity-60"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>
@@ -3190,7 +3192,7 @@ export function CustomerDashboard({
               <button
                 type="button"
                 onClick={() => setDeletionOpen((v) => !v)}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-50 border border-red-200 text-[#DC2626] text-xs font-bold hover:bg-red-100"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-[#DC2626] dark:text-red-400 text-xs font-bold hover:bg-red-100 dark:hover:bg-red-900/50"
               >
                 <XCircle className="w-3.5 h-3.5" />
                 <span>{lang === 'bn' ? 'অ্যাকাউন্ট ডিলিট অনুরোধ' : 'Request Account Deletion'}</span>
@@ -3198,7 +3200,7 @@ export function CustomerDashboard({
             </div>
 
             {deletionSubmittedId && (
-              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[#16A34A] text-xs font-semibold">
+              <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 text-[#16A34A] dark:text-emerald-400 text-xs font-semibold">
                 {lang === 'bn'
                   ? `অ্যাকাউন্ট ডিলিশন অনুরোধ (#${deletionSubmittedId}) অ্যাডমিন পর্যালোচনার জন্য জমা হয়েছে।`
                   : `Account deletion request (#${deletionSubmittedId}) queued for owner review.`}
@@ -3206,8 +3208,8 @@ export function CustomerDashboard({
             )}
 
             {deletionOpen && !deletionSubmittedId && (
-              <div className="p-4 rounded-2xl bg-[#FFF7EE] border border-red-200 space-y-3 text-xs">
-                <p className="font-semibold text-[#172033]">
+              <div className="p-4 rounded-2xl bg-red-50/70 dark:bg-red-950/30 border border-red-200 dark:border-red-800/60 space-y-3 text-xs">
+                <p className="font-semibold text-[#06142F] dark:text-white">
                   {lang === 'bn'
                     ? 'অর্থনৈতিক হিসাব ও অর্ডার অখণ্ডতা রক্ষার্থে অ্যাডমিন যাচাইয়ের পর অ্যাকাউন্ট বন্ধ করা হবে।'
                     : 'To protect payment & order integrity, deletion requests are reviewed by the owner before account closure.'}
@@ -3217,7 +3219,7 @@ export function CustomerDashboard({
                   value={deletionReason}
                   onChange={(e) => setDeletionReason(e.target.value)}
                   placeholder={lang === 'bn' ? 'অ্যাকাউন্ট মুছে ফেলার কারণ (ঐচ্ছিক)...' : 'Reason for account deletion (optional)...'}
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#E6ECFA] text-xs"
+                  className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70"
                 />
                 <div className="flex items-center gap-2">
                   <button
@@ -3248,7 +3250,7 @@ export function CustomerDashboard({
                   <button
                     type="button"
                     onClick={() => setDeletionOpen(false)}
-                    className="px-3 py-2 rounded-xl bg-white border border-[#E6ECFA] text-[#777777] font-bold text-xs"
+                    className="px-3 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#52627A] dark:text-[#AAB4C5] font-bold text-xs"
                   >
                     {lang === 'bn' ? 'বাতিল' : 'Cancel'}
                   </button>
@@ -3264,19 +3266,19 @@ export function CustomerDashboard({
 
       {/* Order Details & Tracking Modal */}
       {selectedOrder && (
-        <div className="fixed inset-0 z-50 bg-[#172033]/65 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto bg-white rounded-3xl shadow-2xl border border-[#E6ECFA]">
-            <div className="sticky top-0 z-10 px-5 py-4 bg-[#FFF7EE] border-b border-[#E6ECFA] flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-[#06142F]/80 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto bg-white dark:bg-[#192943] rounded-3xl shadow-2xl border border-[#D5E0F2] dark:border-[#263752]">
+            <div className="sticky top-0 z-10 px-5 py-4 bg-[#F5F8FD] dark:bg-[#0B1933] border-b border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between">
               <div>
-                <p className="text-xs font-mono-num font-bold text-[#FF8500]">#{selectedOrder.orderNumber}</p>
-                <h3 className="text-base font-extrabold text-[#172033]">
+                <p className="text-xs font-mono-num font-bold text-[#FF9000]">#{selectedOrder.orderNumber}</p>
+                <h3 className="text-base font-extrabold text-[#06142F] dark:text-white">
                   {lang === 'bn' ? 'অর্ডার বিস্তারিত ও ট্র্যাকিং' : 'Order Details & Tracking'}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedOrder(null)}
-                className="p-2 rounded-xl bg-white border border-[#E6ECFA] text-[#777777] hover:text-[#172033]"
+                className="p-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#52627A] dark:text-[#AAB4C5] hover:text-[#06142F] dark:hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -3292,26 +3294,26 @@ export function CustomerDashboard({
                 );
                 const step3Done = selectedOrder.status === 'Completed';
                 return (
-                  <div className="p-3.5 rounded-2xl bg-[#F3F6FF] border border-[#E6ECFA] space-y-2">
+                  <div className="p-3.5 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-[#172033] flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-[#FF8500]" />
+                      <span className="font-bold text-[#06142F] dark:text-white flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5 text-[#FF9000]" />
                         {lang === 'bn' ? 'অর্ডার অগ্রগতি' : 'Order Progress'}
                       </span>
                       <span
                         className={`px-2.5 py-0.5 rounded-lg text-[11px] font-bold ${
                           step3Done
-                            ? 'bg-emerald-100 text-[#16A34A]'
+                            ? 'bg-emerald-100 dark:bg-emerald-950/60 text-[#16A34A] dark:text-emerald-400'
                             : isRejectedOrCancelled
-                              ? 'bg-red-100 text-[#DC2626]'
-                              : 'bg-amber-100 text-amber-800'
+                              ? 'bg-red-100 dark:bg-red-950/60 text-[#DC2626] dark:text-red-400'
+                              : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
                         }`}
                       >
                         {selectedOrder.status}
                       </span>
                     </div>
                     {isRejectedOrCancelled ? (
-                      <p className="text-[11px] font-semibold text-[#DC2626]">
+                      <p className="text-[11px] font-semibold text-[#DC2626] dark:text-red-400">
                         {lang === 'bn'
                           ? `অর্ডারটি ${selectedOrder.status} অবস্থায় রয়েছে। প্রয়োজনে সাপোর্টে যোগাযোগ করুন।`
                           : `This order is ${selectedOrder.status}. Contact support if you need assistance.`}
@@ -3336,8 +3338,8 @@ export function CustomerDashboard({
                             key={st.label}
                             className={`p-2 rounded-xl border text-center font-bold text-[11px] ${
                               st.done
-                                ? 'bg-emerald-50 border-emerald-200 text-[#16A34A]'
-                                : 'bg-white border-[#E6ECFA] text-[#777777]'
+                                ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800/60 text-[#16A34A] dark:text-emerald-400'
+                                : 'bg-white dark:bg-[#192943] border-[#D5E0F2] dark:border-[#263752] text-[#52627A] dark:text-[#AAB4C5]'
                             }`}
                           >
                             {st.label}
@@ -3350,49 +3352,49 @@ export function CustomerDashboard({
               })()}
 
               {/* Product & Price Snapshot */}
-              <div className="p-4 rounded-2xl bg-white border border-[#E6ECFA] space-y-2">
+              <div className="p-4 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] space-y-2">
                 <div className="flex justify-between gap-2">
                   <div>
-                    <p className="text-sm font-extrabold text-[#172033]">
+                    <p className="text-sm font-extrabold text-[#06142F] dark:text-white">
                       {lang === 'bn'
                         ? selectedOrder.productTitleBn || selectedOrder.productTitleEn
                         : selectedOrder.productTitleEn}
                     </p>
                     {selectedOrder.selectedPackageName && (
-                      <p className="text-xs font-semibold text-[#FF8500]">
+                      <p className="text-xs font-semibold text-[#FF9000]">
                         {selectedOrder.selectedPackageName}
                       </p>
                     )}
                     {selectedOrder.itemsSummary && (
-                      <p className="text-[11px] text-[#777777] mt-1">{selectedOrder.itemsSummary}</p>
+                      <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] mt-1">{selectedOrder.itemsSummary}</p>
                     )}
                   </div>
                   <div className="text-right shrink-0">
-                    <p className="text-lg font-extrabold font-mono-num text-[#FF8500]">
+                    <p className="text-lg font-extrabold font-mono-num text-[#FF9000]">
                       ৳{selectedOrder.totalPriceBdt}
                     </p>
-                    <p className="text-[11px] text-[#777777]">
+                    <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
                       Qty: {selectedOrder.quantity || 1} · {formatDateShort(selectedOrder.createdAt, lang)}
                     </p>
                   </div>
                 </div>
-                <div className="pt-2 border-t border-[#E6ECFA] grid grid-cols-2 gap-2 text-[11px]">
+                <div className="pt-2 border-t border-[#D5E0F2] dark:border-[#263752] grid grid-cols-2 gap-2 text-[11px] text-[#06142F] dark:text-white">
                   <div>
-                    <span className="text-[#777777]">{lang === 'bn' ? 'পেমেন্ট মাধ্যম:' : 'Payment:'}</span>{' '}
+                    <span className="text-[#52627A] dark:text-[#AAB4C5]">{lang === 'bn' ? 'পেমেন্ট মাধ্যম:' : 'Payment:'}</span>{' '}
                     <strong className="uppercase">{selectedOrder.paymentMethod}</strong>
                   </div>
                   <div>
-                    <span className="text-[#777777]">TxID:</span>{' '}
+                    <span className="text-[#52627A] dark:text-[#AAB4C5]">TxID:</span>{' '}
                     <strong className="font-mono-num">{selectedOrder.transactionId}</strong>
                   </div>
                   <div>
-                    <span className="text-[#777777]">{lang === 'bn' ? 'প্রেরক:' : 'Sender:'}</span>{' '}
+                    <span className="text-[#52627A] dark:text-[#AAB4C5]">{lang === 'bn' ? 'প্রেরক:' : 'Sender:'}</span>{' '}
                     <strong className="font-mono-num">{selectedOrder.senderNumber}</strong>
                   </div>
                   {selectedOrder.couponCode && (
                     <div>
-                      <span className="text-[#777777]">{lang === 'bn' ? 'কুপন:' : 'Coupon:'}</span>{' '}
-                      <strong className="text-[#16A34A]">
+                      <span className="text-[#52627A] dark:text-[#AAB4C5]">{lang === 'bn' ? 'কুপন:' : 'Coupon:'}</span>{' '}
+                      <strong className="text-[#16A34A] dark:text-emerald-400">
                         {selectedOrder.couponCode} (-৳{selectedOrder.discountBdt || 0})
                       </strong>
                     </div>
@@ -3402,32 +3404,32 @@ export function CustomerDashboard({
 
               {/* Submitted Customer Info */}
               {selectedOrder.deliveryNote && (
-                <div className="p-3.5 rounded-2xl bg-[#F3F6FF] border border-[#E6ECFA] space-y-1">
-                  <p className="font-bold text-[#172033] flex items-center gap-1.5">
-                    <FileText className="w-3.5 h-3.5 text-[#FF8500]" />
+                <div className="p-3.5 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] space-y-1">
+                  <p className="font-bold text-[#06142F] dark:text-white flex items-center gap-1.5">
+                    <FileText className="w-3.5 h-3.5 text-[#FF9000]" />
                     {lang === 'bn' ? 'প্রদত্ত অ্যাকাউন্ট / ডেলিভারি তথ্য' : 'Submitted Account & Order Info'}
                   </p>
-                  <p className="text-[#172033] whitespace-pre-wrap break-words font-mono-num text-[11px]">
+                  <p className="text-[#06142F] dark:text-[#AAB4C5] whitespace-pre-wrap break-words font-mono-num text-[11px]">
                     {selectedOrder.deliveryNote}
                   </p>
                 </div>
               )}
 
               {selectedOrder.referenceAttachmentUrl && (
-                <div className="p-3.5 rounded-2xl bg-[#F3F6FF] border border-[#E6ECFA] space-y-2">
-                  <p className="font-bold text-[#172033]">
+                <div className="p-3.5 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] space-y-2">
+                  <p className="font-bold text-[#06142F] dark:text-white">
                     {lang === 'bn' ? 'সংযুক্ত রেফারেন্স ছবি' : 'Attached Reference File'}
                   </p>
                   <img
                     src={selectedOrder.referenceAttachmentUrl}
                     alt="Reference attachment"
-                    className="max-h-44 rounded-xl border border-[#E6ECFA]"
+                    className="max-h-44 rounded-xl border border-[#D5E0F2] dark:border-[#263752]"
                   />
                 </div>
               )}
 
               {selectedOrder.adminNote && (
-                <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-1">
+                <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 text-emerald-900 dark:text-emerald-200 space-y-1">
                   <p className="font-bold">
                     {lang === 'bn' ? 'অ্যাডমিন ডেলিভারি নোট / প্রমাণ:' : 'Admin Delivery Note:'}
                   </p>
@@ -3436,15 +3438,15 @@ export function CustomerDashboard({
               )}
 
               {selectedOrder.rejectionReason && (
-                <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-[#DC2626] space-y-1">
+                <div className="p-3.5 rounded-2xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800/60 text-[#DC2626] dark:text-red-300 space-y-1">
                   <p className="font-bold">{lang === 'bn' ? 'বাতিলের কারণ:' : 'Rejection Reason:'}</p>
                   <p>{selectedOrder.rejectionReason}</p>
                 </div>
               )}
 
               {/* Policy Reminder */}
-              <div className="p-3 rounded-2xl bg-[#FFF7EE] border border-[#FF8500]/25 text-[11px] text-[#777777]">
-                <strong className="text-[#172033]">{t(lang, 'refundPolicyTitle')}: </strong>
+              <div className="p-3 rounded-2xl bg-[#FFF7EE] dark:bg-[#FF9000]/15 border border-[#FF9000]/25 text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
+                <strong className="text-[#06142F] dark:text-white">{t(lang, 'refundPolicyTitle')}: </strong>
                 {lang === 'bn'
                   ? 'ভেরিফিকেশন পেন্ডিং অবস্থায় অর্ডার বাতিল করা যাবে। ডেলিভারি সম্পন্ন হলে রিফান্ড প্রযোজ্য নয়; তবে সার্ভিস সমস্যার ক্ষেত্রে সাপোর্ট টিকেট ওপেন করুন।'
                   : 'Orders can be cancelled while Verification Pending. Delivered digital goods are non-refundable unless fulfillment failed; open a ticket for resolution.'}
@@ -3468,7 +3470,7 @@ export function CustomerDashboard({
                           : `Order #${selectedOrder.orderNumber} cancelled.`
                       );
                     }}
-                    className="px-4 py-2 rounded-xl bg-red-50 text-[#DC2626] font-bold flex items-center gap-1.5 hover:bg-red-100"
+                    className="px-4 py-2 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800/60 text-[#DC2626] dark:text-red-400 font-bold flex items-center gap-1.5 hover:bg-red-100 dark:hover:bg-red-900/50"
                   >
                     <XCircle className="w-3.5 h-3.5" />
                     {lang === 'bn' ? 'অর্ডার বাতিল করুন' : 'Cancel Order'}
@@ -3483,7 +3485,7 @@ export function CustomerDashboard({
                     setSubject(`Issue with Order #${ordNum}`);
                     setTab('support');
                   }}
-                  className="px-4 py-2 rounded-xl bg-[#172033] text-white font-bold flex items-center gap-1.5 hover:bg-[#FF8500] transition-colors"
+                  className="px-4 py-2 rounded-xl bg-[#06142F] dark:bg-[#0B1933] border border-[#263752] text-white font-bold flex items-center gap-1.5 hover:bg-[#FF9000] hover:border-[#FF9000] transition-colors"
                 >
                   <MessageSquare className="w-3.5 h-3.5" />
                   {lang === 'bn' ? 'সমস্যা জানান / সাপোর্ট' : 'Report Issue / Support'}
@@ -3496,12 +3498,12 @@ export function CustomerDashboard({
 
       {/* Write Review Modal for Completed Orders */}
       {reviewOrder && (
-        <div className="fixed inset-0 z-50 bg-[#172033]/60 flex items-center justify-center p-4">
-          <form onSubmit={handleReviewSubmit} className="w-full max-w-md bg-white rounded-3xl p-6 space-y-4">
-            <h3 className="text-lg font-bold text-[#172033]">
+        <div className="fixed inset-0 z-50 bg-[#06142F]/80 backdrop-blur-xs flex items-center justify-center p-4">
+          <form onSubmit={handleReviewSubmit} className="w-full max-w-md bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] rounded-3xl p-6 space-y-4 shadow-2xl">
+            <h3 className="text-lg font-bold text-[#06142F] dark:text-white">
               {lang === 'bn' ? 'আপনার অভিজ্ঞতা শেয়ার করুন' : 'Write a Verified Review'}
             </h3>
-            <p className="text-xs text-[#777777]">
+            <p className="text-xs text-[#52627A] dark:text-[#AAB4C5]">
               #{reviewOrder.orderNumber} · {lang === 'bn' ? reviewOrder.productTitleBn : reviewOrder.productTitleEn}
             </p>
             <div className="flex items-center gap-2">
@@ -3511,7 +3513,7 @@ export function CustomerDashboard({
                   type="button"
                   onClick={() => setReviewRating(star)}
                   className={`p-1.5 rounded-lg ${
-                    star <= reviewRating ? 'text-[#FF8500]' : 'text-gray-300'
+                    star <= reviewRating ? 'text-[#FF9000]' : 'text-[#CBD5E1] dark:text-[#263752]'
                   }`}
                 >
                   <Star className="w-6 h-6 fill-current" />
@@ -3524,20 +3526,20 @@ export function CustomerDashboard({
               value={reviewComment}
               onChange={(e) => setReviewComment(e.target.value)}
               placeholder={lang === 'bn' ? 'সার্ভিস ও ডেলিভারি সম্পর্কে লিখুন...' : 'Share your service experience...'}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F6FF] border border-[#E6ECFA] text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-sm text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70 focus:outline-none focus:border-[#FF9000]"
             />
             <div className="flex gap-2 justify-end">
               <button
                 type="button"
                 onClick={() => setReviewOrder(null)}
-                className="px-4 py-2 rounded-xl bg-[#F3F6FF] text-xs font-bold text-[#172033]"
+                className="px-4 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold text-[#06142F] dark:text-[#AAB4C5]"
               >
                 {lang === 'bn' ? 'বাতিল' : 'Cancel'}
               </button>
               <button
                 type="submit"
                 disabled={reviewSubmitting}
-                className="px-5 py-2 rounded-xl dh-orange-gradient text-white text-xs font-bold"
+                className="px-5 py-2 rounded-xl dh-accent-gradient text-white text-xs font-bold"
               >
                 {reviewSubmitting ? '...' : lang === 'bn' ? 'রিভিউ পাঠান' : 'Submit Review'}
               </button>

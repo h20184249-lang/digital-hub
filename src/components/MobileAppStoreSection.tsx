@@ -146,7 +146,7 @@ function AppScreenshotPreview({
 
   if (imgFailed) {
     return (
-      <div className="w-full h-full bg-[#0F172A] flex flex-col items-center justify-center gap-2 p-4">
+      <div className="w-full h-full bg-[#06142F] flex flex-col items-center justify-center gap-2 p-4">
         <img
           src={app.iconUrl}
           alt={app.name}
@@ -159,7 +159,7 @@ function AppScreenshotPreview({
   }
 
   return (
-    <div className="relative w-full h-full bg-[#0F172A] overflow-hidden select-none">
+    <div className="relative w-full h-full bg-[#06142F] overflow-hidden select-none">
       {/* Ambient blurred backdrop from the app's own real screenshot */}
       <img
         src={src}
@@ -171,7 +171,7 @@ function AppScreenshotPreview({
         onError={() => setImgFailed(true)}
         className="absolute inset-0 w-full h-full object-cover scale-125 blur-xl opacity-45"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#0B1120]/80 via-[#0B1120]/25 to-[#0B1120]/30" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#06142F]/85 via-[#06142F]/25 to-[#06142F]/30" />
 
       {/* Crisp uncropped official app preview centered cleanly */}
       <div
@@ -711,28 +711,28 @@ export function MobileAppStoreSection({
             <button
               type="button"
               onClick={onBackHome}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#64748B] dark:text-slate-400 hover:text-[#FF8500] transition-colors mb-1 cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#52627A] dark:text-[#AAB4C5] hover:text-[#FF9000] transition-colors mb-1 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>{lang === 'bn' ? 'হোম পেজে ফিরুন' : 'Back to Home'}</span>
             </button>
           )}
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-[#172033] dark:bg-[#FF8500] text-white flex items-center justify-center shrink-0 shadow-xs">
+            <div className="w-11 h-11 rounded-2xl bg-[#06142F] dark:bg-[#FF9000] text-white flex items-center justify-center shrink-0 shadow-xs">
               <Smartphone className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-xl sm:text-2xl font-extrabold text-[#172033] dark:text-slate-50 tracking-tight leading-tight">
+              <h2 className="text-xl sm:text-2xl font-extrabold text-[#06142F] dark:text-white tracking-tight leading-tight">
                 Mobile App Store
               </h2>
-              <p className="text-xs sm:text-sm text-[#64748B] dark:text-slate-400 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <p className="text-xs sm:text-sm text-[#52627A] dark:text-[#AAB4C5] mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                 <span>{lang === 'bn' ? 'শুধুমাত্র Android / Mobile অ্যাপস' : 'Android / Mobile Apps Only'}</span>
                 <span aria-hidden="true">·</span>
                 <span className="font-mono-num tabular-nums">
                   {liveApps.length} {lang === 'bn' ? 'টি অ্যাপ' : 'Apps'}
                 </span>
                 <span aria-hidden="true">·</span>
-                <span className="font-semibold text-[#172033] dark:text-slate-200 font-mono-num tabular-nums">
+                <span className="font-semibold text-[#06142F] dark:text-white font-mono-num tabular-nums">
                   {lang === 'bn' ? '১ ডিভাইস ৳50 / ২ ডিভাইস ৳70' : '1 Device ৳50 / 2 Devices ৳70'}
                 </span>
               </p>
@@ -743,7 +743,7 @@ export function MobileAppStoreSection({
         {/* Search Input + View All CTA on Home */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
           <div className="relative flex-1 sm:w-72">
-            <Search className="w-4 h-4 text-[#64748B] dark:text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#52627A] dark:text-[#AAB4C5] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
@@ -754,14 +754,14 @@ export function MobileAppStoreSection({
                   : 'Search mobile apps (CapCut, Remini, Spotify)...'
               }
               aria-label="Search Mobile App Store"
-              className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-[#E2E9F7] dark:border-slate-700 text-xs sm:text-sm text-[#172033] dark:text-slate-100 placeholder:text-[#94A3B8] focus:outline-none focus:border-[#FF8500] transition-colors"
+              className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs sm:text-sm text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5] focus:outline-none focus:border-[#FF9000] transition-colors"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-[#64748B] hover:text-[#172033] dark:hover:text-white cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-[#52627A] hover:text-[#06142F] dark:text-[#AAB4C5] dark:hover:text-white cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -772,7 +772,7 @@ export function MobileAppStoreSection({
             <button
               type="button"
               onClick={onNavigateAll}
-              className="min-h-[42px] px-4 py-2 rounded-xl bg-[#172033] dark:bg-slate-800 hover:bg-[#FF8500] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              className="min-h-[42px] px-4 py-2 rounded-xl bg-[#06142F] dark:bg-[#192943] border border-transparent dark:border-[#263752] hover:bg-[#FF9000] dark:hover:bg-[#FF9000] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
               <span>{lang === 'bn' ? `সব ${liveApps.length}টি অ্যাপ` : `All ${liveApps.length} Apps`}</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -802,8 +802,8 @@ export function MobileAppStoreSection({
               onClick={() => setDiscoveryFilter(df.id)}
               className={`min-h-[34px] px-3 py-1.5 rounded-xl text-[11px] font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 active
-                  ? 'bg-[#172033] dark:bg-[#FF8500] text-white shadow-xs'
-                  : 'bg-[#F8FAFF] dark:bg-slate-900 border border-[#E2E9F7] dark:border-slate-800 text-[#475569] dark:text-slate-300 hover:border-[#FF8500]'
+                  ? 'bg-[#06142F] dark:bg-[#FF9000] text-white shadow-xs'
+                  : 'bg-[#F8FAFF] dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#475569] dark:text-[#AAB4C5] hover:border-[#FF9000]'
               }`}
             >
               <Icon className={`w-3.5 h-3.5 ${df.id === 'favorites' && active ? 'fill-current' : ''}`} />
@@ -820,8 +820,8 @@ export function MobileAppStoreSection({
           onClick={() => setSmartFilter('all')}
           className={`min-h-[32px] px-3 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
             smartFilter === 'all'
-              ? 'bg-[#FF8500]/15 text-[#FF8500] border border-[#FF8500]/40'
-              : 'bg-white dark:bg-slate-900 border border-[#E2E9F7] dark:border-slate-800 text-[#475569] dark:text-slate-300 hover:border-[#FF8500]'
+              ? 'bg-[#FF9000]/15 text-[#FF9000] border border-[#FF9000]/40'
+              : 'bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#475569] dark:text-[#AAB4C5] hover:border-[#FF9000]'
           }`}
         >
           {lang === 'bn' ? 'স্মার্ট ফিল্টার: সব' : 'Smart Filter: All'}
@@ -835,8 +835,8 @@ export function MobileAppStoreSection({
               onClick={() => setSmartFilter(active ? 'all' : sf.id)}
               className={`min-h-[32px] px-3 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 active
-                  ? 'bg-[#FF8500] text-white shadow-xs'
-                  : 'bg-white dark:bg-slate-900 border border-[#E2E9F7] dark:border-slate-800 text-[#475569] dark:text-slate-300 hover:border-[#FF8500]'
+                  ? 'bg-[#FF9000] text-white shadow-xs'
+                  : 'bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#475569] dark:text-[#AAB4C5] hover:border-[#FF9000]'
               }`}
             >
               {lang === 'bn' ? sf.labelBn : sf.labelEn}
@@ -858,8 +858,8 @@ export function MobileAppStoreSection({
           onClick={() => setSelectedCategory('all')}
           className={`min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
             selectedCategory === 'all'
-              ? 'bg-[#FF8500] text-white shadow-xs'
-              : 'bg-white dark:bg-slate-900 border border-[#E2E9F7] dark:border-slate-800 text-[#475569] dark:text-slate-300 hover:border-[#FF8500] hover:text-[#172033] dark:hover:text-white'
+              ? 'bg-[#FF9000] text-white shadow-xs'
+              : 'bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#475569] dark:text-[#AAB4C5] hover:border-[#FF9000] hover:text-[#06142F] dark:hover:text-white'
           }`}
         >
           {lang === 'bn' ? 'সব অ্যাপ' : 'All Apps'}{' '}
@@ -877,8 +877,8 @@ export function MobileAppStoreSection({
               onClick={() => setSelectedCategory(cat.id)}
               className={`min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 active
-                  ? 'bg-[#FF8500] text-white shadow-xs'
-                  : 'bg-white dark:bg-slate-900 border border-[#E2E9F7] dark:border-slate-800 text-[#475569] dark:text-slate-300 hover:border-[#FF8500] hover:text-[#172033] dark:hover:text-white'
+                  ? 'bg-[#FF9000] text-white shadow-xs'
+                  : 'bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#475569] dark:text-[#AAB4C5] hover:border-[#FF9000] hover:text-[#06142F] dark:hover:text-white'
               }`}
             >
               {lang === 'bn' ? cat.labelBn : cat.labelEn}{' '}
@@ -892,7 +892,7 @@ export function MobileAppStoreSection({
 
       {/* Results Count Line when filtering */}
       {(selectedCategory !== 'all' || smartFilter !== 'all' || discoveryFilter !== 'all' || searchQuery.trim() !== '') && (
-        <div className="flex items-center justify-between gap-2 text-xs text-[#64748B] dark:text-slate-400">
+        <div className="flex items-center justify-between gap-2 text-xs text-[#52627A] dark:text-[#AAB4C5]">
           <p className="font-medium">
             {lang === 'bn'
               ? `মোট ${filteredApps.length}টি Android অ্যাপ পাওয়া গেছে`
@@ -906,7 +906,7 @@ export function MobileAppStoreSection({
               setDiscoveryFilter('all');
               setSearchQuery('');
             }}
-            className="text-[#FF8500] font-bold hover:underline cursor-pointer"
+            className="text-[#FF9000] font-bold hover:underline cursor-pointer"
           >
             {lang === 'bn' ? 'ফিল্টার রিসেট' : 'Reset Filters'}
           </button>
@@ -915,8 +915,8 @@ export function MobileAppStoreSection({
 
       {/* App Cards Grid */}
       {visibleApps.length === 0 ? (
-        <div className="rounded-3xl bg-white dark:bg-slate-900 border border-[#E2E9F7] dark:border-slate-800 p-10 text-center space-y-3">
-          <p className="text-sm font-bold text-[#172033] dark:text-slate-100">
+        <div className="rounded-3xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-10 text-center space-y-3">
+          <p className="text-sm font-bold text-[#06142F] dark:text-white">
             {discoveryFilter === 'favorites'
               ? lang === 'bn'
                 ? 'আপনার ফেভারিট তালিকায় এখনো কোনো অ্যাপ নেই।'
@@ -933,7 +933,7 @@ export function MobileAppStoreSection({
               setSmartFilter('all');
               setDiscoveryFilter('all');
             }}
-            className="px-4 py-2 rounded-xl dh-orange-gradient text-white text-xs font-bold cursor-pointer"
+            className="px-4 py-2 rounded-xl dh-accent-gradient text-white text-xs font-bold cursor-pointer"
           >
             {lang === 'bn' ? 'সব অ্যাপ দেখুন' : `Show All ${liveApps.length} Apps`}
           </button>
@@ -947,14 +947,14 @@ export function MobileAppStoreSection({
             return (
               <article
                 key={app.id}
-                className="group rounded-2xl bg-white dark:bg-slate-900 border border-[#E2E9F7] dark:border-slate-800 overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(23,32,51,0.09)] dark:hover:shadow-[0_14px_32px_rgba(0,0,0,0.45)]"
+                className="group rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(6,20,47,0.09)] dark:hover:shadow-[0_14px_32px_rgba(0,0,0,0.45)]"
               >
                 {/* Official App Screenshot Preview + Favorite Toggle */}
                 <div className="relative aspect-[16/10] w-full overflow-hidden">
                   <button
                     type="button"
                     onClick={() => openDetails(app, '1_device')}
-                    className="w-full h-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8500] cursor-pointer block"
+                    className="w-full h-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9000] cursor-pointer block"
                     aria-label={`${app.name} details`}
                   >
                     <AppScreenshotPreview app={app} size="card" />
@@ -966,13 +966,13 @@ export function MobileAppStoreSection({
                     className={`absolute top-2.5 right-2.5 z-20 w-8 h-8 rounded-full flex items-center justify-center shadow-md transition-colors cursor-pointer ${
                       isFav
                         ? 'bg-rose-500 text-white'
-                        : 'bg-[#0F172A]/75 text-white/90 hover:bg-rose-500'
+                        : 'bg-[#06142F]/80 text-white/90 hover:bg-rose-500'
                     }`}
                   >
                     <Heart className={`w-4 h-4 ${isFav ? 'fill-current' : ''}`} />
                   </button>
                   {(app.trending || app.popular) && (
-                    <span className="absolute top-2.5 left-2.5 z-20 px-2 py-0.5 rounded-md bg-[#FF8500] text-white text-[10px] font-extrabold uppercase tracking-wider shadow">
+                    <span className="absolute top-2.5 left-2.5 z-20 px-2 py-0.5 rounded-md bg-[#FF9000] text-white text-[10px] font-extrabold uppercase tracking-wider shadow">
                       {app.trending ? 'Trending' : 'Popular'}
                     </span>
                   )}
@@ -989,33 +989,33 @@ export function MobileAppStoreSection({
                         loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
-                        className="w-11 h-11 rounded-xl object-cover border border-[#E2E9F7] dark:border-slate-700 bg-white dark:bg-slate-800 shrink-0 shadow-xs"
+                        className="w-11 h-11 rounded-xl object-cover border border-[#D5E0F2] dark:border-[#263752] bg-white dark:bg-[#0B1933] shrink-0 shadow-xs"
                       />
                       <div className="min-w-0 flex-1">
-                        <h3 className="text-[15px] font-extrabold text-[#172033] dark:text-slate-50 leading-snug truncate">
+                        <h3 className="text-[15px] font-extrabold text-[#06142F] dark:text-white leading-snug truncate">
                           {app.name}
                         </h3>
-                        <p className="text-[11px] font-medium text-[#64748B] dark:text-slate-400 truncate mt-0.5">
+                        <p className="text-[11px] font-medium text-[#52627A] dark:text-[#AAB4C5] truncate mt-0.5">
                           {lang === 'bn' ? catMeta.labelBn : catMeta.labelEn}
                           {app.version ? ` · v${app.version}` : ''}
                           {app.sizeLabel ? ` · ${app.sizeLabel}` : ''}
                         </p>
                         {(appStats?.views || appStats?.downloads || appStats?.ratingCount) ? (
-                          <div className="flex items-center gap-2.5 mt-1 text-[10px] font-mono-num font-bold text-[#475569] dark:text-slate-300">
+                          <div className="flex items-center gap-2.5 mt-1 text-[10px] font-mono-num font-bold text-[#475569] dark:text-[#AAB4C5]">
                             {appStats.ratingCount > 0 && (
-                              <span className="inline-flex items-center gap-0.5 text-[#FF8500]">
+                              <span className="inline-flex items-center gap-0.5 text-[#FF9000]">
                                 <Star className="w-3 h-3 fill-current" />
                                 {appStats.ratingAvg.toFixed(1)} ({appStats.ratingCount})
                               </span>
                             )}
                             {(appStats.views || 0) > 0 && (
-                              <span className="inline-flex items-center gap-0.5 text-[#64748B] dark:text-slate-400">
+                              <span className="inline-flex items-center gap-0.5 text-[#52627A] dark:text-[#AAB4C5]">
                                 <Eye className="w-3 h-3" />
                                 {appStats.views}
                               </span>
                             )}
                             {appStats.downloads > 0 && (
-                              <span className="inline-flex items-center gap-0.5 text-[#0EA5E9]">
+                              <span className="inline-flex items-center gap-0.5 text-[#FFAA24]">
                                 <Download className="w-3 h-3" />
                                 {appStats.downloads}
                               </span>
@@ -1026,13 +1026,13 @@ export function MobileAppStoreSection({
                     </div>
 
                     {/* Short Factual Description */}
-                    <p className="text-xs text-[#5C6B84] dark:text-slate-300 leading-relaxed line-clamp-2 min-h-[2.4rem]">
+                    <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] leading-relaxed line-clamp-2 min-h-[2.4rem]">
                       {lang === 'bn' ? app.shortDescBn : app.shortDescEn}
                     </p>
                   </div>
 
                   {/* Pricing Strip & Action Buttons */}
-                  <div className="space-y-3 pt-2.5 border-t border-[#EDF2FA] dark:border-slate-800">
+                  <div className="space-y-3 pt-2.5 border-t border-[#D5E0F2] dark:border-[#263752]">
                     {/* Two Device Package Prices (Tabular Numerals) */}
                     <div className="grid grid-cols-2 gap-2">
                       {MOBILE_APP_DEVICE_PLANS.map((plan) => {
@@ -1042,9 +1042,9 @@ export function MobileAppStoreSection({
                             key={plan.id}
                             type="button"
                             onClick={() => openOrderModal(app, plan.id)}
-                            className="px-2.5 py-2 rounded-xl bg-[#F5F8FF] dark:bg-slate-800/80 hover:bg-[#FFF5EA] dark:hover:bg-orange-950/35 border border-[#E6ECFA] dark:border-slate-700/80 hover:border-[#FF8500]/60 text-left transition-colors cursor-pointer"
+                            className="px-2.5 py-2 rounded-xl bg-[#F5F8FF] dark:bg-[#0B1933] hover:bg-[#FFF7EE] dark:hover:bg-[#FF9000]/15 border border-[#D5E0F2] dark:border-[#263752] hover:border-[#FF9000]/60 text-left transition-colors cursor-pointer"
                           >
-                            <span className="block text-[10px] font-semibold text-[#64748B] dark:text-slate-400 truncate">
+                            <span className="block text-[10px] font-semibold text-[#52627A] dark:text-[#AAB4C5] truncate">
                               {plan.devices === 1
                                 ? lang === 'bn'
                                   ? '১ ডিভাইস'
@@ -1053,7 +1053,7 @@ export function MobileAppStoreSection({
                                   ? '২ ডিভাইস'
                                   : '2 Devices'}
                             </span>
-                            <span className="block text-sm font-extrabold font-mono-num tabular-nums text-[#FF8500] leading-tight mt-0.5">
+                            <span className="block text-sm font-extrabold font-mono-num tabular-nums text-[#FF9000] leading-tight mt-0.5">
                               ৳{unitPrice}
                             </span>
                           </button>
@@ -1066,14 +1066,14 @@ export function MobileAppStoreSection({
                       <button
                         type="button"
                         onClick={() => openDetails(app, '1_device')}
-                        className="min-h-[40px] px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 hover:bg-[#E7EEFC] dark:hover:bg-slate-700 border border-[#E2E9F7] dark:border-slate-700 text-[#172033] dark:text-slate-100 text-xs font-bold whitespace-nowrap transition-colors cursor-pointer"
+                        className="min-h-[40px] px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-[#0B1933] hover:bg-[#E7EEFC] dark:hover:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white text-xs font-bold whitespace-nowrap transition-colors cursor-pointer"
                       >
                         {lang === 'bn' ? 'বিস্তারিত' : 'Details'}
                       </button>
                       <button
                         type="button"
                         onClick={() => openOrderModal(app, '1_device')}
-                        className="min-h-[40px] px-3 py-2 rounded-xl dh-orange-gradient hover:opacity-95 text-white text-xs font-extrabold whitespace-nowrap shadow-[0_6px_14px_rgba(255,133,0,0.24)] transition-opacity cursor-pointer"
+                        className="min-h-[40px] px-3 py-2 rounded-xl dh-accent-gradient hover:opacity-95 text-white text-xs font-extrabold whitespace-nowrap shadow-[0_6px_14px_rgba(255,144,0,0.25)] transition-opacity cursor-pointer"
                       >
                         {lang === 'bn' ? 'অর্ডার করুন' : 'Order Now'}
                       </button>
@@ -1092,7 +1092,7 @@ export function MobileAppStoreSection({
           <button
             type="button"
             onClick={() => setExpandedHome(true)}
-            className="min-h-[44px] px-5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-[#E2E9F7] dark:border-slate-700 hover:border-[#FF8500] text-[#172033] dark:text-slate-100 text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+            className="min-h-[44px] px-5 py-2.5 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] hover:border-[#FF9000] text-[#06142F] dark:text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer"
           >
             {lang === 'bn'
               ? `আরও ${filteredApps.length - visibleApps.length}টি অ্যাপ এখানেই দেখুন`
@@ -1102,7 +1102,7 @@ export function MobileAppStoreSection({
             <button
               type="button"
               onClick={onNavigateAll}
-              className="min-h-[44px] px-5 py-2.5 rounded-xl dh-orange-gradient text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5 shadow-sm hover:opacity-95 transition-opacity cursor-pointer"
+              className="min-h-[44px] px-5 py-2.5 rounded-xl dh-accent-gradient text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5 shadow-sm hover:opacity-95 transition-opacity cursor-pointer"
             >
               <span>{lang === 'bn' ? 'Mobile App Store পেজে যান' : 'Open Full Mobile App Store'}</span>
               <ArrowRight className="w-4 h-4" />
@@ -1116,7 +1116,7 @@ export function MobileAppStoreSection({
           <button
             type="button"
             onClick={() => setExpandedHome(false)}
-            className="min-h-[40px] px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-[#E2E9F7] dark:border-slate-700 text-xs font-bold text-[#64748B] dark:text-slate-300 hover:text-[#172033] dark:hover:text-white cursor-pointer"
+            className="min-h-[40px] px-4 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold text-[#52627A] dark:text-[#AAB4C5] hover:text-[#06142F] dark:hover:text-white cursor-pointer"
           >
             {lang === 'bn' ? 'সংক্ষিপ্ত ভিউতে ফিরুন' : 'Show Fewer Apps'}
           </button>
@@ -1129,27 +1129,27 @@ export function MobileAppStoreSection({
           role="dialog"
           aria-modal="true"
           aria-label={`${detailsApp.name} Details`}
-          className="fixed inset-0 z-50 bg-[#0F172A]/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5"
+          className="fixed inset-0 z-50 bg-[#06142F]/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5"
           onClick={() => setDetailsApp(null)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl border border-[#E2E9F7] dark:border-slate-800 shadow-2xl max-h-[92vh] flex flex-col overflow-hidden"
+            className="w-full max-w-2xl bg-white dark:bg-[#192943] rounded-3xl border border-[#D5E0F2] dark:border-[#263752] shadow-2xl max-h-[92vh] flex flex-col overflow-hidden"
           >
             {/* Modal Header */}
-            <div className="px-5 py-4 border-b border-[#EDF2FA] dark:border-slate-800 flex items-center justify-between gap-3">
+            <div className="px-5 py-4 border-b border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <img
                   src={detailsApp.iconUrl}
                   alt={`${detailsApp.name} logo`}
                   referrerPolicy="no-referrer"
-                  className="w-11 h-11 rounded-xl object-cover border border-[#E2E9F7] dark:border-slate-700 bg-white shrink-0"
+                  className="w-11 h-11 rounded-xl object-cover border border-[#D5E0F2] dark:border-[#263752] bg-white shrink-0"
                 />
                 <div className="min-w-0">
-                  <h3 className="text-base sm:text-lg font-extrabold text-[#172033] dark:text-slate-50 truncate">
+                  <h3 className="text-base sm:text-lg font-extrabold text-[#06142F] dark:text-white truncate">
                     {detailsApp.name}
                   </h3>
-                  <p className="text-xs text-[#64748B] dark:text-slate-400 truncate">
+                  <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] truncate">
                     {detailsApp.developer} ·{' '}
                     {lang === 'bn'
                       ? getMobileAppCategoryMeta(detailsApp.category).labelBn
@@ -1162,7 +1162,7 @@ export function MobileAppStoreSection({
                 type="button"
                 onClick={() => setDetailsApp(null)}
                 aria-label="Close modal"
-                className="p-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 text-[#64748B] dark:text-slate-300 hover:text-[#172033] dark:hover:text-white cursor-pointer"
+                className="p-2 rounded-xl bg-[#F3F6FF] dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5] hover:text-[#06142F] dark:hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1172,7 +1172,7 @@ export function MobileAppStoreSection({
             <div className="flex-1 overflow-y-auto p-5 space-y-5">
               {/* Large Official Preview + Multi-Screenshot Gallery */}
               <div className="space-y-2">
-                <div className="relative h-60 sm:h-72 rounded-2xl overflow-hidden border border-[#E2E9F7] dark:border-slate-800">
+                <div className="relative h-60 sm:h-72 rounded-2xl overflow-hidden border border-[#D5E0F2] dark:border-[#263752]">
                   <AppScreenshotPreview app={detailsApp} imageUrl={activeScreenshot} size="modal" />
                 </div>
                 {(() => {
@@ -1190,7 +1190,7 @@ export function MobileAppStoreSection({
                           type="button"
                           onClick={() => setActiveScreenshot(url)}
                           className={`w-16 h-12 rounded-xl overflow-hidden border-2 shrink-0 cursor-pointer ${
-                            activeScreenshot === url ? 'border-[#FF8500]' : 'border-[#E2E9F7] dark:border-slate-700 opacity-75 hover:opacity-100'
+                            activeScreenshot === url ? 'border-[#FF9000]' : 'border-[#D5E0F2] dark:border-[#263752] opacity-75 hover:opacity-100'
                           }`}
                         >
                           <img src={url} alt="" loading="lazy" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
@@ -1202,23 +1202,23 @@ export function MobileAppStoreSection({
               </div>
 
               {/* Version, Size, Downloads, Ratings & Favorite Strip */}
-              <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-[#F8FAFF] dark:bg-slate-800/70 border border-[#E2E9F7] dark:border-slate-700 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-[#F8FAFF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs">
                 <div className="flex flex-wrap items-center gap-3 font-mono-num">
                   {detailsApp.version && (
-                    <span className="font-bold text-[#172033] dark:text-slate-100">v{detailsApp.version}</span>
+                    <span className="font-bold text-[#06142F] dark:text-white">v{detailsApp.version}</span>
                   )}
                   {detailsApp.sizeLabel && (
-                    <span className="text-[#64748B] dark:text-slate-300">{detailsApp.sizeLabel}</span>
+                    <span className="text-[#52627A] dark:text-[#AAB4C5]">{detailsApp.sizeLabel}</span>
                   )}
-                  <span className="inline-flex items-center gap-1 text-[#64748B] dark:text-slate-300 font-bold">
+                  <span className="inline-flex items-center gap-1 text-[#52627A] dark:text-[#AAB4C5] font-bold">
                     <Eye className="w-3.5 h-3.5" />
                     {appMeta.statsByApp[detailsApp.id]?.views || 0} {lang === 'bn' ? 'ভিউ' : 'views'}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[#0EA5E9] font-bold">
+                  <span className="inline-flex items-center gap-1 text-[#FFAA24] font-bold">
                     <Download className="w-3.5 h-3.5" />
                     {appMeta.statsByApp[detailsApp.id]?.downloads || 0} {lang === 'bn' ? 'ডাউনলোড ক্লিক' : 'download clicks'}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[#FF8500] font-bold">
+                  <span className="inline-flex items-center gap-1 text-[#FF9000] font-bold">
                     <Star className="w-3.5 h-3.5 fill-current" />
                     {(appMeta.statsByApp[detailsApp.id]?.ratingAvg || 0).toFixed(1)} ({appMeta.statsByApp[detailsApp.id]?.ratingCount || 0})
                   </span>
@@ -1230,7 +1230,7 @@ export function MobileAppStoreSection({
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1 cursor-pointer ${
                       favoriteSet.has(detailsApp.id)
                         ? 'bg-rose-500 text-white'
-                        : 'bg-white dark:bg-slate-900 border border-[#E2E9F7] dark:border-slate-700 text-[#172033] dark:text-slate-100'
+                        : 'bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white'
                     }`}
                   >
                     <Heart className={`w-3.5 h-3.5 ${favoriteSet.has(detailsApp.id) ? 'fill-current' : ''}`} />
@@ -1239,7 +1239,7 @@ export function MobileAppStoreSection({
                   <button
                     type="button"
                     onClick={() => setReportOpen((v) => !v)}
-                    className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-[#E2E9F7] dark:border-slate-700 text-xs font-bold text-[#64748B] hover:text-[#DC2626] inline-flex items-center gap-1 cursor-pointer"
+                    className="px-3 py-1.5 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold text-[#52627A] dark:text-[#AAB4C5] hover:text-[#DC2626] inline-flex items-center gap-1 cursor-pointer"
                   >
                     <Flag className="w-3.5 h-3.5" />
                     <span>{lang === 'bn' ? 'রিপোর্ট' : 'Report Link'}</span>
@@ -1256,9 +1256,9 @@ export function MobileAppStoreSection({
               {reportOpen && (
                 <form
                   onSubmit={handleSubmitBrokenReport}
-                  className="p-3.5 rounded-2xl bg-[#FFF7EE] dark:bg-slate-800/80 border border-[#FF8500]/35 space-y-2 text-xs"
+                  className="p-3.5 rounded-2xl bg-[#FFF7EE] dark:bg-[#0B1933] border border-[#FF9000]/35 space-y-2 text-xs"
                 >
-                  <p className="font-bold text-[#172033] dark:text-slate-100">
+                  <p className="font-bold text-[#06142F] dark:text-white">
                     {lang === 'bn' ? 'ভাঙা ডাউনলোড/অফিশিয়াল লিংক রিপোর্ট করুন' : 'Report Broken Link or App Issue'}
                   </p>
                   <div className="flex flex-col sm:flex-row gap-2">
@@ -1268,7 +1268,7 @@ export function MobileAppStoreSection({
                       value={reportReason}
                       onChange={(e) => setReportReason(e.target.value)}
                       placeholder={lang === 'bn' ? 'সমস্যার বিবরণ লিখুন...' : 'Describe issue (e.g. link not opening)...'}
-                      className="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-[#E2E9F7] dark:border-slate-700 text-xs"
+                      className="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white"
                     />
                     <button
                       type="submit"
@@ -1283,11 +1283,11 @@ export function MobileAppStoreSection({
 
               {/* Description & Official Store Verification Link + Tracked Download CTA */}
               <div className="space-y-3">
-                <p className="text-sm text-[#334155] dark:text-slate-200 leading-relaxed">
+                <p className="text-sm text-[#334155] dark:text-white/90 leading-relaxed">
                   {lang === 'bn' ? detailsApp.shortDescBn : detailsApp.shortDescEn}
                 </p>
 
-                <ul className="space-y-2 text-xs sm:text-sm text-[#475569] dark:text-slate-300">
+                <ul className="space-y-2 text-xs sm:text-sm text-[#475569] dark:text-[#AAB4C5]">
                   {(lang === 'bn' ? detailsApp.featuresBn : detailsApp.featuresEn).map((feat) => (
                     <li key={feat} className="flex items-start gap-2 leading-snug">
                       <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
@@ -1319,7 +1319,7 @@ export function MobileAppStoreSection({
                         pagePath: '/apps',
                       })
                     }
-                    className="inline-flex items-center gap-1.5 font-bold text-[#0EA5E9] hover:underline"
+                    className="inline-flex items-center gap-1.5 font-bold text-[#FF9000] hover:underline"
                   >
                     <span>
                       {detailsApp.officialStoreLabel === 'Google Play'
@@ -1336,8 +1336,8 @@ export function MobileAppStoreSection({
               </div>
 
               {/* Select Device Package inside Details */}
-              <div className="space-y-2.5 pt-2 border-t border-[#EDF2FA] dark:border-slate-800">
-                <p className="text-xs font-extrabold text-[#172033] dark:text-slate-100">
+              <div className="space-y-2.5 pt-2 border-t border-[#D5E0F2] dark:border-[#263752]">
+                <p className="text-xs font-extrabold text-[#06142F] dark:text-white">
                   {lang === 'bn' ? 'ডিভাইস প্যাকেজ নির্বাচন করুন' : 'Select Device Package'}
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1351,15 +1351,15 @@ export function MobileAppStoreSection({
                         onClick={() => setDetailsPlanId(plan.id)}
                         className={`p-3.5 rounded-2xl border text-left transition-all flex items-center justify-between gap-3 cursor-pointer ${
                           selected
-                            ? 'border-[#FF8500] bg-[#FFF7EE] dark:bg-orange-950/30 ring-2 ring-[#FF8500]/20'
-                            : 'border-[#E2E9F7] dark:border-slate-700 bg-[#F8FAFF] dark:bg-slate-800/70 hover:border-[#FF8500]/50'
+                            ? 'border-[#FF9000] bg-[#FFF7EE] dark:bg-[#FF9000]/15 ring-2 ring-[#FF9000]/20'
+                            : 'border-[#D5E0F2] dark:border-[#263752] bg-[#F8FAFF] dark:bg-[#0B1933] hover:border-[#FF9000]/50'
                         }`}
                       >
                         <div>
-                          <p className="text-sm font-bold text-[#172033] dark:text-slate-100">
+                          <p className="text-sm font-bold text-[#06142F] dark:text-white">
                             {lang === 'bn' ? plan.labelBn : plan.labelEn}
                           </p>
-                          <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-0.5">
+                          <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] mt-0.5">
                             {plan.devices === 1
                               ? lang === 'bn'
                                 ? '১টি Android মোবাইলের জন্য'
@@ -1369,7 +1369,7 @@ export function MobileAppStoreSection({
                                 : 'For 2 Android mobile devices'}
                           </p>
                         </div>
-                        <span className="text-xl font-extrabold font-mono-num tabular-nums text-[#FF8500] shrink-0">
+                        <span className="text-xl font-extrabold font-mono-num tabular-nums text-[#FF9000] shrink-0">
                           ৳{unitPrice}
                         </span>
                       </button>
@@ -1379,15 +1379,15 @@ export function MobileAppStoreSection({
               </div>
 
               {/* App Ratings & Community Reviews */}
-              <div className="space-y-3 pt-3 border-t border-[#EDF2FA] dark:border-slate-800">
-                <p className="text-xs font-extrabold text-[#172033] dark:text-slate-100 flex items-center gap-1.5">
-                  <Star className="w-4 h-4 text-[#FF8500] fill-current" />
+              <div className="space-y-3 pt-3 border-t border-[#D5E0F2] dark:border-[#263752]">
+                <p className="text-xs font-extrabold text-[#06142F] dark:text-white flex items-center gap-1.5">
+                  <Star className="w-4 h-4 text-[#FF9000] fill-current" />
                   <span>{lang === 'bn' ? 'রেটিং ও ইউজার রিভিউ' : 'Ratings & User Reviews'}</span>
                 </p>
 
-                <form onSubmit={handleSubmitAppReview} className="p-3.5 rounded-2xl bg-[#F8FAFF] dark:bg-slate-800/70 border border-[#E2E9F7] dark:border-slate-700 space-y-2.5 text-xs">
+                <form onSubmit={handleSubmitAppReview} className="p-3.5 rounded-2xl bg-[#F8FAFF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] space-y-2.5 text-xs">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-[#172033] dark:text-slate-100">
+                    <span className="font-bold text-[#06142F] dark:text-white">
                       {lang === 'bn' ? 'আপনার রেটিং দিন:' : 'Rate this app:'}
                     </span>
                     <div className="flex items-center gap-1">
@@ -1396,7 +1396,7 @@ export function MobileAppStoreSection({
                           key={star}
                           type="button"
                           onClick={() => setReviewRating(star)}
-                          className={`p-1 cursor-pointer ${star <= reviewRating ? 'text-[#FF8500]' : 'text-slate-300 dark:text-slate-600'}`}
+                          className={`p-1 cursor-pointer ${star <= reviewRating ? 'text-[#FF9000]' : 'text-slate-300 dark:text-[#263752]'}`}
                         >
                           <Star className="w-4 h-4 fill-current" />
                         </button>
@@ -1410,12 +1410,12 @@ export function MobileAppStoreSection({
                       value={reviewComment}
                       onChange={(e) => setReviewComment(e.target.value)}
                       placeholder={lang === 'bn' ? 'এই অ্যাপ সম্পর্কে আপনার মতামত লিখুন...' : 'Write a short review...'}
-                      className="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-[#E2E9F7] dark:border-slate-700 text-xs"
+                      className="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white"
                     />
                     <button
                       type="submit"
                       disabled={reviewBusy}
-                      className="px-4 py-2 rounded-xl dh-orange-gradient text-white font-bold text-xs cursor-pointer disabled:opacity-60"
+                      className="px-4 py-2 rounded-xl dh-accent-gradient text-white font-bold text-xs cursor-pointer disabled:opacity-60"
                     >
                       {reviewBusy ? '...' : lang === 'bn' ? 'পোস্ট করুন' : 'Post Review'}
                     </button>
@@ -1429,7 +1429,7 @@ export function MobileAppStoreSection({
                   const appReviews = appMeta.reviews.filter((r) => r.appId === detailsApp.id);
                   if (appReviews.length === 0) {
                     return (
-                      <p className="text-xs text-[#64748B] dark:text-slate-400">
+                      <p className="text-xs text-[#52627A] dark:text-[#AAB4C5]">
                         {lang === 'bn' ? 'এখনো কোনো রিভিউ নেই — প্রথম রিভিউ দিন!' : 'No reviews yet — be the first to rate this app!'}
                       </p>
                     );
@@ -1439,16 +1439,16 @@ export function MobileAppStoreSection({
                       {appReviews.slice(0, 6).map((rev) => (
                         <div
                           key={rev.id}
-                          className="p-3 rounded-2xl bg-[#F8FAFF] dark:bg-slate-800/60 border border-[#E2E9F7] dark:border-slate-700 space-y-1 text-xs"
+                          className="p-3 rounded-2xl bg-[#F8FAFF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] space-y-1 text-xs"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-bold text-[#172033] dark:text-slate-100">{rev.authorName}</span>
-                            <span className="inline-flex items-center gap-0.5 text-[#FF8500] font-bold">
+                            <span className="font-bold text-[#06142F] dark:text-white">{rev.authorName}</span>
+                            <span className="inline-flex items-center gap-0.5 text-[#FF9000] font-bold">
                               <Star className="w-3 h-3 fill-current" />
                               {rev.rating}/5
                             </span>
                           </div>
-                          <p className="text-[#475569] dark:text-slate-300">{rev.comment}</p>
+                          <p className="text-[#475569] dark:text-[#AAB4C5]">{rev.comment}</p>
                         </div>
                       ))}
                     </div>
@@ -1458,19 +1458,19 @@ export function MobileAppStoreSection({
             </div>
 
             {/* Modal Footer */}
-            <div className="px-5 py-4 border-t border-[#EDF2FA] dark:border-slate-800 bg-[#F8FAFF] dark:bg-slate-900/90 flex items-center justify-between gap-3">
+            <div className="px-5 py-4 border-t border-[#D5E0F2] dark:border-[#263752] bg-[#F8FAFF] dark:bg-[#0B1933] flex items-center justify-between gap-3">
               <div>
-                <span className="block text-[11px] text-[#64748B] dark:text-slate-400">
+                <span className="block text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
                   {lang === 'bn' ? activeDetailsPlan.labelBn : activeDetailsPlan.labelEn}
                 </span>
-                <span className="text-xl font-extrabold font-mono-num tabular-nums text-[#FF8500]">
+                <span className="text-xl font-extrabold font-mono-num tabular-nums text-[#FF9000]">
                   ৳{activeDetailsPrice}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => openOrderModal(detailsApp, detailsPlanId)}
-                className="min-h-[44px] px-6 py-2.5 rounded-xl dh-orange-gradient text-white text-sm font-extrabold inline-flex items-center gap-2 shadow-md hover:opacity-95 cursor-pointer"
+                className="min-h-[44px] px-6 py-2.5 rounded-xl dh-accent-gradient text-white text-sm font-extrabold inline-flex items-center gap-2 shadow-md hover:opacity-95 cursor-pointer"
               >
                 <ShieldCheck className="w-4 h-4" />
                 <span>
@@ -1490,27 +1490,27 @@ export function MobileAppStoreSection({
           role="dialog"
           aria-modal="true"
           aria-label={`Order ${orderApp.name}`}
-          className="fixed inset-0 z-50 bg-[#0F172A]/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5"
+          className="fixed inset-0 z-50 bg-[#06142F]/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5"
           onClick={() => setOrderApp(null)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl border border-[#E2E9F7] dark:border-slate-800 shadow-2xl max-h-[92vh] flex flex-col overflow-hidden"
+            className="w-full max-w-2xl bg-white dark:bg-[#192943] rounded-3xl border border-[#D5E0F2] dark:border-[#263752] shadow-2xl max-h-[92vh] flex flex-col overflow-hidden"
           >
             {/* Header */}
-            <div className="px-5 py-4 border-b border-[#EDF2FA] dark:border-slate-800 bg-[#FFF7EE] dark:bg-slate-800/70 flex items-center justify-between gap-3">
+            <div className="px-5 py-4 border-b border-[#D5E0F2] dark:border-[#263752] bg-[#FFF7EE] dark:bg-[#0B1933] flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <img
                   src={orderApp.iconUrl}
                   alt={orderApp.name}
                   referrerPolicy="no-referrer"
-                  className="w-10 h-10 rounded-xl object-cover border border-[#E2E9F7] dark:border-slate-700 bg-white shrink-0"
+                  className="w-10 h-10 rounded-xl object-cover border border-[#D5E0F2] dark:border-[#263752] bg-white shrink-0"
                 />
                 <div className="min-w-0">
-                  <h3 className="text-base font-extrabold text-[#172033] dark:text-slate-50 truncate">
+                  <h3 className="text-base font-extrabold text-[#06142F] dark:text-white truncate">
                     {lang === 'bn' ? `${orderApp.name} — অর্ডার ফর্ম` : `Order ${orderApp.name}`}
                   </h3>
-                  <p className="text-xs text-[#64748B] dark:text-slate-400 truncate">
+                  <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] truncate">
                     Mobile App Store · Android Only
                   </p>
                 </div>
@@ -1519,7 +1519,7 @@ export function MobileAppStoreSection({
                 type="button"
                 onClick={() => setOrderApp(null)}
                 aria-label="Close order modal"
-                className="p-2 rounded-xl bg-white dark:bg-slate-800 border border-[#E2E9F7] dark:border-slate-700 text-[#64748B] dark:text-slate-300 hover:text-[#172033] dark:hover:text-white cursor-pointer"
+                className="p-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#52627A] dark:text-[#AAB4C5] hover:text-[#06142F] dark:hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1533,24 +1533,24 @@ export function MobileAppStoreSection({
                     <div className="w-14 h-14 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
                       <CheckCircle2 className="w-8 h-8" />
                     </div>
-                    <h4 className="text-xl font-extrabold text-[#172033] dark:text-slate-50">
+                    <h4 className="text-xl font-extrabold text-[#06142F] dark:text-white">
                       {lang === 'bn' ? 'অর্ডার সফলভাবে জমা হয়েছে!' : 'Order Submitted Successfully!'}
                     </h4>
-                    <p className="text-sm font-mono-num font-bold text-[#FF8500]">
+                    <p className="text-sm font-mono-num font-bold text-[#FF9000]">
                       #{completedOrder.orderNumber}
                     </p>
                   </div>
 
                   {/* Full Order Details Summary */}
-                  <div className="rounded-2xl bg-[#F5F8FF] dark:bg-slate-800/80 border border-[#E2E9F7] dark:border-slate-700 p-4 space-y-2.5 text-xs sm:text-sm">
-                    <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#E2E9F7] dark:border-slate-700">
-                      <span className="font-extrabold text-[#172033] dark:text-slate-100">
+                  <div className="rounded-2xl bg-[#F5F8FF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] p-4 space-y-2.5 text-xs sm:text-sm">
+                    <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#D5E0F2] dark:border-[#263752]">
+                      <span className="font-extrabold text-[#06142F] dark:text-white">
                         {lang === 'bn' ? 'সম্পূর্ণ অর্ডার বিবরণ' : 'Complete Order Details'}
                       </span>
                       <button
                         type="button"
                         onClick={handleCopySummary}
-                        className="inline-flex items-center gap-1 text-xs font-bold text-[#FF8500] hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-1 text-xs font-bold text-[#FF9000] hover:underline cursor-pointer"
                       >
                         {copiedSummary ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                         <span>
@@ -1567,49 +1567,49 @@ export function MobileAppStoreSection({
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                       <div className="flex justify-between sm:block">
-                        <span className="text-[#64748B] dark:text-slate-400">
+                        <span className="text-[#52627A] dark:text-[#AAB4C5]">
                           {lang === 'bn' ? 'অ্যাপের নাম' : 'App Name'}
                         </span>
-                        <p className="font-bold text-[#172033] dark:text-slate-100">
+                        <p className="font-bold text-[#06142F] dark:text-white">
                           {completedOrder.appName} (Android)
                         </p>
                       </div>
                       <div className="flex justify-between sm:block">
-                        <span className="text-[#64748B] dark:text-slate-400">
+                        <span className="text-[#52627A] dark:text-[#AAB4C5]">
                           {lang === 'bn' ? 'ডিভাইস প্যাকেজ' : 'Device Package'}
                         </span>
-                        <p className="font-bold text-[#172033] dark:text-slate-100">
+                        <p className="font-bold text-[#06142F] dark:text-white">
                           {completedOrder.deviceLabel} × {completedOrder.quantity}
                         </p>
                       </div>
                       <div className="flex justify-between sm:block">
-                        <span className="text-[#64748B] dark:text-slate-400">
+                        <span className="text-[#52627A] dark:text-[#AAB4C5]">
                           {lang === 'bn' ? 'মোট মূল্য' : 'Total Price'}
                         </span>
-                        <p className="font-extrabold font-mono-num tabular-nums text-[#FF8500]">
+                        <p className="font-extrabold font-mono-num tabular-nums text-[#FF9000]">
                           ৳{completedOrder.totalPriceBdt}
                         </p>
                       </div>
                       <div className="flex justify-between sm:block">
-                        <span className="text-[#64748B] dark:text-slate-400">
+                        <span className="text-[#52627A] dark:text-[#AAB4C5]">
                           {lang === 'bn' ? 'পেমেন্ট মাধ্যম' : 'Payment Method'}
                         </span>
-                        <p className="font-bold uppercase text-[#172033] dark:text-slate-100">
+                        <p className="font-bold uppercase text-[#06142F] dark:text-white">
                           {completedOrder.paymentMethod}
                         </p>
                       </div>
                       {completedOrder.whatsapp && (
                         <div className="flex justify-between sm:block">
-                          <span className="text-[#64748B] dark:text-slate-400">WhatsApp</span>
-                          <p className="font-bold font-mono-num text-[#172033] dark:text-slate-100">
+                          <span className="text-[#52627A] dark:text-[#AAB4C5]">WhatsApp</span>
+                          <p className="font-bold font-mono-num text-[#06142F] dark:text-white">
                             {completedOrder.whatsapp}
                           </p>
                         </div>
                       )}
                       {completedOrder.telegram && (
                         <div className="flex justify-between sm:block">
-                          <span className="text-[#64748B] dark:text-slate-400">Telegram</span>
-                          <p className="font-bold text-[#172033] dark:text-slate-100">
+                          <span className="text-[#52627A] dark:text-[#AAB4C5]">Telegram</span>
+                          <p className="font-bold text-[#06142F] dark:text-white">
                             {completedOrder.telegram}
                           </p>
                         </div>
@@ -1619,7 +1619,7 @@ export function MobileAppStoreSection({
 
                   {/* Direct WhatsApp & Telegram Admin Buttons */}
                   <div className="space-y-2.5">
-                    <p className="text-xs text-center text-[#64748B] dark:text-slate-400">
+                    <p className="text-xs text-center text-[#52627A] dark:text-[#AAB4C5]">
                       {lang === 'bn'
                         ? 'দ্রুত ডেলিভারি ও সাপোর্টের জন্য নিচের WhatsApp বা Telegram বাটনে অর্ডার তথ্য পাঠান:'
                         : 'Send your order summary directly via WhatsApp or Telegram for fastest processing:'}
@@ -1655,7 +1655,7 @@ export function MobileAppStoreSection({
                           setOrderApp(null);
                           onGoToOrders();
                         }}
-                        className="min-h-[42px] px-5 py-2.5 rounded-xl dh-orange-gradient text-white text-xs sm:text-sm font-bold cursor-pointer"
+                        className="min-h-[42px] px-5 py-2.5 rounded-xl dh-accent-gradient text-white text-xs sm:text-sm font-bold cursor-pointer"
                       >
                         {lang === 'bn' ? 'আমার অর্ডার দেখুন' : 'View My Orders'}
                       </button>
@@ -1663,7 +1663,7 @@ export function MobileAppStoreSection({
                     <button
                       type="button"
                       onClick={() => setOrderApp(null)}
-                      className="min-h-[42px] px-5 py-2.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E2E9F7] dark:border-slate-700 text-[#172033] dark:text-slate-100 text-xs sm:text-sm font-bold cursor-pointer"
+                      className="min-h-[42px] px-5 py-2.5 rounded-xl bg-[#F3F6FF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white text-xs sm:text-sm font-bold cursor-pointer"
                     >
                       {lang === 'bn' ? 'বন্ধ করুন' : 'Close'}
                     </button>
@@ -1673,7 +1673,7 @@ export function MobileAppStoreSection({
                 <form onSubmit={handleSubmitMobileAppOrder} className="space-y-5">
                   {/* 1. Device Package Selector (Dynamically Updates Price) */}
                   <div className="space-y-2">
-                    <label className="block text-xs font-extrabold text-[#172033] dark:text-slate-100">
+                    <label className="block text-xs font-extrabold text-[#06142F] dark:text-white">
                       {lang === 'bn' ? '১. ডিভাইস প্যাকেজ সিলেক্ট করুন' : '1. Select Device Package'}
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1687,15 +1687,15 @@ export function MobileAppStoreSection({
                             onClick={() => setOrderPlanId(plan.id)}
                             className={`p-3.5 rounded-2xl border text-left transition-all flex items-center justify-between gap-2 cursor-pointer ${
                               isSelected
-                                ? 'border-[#FF8500] bg-[#FFF7EE] dark:bg-orange-950/35 ring-2 ring-[#FF8500]/20'
-                                : 'border-[#E2E9F7] dark:border-slate-700 bg-[#F8FAFF] dark:bg-slate-800/70 hover:border-[#FF8500]/50'
+                                ? 'border-[#FF9000] bg-[#FFF7EE] dark:bg-[#FF9000]/15 ring-2 ring-[#FF9000]/20'
+                                : 'border-[#D5E0F2] dark:border-[#263752] bg-[#F8FAFF] dark:bg-[#0B1933] hover:border-[#FF9000]/50'
                             }`}
                           >
                             <div>
-                              <p className="text-sm font-bold text-[#172033] dark:text-slate-100">
+                              <p className="text-sm font-bold text-[#06142F] dark:text-white">
                                 {lang === 'bn' ? plan.labelBn : plan.labelEn}
                               </p>
-                              <p className="text-[11px] text-[#64748B] dark:text-slate-400">
+                              <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
                                 {plan.devices === 1
                                   ? lang === 'bn'
                                     ? 'সিঙ্গেল মোবাইল ডিভাইস'
@@ -1705,7 +1705,7 @@ export function MobileAppStoreSection({
                                     : 'Two Android devices'}
                               </p>
                             </div>
-                            <span className="text-lg font-extrabold font-mono-num tabular-nums text-[#FF8500] shrink-0">
+                            <span className="text-lg font-extrabold font-mono-num tabular-nums text-[#FF9000] shrink-0">
                               ৳{unitPrice}
                             </span>
                           </button>
@@ -1714,36 +1714,36 @@ export function MobileAppStoreSection({
                     </div>
 
                     {/* Quantity + Dynamic Order Total Bar */}
-                    <div className="p-3.5 rounded-2xl bg-[#F5F8FF] dark:bg-slate-800/80 border border-[#E2E9F7] dark:border-slate-700 flex items-center justify-between gap-3">
+                    <div className="p-3.5 rounded-2xl bg-[#F5F8FF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5">
-                        <span className="text-xs font-bold text-[#475569] dark:text-slate-300">
+                        <span className="text-xs font-bold text-[#475569] dark:text-[#AAB4C5]">
                           {lang === 'bn' ? 'সংখ্যা:' : 'Qty:'}
                         </span>
-                        <div className="inline-flex items-center gap-2 bg-white dark:bg-slate-900 px-2 py-1 rounded-xl border border-[#E2E9F7] dark:border-slate-700">
+                        <div className="inline-flex items-center gap-2 bg-white dark:bg-[#192943] px-2 py-1 rounded-xl border border-[#D5E0F2] dark:border-[#263752]">
                           <button
                             type="button"
                             onClick={() => setOrderQty((q) => Math.max(1, q - 1))}
-                            className="w-7 h-7 rounded-lg bg-[#F3F6FF] dark:bg-slate-800 font-bold text-[#172033] dark:text-slate-100 cursor-pointer"
+                            className="w-7 h-7 rounded-lg bg-[#F3F6FF] dark:bg-[#0B1933] font-bold text-[#06142F] dark:text-white cursor-pointer"
                           >
                             -
                           </button>
-                          <span className="w-6 text-center text-sm font-bold font-mono-num tabular-nums text-[#172033] dark:text-slate-100">
+                          <span className="w-6 text-center text-sm font-bold font-mono-num tabular-nums text-[#06142F] dark:text-white">
                             {orderQty}
                           </span>
                           <button
                             type="button"
                             onClick={() => setOrderQty((q) => Math.min(10, q + 1))}
-                            className="w-7 h-7 rounded-lg bg-[#F3F6FF] dark:bg-slate-800 font-bold text-[#172033] dark:text-slate-100 cursor-pointer"
+                            className="w-7 h-7 rounded-lg bg-[#F3F6FF] dark:bg-[#0B1933] font-bold text-[#06142F] dark:text-white cursor-pointer"
                           >
                             +
                           </button>
                         </div>
                       </div>
                       <div className="text-right">
-                        <span className="block text-[10px] font-semibold text-[#64748B] dark:text-slate-400">
+                        <span className="block text-[10px] font-semibold text-[#52627A] dark:text-[#AAB4C5]">
                           {lang === 'bn' ? 'মোট প্রদেয় মূল্য' : 'Total Payable'}
                         </span>
-                        <span className="text-xl font-extrabold font-mono-num tabular-nums text-[#FF8500]">
+                        <span className="text-xl font-extrabold font-mono-num tabular-nums text-[#FF9000]">
                           ৳{totalCostBdt}
                         </span>
                       </div>
@@ -1753,12 +1753,12 @@ export function MobileAppStoreSection({
                   {/* 2. Mandatory Contact Info (WhatsApp OR Telegram) */}
                   <div className="space-y-2.5">
                     <div>
-                      <label className="block text-xs font-extrabold text-[#172033] dark:text-slate-100">
+                      <label className="block text-xs font-extrabold text-[#06142F] dark:text-white">
                         {lang === 'bn'
                           ? '২. যোগাযোগের তথ্য (WhatsApp অথবা Telegram — যেকোনো একটি বাধ্যতামূলক)'
                           : '2. Contact Info (WhatsApp OR Telegram — at least one required)'}
                       </label>
-                      <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-0.5">
+                      <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] mt-0.5">
                         {lang === 'bn'
                           ? 'অর্ডার ডেলিভারি ও সহায়তার জন্য আপনার WhatsApp নম্বর অথবা Telegram Username/ID দিন।'
                           : 'Provide your WhatsApp number or Telegram Username/ID so we can coordinate delivery.'}
@@ -1769,7 +1769,7 @@ export function MobileAppStoreSection({
                       <div>
                         <label
                           htmlFor="mapp-whatsapp"
-                          className="block text-xs font-bold text-[#334155] dark:text-slate-200 mb-1"
+                          className="block text-xs font-bold text-[#334155] dark:text-white/90 mb-1"
                         >
                           {lang === 'bn' ? 'WhatsApp নম্বর' : 'WhatsApp Number'}
                         </label>
@@ -1779,14 +1779,14 @@ export function MobileAppStoreSection({
                           value={whatsappInput}
                           onChange={(e) => setWhatsappInput(e.target.value)}
                           placeholder="01XXXXXXXXX"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FF] dark:bg-slate-800 border border-[#E2E9F7] dark:border-slate-700 text-xs sm:text-sm font-mono-num text-[#172033] dark:text-slate-100 focus:outline-none focus:border-[#FF8500]"
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs sm:text-sm font-mono-num text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor="mapp-telegram"
-                          className="block text-xs font-bold text-[#334155] dark:text-slate-200 mb-1"
+                          className="block text-xs font-bold text-[#334155] dark:text-white/90 mb-1"
                         >
                           {lang === 'bn' ? 'Telegram Username / ID' : 'Telegram Username / ID'}
                         </label>
@@ -1796,7 +1796,7 @@ export function MobileAppStoreSection({
                           value={telegramInput}
                           onChange={(e) => setTelegramInput(e.target.value)}
                           placeholder="@username"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FF] dark:bg-slate-800 border border-[#E2E9F7] dark:border-slate-700 text-xs sm:text-sm text-[#172033] dark:text-slate-100 focus:outline-none focus:border-[#FF8500]"
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs sm:text-sm text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
                         />
                       </div>
                     </div>
@@ -1804,7 +1804,7 @@ export function MobileAppStoreSection({
                     <div>
                       <label
                         htmlFor="mapp-note"
-                        className="block text-xs font-bold text-[#334155] dark:text-slate-200 mb-1"
+                        className="block text-xs font-bold text-[#334155] dark:text-white/90 mb-1"
                       >
                         {lang === 'bn' ? 'অতিরিক্ত নোট (ঐচ্ছিক)' : 'Additional Note (Optional)'}
                       </label>
@@ -1818,7 +1818,7 @@ export function MobileAppStoreSection({
                             ? 'মোবাইল মডেল বা কোনো নির্দেশনা থাকলে লিখুন...'
                             : 'Android device model or any note...'
                         }
-                        className="w-full px-3.5 py-2 rounded-xl bg-[#F5F8FF] dark:bg-slate-800 border border-[#E2E9F7] dark:border-slate-700 text-xs text-[#172033] dark:text-slate-100 focus:outline-none focus:border-[#FF8500]"
+                        className="w-full px-3.5 py-2 rounded-xl bg-[#F5F8FF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
                       />
                     </div>
                   </div>
@@ -1826,7 +1826,7 @@ export function MobileAppStoreSection({
                   {/* Login notice if not signed in */}
                   {!user && (
                     <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 flex items-center justify-between gap-3 text-xs">
-                      <span className="font-bold text-[#172033] dark:text-amber-100">
+                      <span className="font-bold text-[#06142F] dark:text-amber-100">
                         {lang === 'bn'
                           ? 'অর্ডার জমা দিতে আগে আপনার DIGITAL HUB অ্যাকাউন্টে লগইন করুন।'
                           : 'Sign in to your DIGITAL HUB account to place and track this order.'}
@@ -1834,7 +1834,7 @@ export function MobileAppStoreSection({
                       <button
                         type="button"
                         onClick={onOpenAuth}
-                        className="px-3.5 py-2 rounded-xl dh-orange-gradient text-white font-bold shrink-0 cursor-pointer"
+                        className="px-3.5 py-2 rounded-xl dh-accent-gradient text-white font-bold shrink-0 cursor-pointer"
                       >
                         {t(lang, 'signIn')}
                       </button>
@@ -1843,7 +1843,7 @@ export function MobileAppStoreSection({
 
                   {/* 3. Payment Method (Wallet or bKash/Nagad/Rocket) */}
                   <div className="space-y-2.5">
-                    <label className="block text-xs font-extrabold text-[#172033] dark:text-slate-100">
+                    <label className="block text-xs font-extrabold text-[#06142F] dark:text-white">
                       {lang === 'bn' ? '৩. পেমেন্ট মেথড সিলেক্ট করুন' : '3. Select Payment Method'}
                     </label>
 
@@ -1852,13 +1852,13 @@ export function MobileAppStoreSection({
                       onClick={() => setPaymentMethod('wallet')}
                       className={`w-full p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                         paymentMethod === 'wallet'
-                          ? 'border-[#FF8500] bg-[#FFF7EE] dark:bg-orange-950/30 ring-2 ring-[#FF8500]/20'
-                          : 'border-[#E2E9F7] dark:border-slate-700 bg-white dark:bg-slate-800/70 hover:border-[#FF8500]/50'
+                          ? 'border-[#FF9000] bg-[#FFF7EE] dark:bg-[#FF9000]/15 ring-2 ring-[#FF9000]/20'
+                          : 'border-[#D5E0F2] dark:border-[#263752] bg-white dark:bg-[#0B1933] hover:border-[#FF9000]/50'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <PaymentProviderLogo method="wallet" compact settings={settings} />
-                        <span className="text-xs font-mono-num tabular-nums font-bold text-[#172033] dark:text-slate-100">
+                        <span className="text-xs font-mono-num tabular-nums font-bold text-[#06142F] dark:text-white">
                           ৳{walletBalance.toFixed(2)}
                         </span>
                       </div>
@@ -1874,12 +1874,12 @@ export function MobileAppStoreSection({
                     />
 
                     {paymentMethod === 'wallet' ? (
-                      <div className="p-3 rounded-xl bg-[#F5F8FF] dark:bg-slate-800/80 border border-[#E2E9F7] dark:border-slate-700 text-xs flex items-center gap-2.5">
-                        <Wallet className="w-4 h-4 text-[#FF8500] shrink-0" />
+                      <div className="p-3 rounded-xl bg-[#F5F8FF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs flex items-center gap-2.5">
+                        <Wallet className="w-4 h-4 text-[#FF9000] shrink-0" />
                         <p
                           className={
                             walletSufficient
-                              ? 'text-[#172033] dark:text-slate-200'
+                              ? 'text-[#06142F] dark:text-white'
                               : 'text-[#DC2626] dark:text-red-400 font-semibold'
                           }
                         >
@@ -1906,7 +1906,7 @@ export function MobileAppStoreSection({
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
-                            <label className="block text-xs font-bold text-[#172033] dark:text-slate-200 mb-1">
+                            <label className="block text-xs font-bold text-[#06142F] dark:text-white/90 mb-1">
                               {t(lang, 'senderNumberLabel')}
                             </label>
                             <input
@@ -1915,11 +1915,11 @@ export function MobileAppStoreSection({
                               value={senderNumber}
                               onChange={(e) => setSenderNumber(e.target.value)}
                               placeholder="01XXXXXXXXX"
-                              className="w-full px-3 py-2.5 rounded-xl bg-[#F5F8FF] dark:bg-slate-800 border border-[#E2E9F7] dark:border-slate-700 text-xs font-mono-num text-[#172033] dark:text-slate-100 focus:outline-none focus:border-[#FF8500]"
+                              className="w-full px-3 py-2.5 rounded-xl bg-[#F5F8FF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs font-mono-num text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
                             />
                           </div>
                           <div>
-                            <label className="block text-xs font-bold text-[#172033] dark:text-slate-200 mb-1">
+                            <label className="block text-xs font-bold text-[#06142F] dark:text-white/90 mb-1">
                               {t(lang, 'txIdLabel')}
                             </label>
                             <input
@@ -1928,7 +1928,7 @@ export function MobileAppStoreSection({
                               value={txId}
                               onChange={(e) => setTxId(e.target.value.toUpperCase())}
                               placeholder="TXN9B72K..."
-                              className="w-full px-3 py-2.5 rounded-xl bg-[#F5F8FF] dark:bg-slate-800 border border-[#E2E9F7] dark:border-slate-700 text-xs font-mono-num uppercase text-[#172033] dark:text-slate-100 focus:outline-none focus:border-[#FF8500]"
+                              className="w-full px-3 py-2.5 rounded-xl bg-[#F5F8FF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs font-mono-num uppercase text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
                             />
                           </div>
                         </div>
@@ -1953,7 +1953,7 @@ export function MobileAppStoreSection({
                   <button
                     type="submit"
                     disabled={submitting || (Boolean(user) && paymentMethod === 'wallet' && !walletSufficient)}
-                    className="w-full min-h-[46px] py-3 rounded-xl dh-orange-gradient text-white font-extrabold text-sm shadow-md hover:opacity-95 disabled:opacity-60 transition-opacity cursor-pointer"
+                    className="w-full min-h-[46px] py-3 rounded-xl dh-accent-gradient text-white font-extrabold text-sm shadow-md hover:opacity-95 disabled:opacity-60 transition-opacity cursor-pointer"
                   >
                     {submitting
                       ? lang === 'bn'

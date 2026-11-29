@@ -75,11 +75,11 @@ export function getPaymentBrandMeta(method: PaymentMethod, customName?: string):
   return {
     nameEn: label,
     nameBn: label,
-    primaryColor: '#FF8500',
-    secondaryColor: '#E56D00',
-    gradient: 'linear-gradient(135deg, #FF9B19 0%, #E56D00 100%)',
-    softBg: '#FFF8F0',
-    borderColor: 'rgba(255, 133, 0, 0.35)',
+    primaryColor: '#FF9000',
+    secondaryColor: '#FFAA24',
+    gradient: 'linear-gradient(135deg, #FF9000 0%, #FFAA24 100%)',
+    softBg: 'rgba(255, 144, 0, 0.14)',
+    borderColor: 'rgba(255, 144, 0, 0.4)',
     defaultLogoPath: '/assets/payments/bkash.svg',
   };
 }
@@ -112,13 +112,13 @@ export function PaymentProviderLogo({ method, compact = false, customLogoUrl, se
           aria-hidden="true"
           className="shrink-0"
         >
-          <rect width="40" height="40" rx="10" fill="#172033" />
-          <rect x="9" y="13" width="22" height="15" rx="3.5" stroke="#FF9B19" strokeWidth="2.2" />
-          <path d="M23 18.5H31V22.5H23C21.9 22.5 21 21.6 21 20.5C21 19.4 21.9 18.5 23 18.5Z" fill="#FF9B19" />
-          <circle cx="23.5" cy="20.5" r="1" fill="#172033" />
+          <rect width="40" height="40" rx="10" fill="#192943" />
+          <rect x="9" y="13" width="22" height="15" rx="3.5" stroke="#FFAA24" strokeWidth="2.2" />
+          <path d="M23 18.5H31V22.5H23C21.9 22.5 21 21.6 21 20.5C21 19.4 21.9 18.5 23 18.5Z" fill="#FF9000" />
+          <circle cx="23.5" cy="20.5" r="1" fill="#06142F" />
         </svg>
         <div className="leading-none">
-          <span className={`font-extrabold tracking-tight text-[#172033] ${compact ? 'text-xs' : 'text-sm'}`}>
+          <span className={`font-extrabold tracking-tight text-slate-900 dark:text-slate-100 ${compact ? 'text-xs' : 'text-sm'}`}>
             Wallet
           </span>
         </div>
@@ -139,7 +139,7 @@ export function PaymentProviderLogo({ method, compact = false, customLogoUrl, se
   return (
     <div className="inline-flex items-center gap-2 select-none min-w-0">
       <div
-        className={`shrink-0 rounded-xl bg-white border border-[#E6ECFA] shadow-2xs flex items-center justify-center overflow-hidden ${
+        className={`shrink-0 rounded-xl bg-white border border-slate-200 dark:border-[#263752] shadow-2xs flex items-center justify-center overflow-hidden ${
           compact ? 'h-8 px-1.5 min-w-[54px]' : 'h-10 px-2 min-w-[74px]'
         }`}
       >
@@ -160,7 +160,7 @@ export function PaymentProviderLogo({ method, compact = false, customLogoUrl, se
           <span className="font-extrabold tracking-tight text-sm block" style={{ color: meta.primaryColor }}>
             {meta.nameEn}
           </span>
-          <span className="block text-[10px] font-semibold text-[#777777] mt-0.5">{accountType}</span>
+          <span className="block text-[10px] font-semibold text-slate-500 dark:text-[#AAB4C5] mt-0.5">{accountType}</span>
         </div>
       )}
     </div>
@@ -293,9 +293,9 @@ export function ServiceBrandLogo({
   const [failedSrc, setFailedSrc] = useState<string>('');
   const key = (brandKey || '').toLowerCase();
   const meta = BRAND_META[key] || {
-    bg: '#172033',
-    bgEnd: '#23314d',
-    accent: '#FF8500',
+    bg: '#0B1933',
+    bgEnd: '#192943',
+    accent: '#FF9000',
     label: 'DIGITAL HUB',
     sublabel: 'Verified Service',
     abbr: 'DH',
@@ -324,8 +324,8 @@ export function ServiceBrandLogo({
         style={{ width: size, height: size }}
         className={`shrink-0 rounded-xl overflow-hidden shadow-md flex items-center justify-center ${
           isFullTile
-            ? 'border border-white/25 bg-[#172033]'
-            : 'bg-white border border-[#E6ECFA] p-1.5'
+            ? 'border border-white/25 bg-[#192943]'
+            : 'bg-white border border-[#263752] p-1.5'
         }`}
       >
         <img
@@ -1135,7 +1135,7 @@ export function ProductVisualArtwork({
 
   if (hasCustomImage) {
     return (
-      <div className="relative w-full h-full overflow-hidden bg-[#172033]">
+      <div className="relative w-full h-full overflow-hidden bg-[#192943]">
         <img
           src={imgSrc}
           alt={title}
@@ -1148,7 +1148,7 @@ export function ProductVisualArtwork({
           decoding="async"
         />
         {!isGeneratedProductCard && (
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/85 via-[#0F172A]/25 to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#06142F]/85 via-[#06142F]/25 to-transparent pointer-events-none" />
         )}
         {(!isGeneratedProductCard || Boolean(product.customLogoUrl)) &&
           (product.brandKey || product.customLogoUrl) &&
@@ -1171,7 +1171,7 @@ export function ProductVisualArtwork({
       style={{
         background: meta
           ? `linear-gradient(135deg, ${meta.bg} 0%, ${meta.bgEnd} 100%)`
-          : 'linear-gradient(135deg, #172033 0%, #23314d 100%)',
+          : 'linear-gradient(135deg, #06142F 0%, #192943 100%)',
       }}
     >
       <img
@@ -1189,12 +1189,12 @@ export function ProductVisualArtwork({
         className="absolute inset-0 pointer-events-none"
         style={{
           background: meta
-            ? `radial-gradient(circle at 22% 30%, ${meta.accent}35 0%, transparent 62%), linear-gradient(180deg, rgba(15,23,42,0.18) 0%, ${meta.bg}D8 72%, ${meta.bg}F5 100%)`
-            : 'linear-gradient(180deg, rgba(15,23,42,0.22) 0%, rgba(23,32,51,0.92) 100%)',
+            ? `radial-gradient(circle at 22% 30%, ${meta.accent}35 0%, transparent 62%), linear-gradient(180deg, rgba(6,20,47,0.18) 0%, ${meta.bg}D8 72%, ${meta.bg}F5 100%)`
+            : 'linear-gradient(180deg, rgba(6,20,47,0.22) 0%, rgba(25,41,67,0.92) 100%)',
         }}
       />
 
-      <ProductSceneAccent product={product} accent={meta?.accent || '#FF8500'} />
+      <ProductSceneAccent product={product} accent={meta?.accent || '#FF9000'} />
 
       {variant === 'banner' ? (
         <div className="relative z-10 w-full h-full flex items-end justify-between p-4 sm:p-6">
@@ -1209,7 +1209,7 @@ export function ProductVisualArtwork({
             <div className="min-w-0">
               <p
                 className="text-[11px] font-extrabold uppercase tracking-wider truncate"
-                style={{ color: meta?.accent || '#FF9B19' }}
+                style={{ color: meta?.accent || '#FFAA24' }}
               >
                 {subLabel}
               </p>
@@ -1236,7 +1236,7 @@ export function ProductVisualArtwork({
               className={`font-extrabold tracking-wide uppercase truncate drop-shadow-sm ${
                 variant === 'hero' ? 'text-xs' : 'text-[10px]'
               }`}
-              style={{ color: meta?.accent || '#FF9B19' }}
+              style={{ color: meta?.accent || '#FFAA24' }}
             >
               {subLabel}
             </p>

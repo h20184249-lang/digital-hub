@@ -121,7 +121,7 @@ export function FloatingSupportWidget({ lang, settings }: FloatingSupportWidgetP
               title={item.label}
               className="group flex items-center gap-2 focus:outline-none"
             >
-              <span className="px-2.5 py-1 rounded-lg bg-[#172033]/95 dark:bg-slate-900/95 text-white text-[11px] font-bold shadow-md border border-white/10 whitespace-nowrap">
+              <span className="px-2.5 py-1 rounded-lg bg-[#0B1933]/95 dark:bg-[#192943]/95 text-white text-[11px] font-bold shadow-md border border-[#263752] whitespace-nowrap">
                 {item.label}
               </span>
               <span
@@ -149,10 +149,10 @@ export function FloatingSupportWidget({ lang, settings }: FloatingSupportWidgetP
               : 'Customer Support (Messenger, WhatsApp, Telegram)'
         }
         title={lang === 'bn' ? 'কাস্টমার সাপোর্ট' : 'Customer Support'}
-        className={`w-11 h-11 rounded-full shadow-[0_8px_22px_rgba(23,32,51,0.28)] border-2 flex items-center justify-center transition-[transform,background-color,border-color] duration-200 active:scale-95 cursor-pointer ${
+        className={`w-11 h-11 rounded-full shadow-[0_8px_22px_rgba(6,20,47,0.35)] border-2 flex items-center justify-center transition-[transform,background-color,border-color] duration-200 active:scale-95 cursor-pointer ${
           open
-            ? 'bg-[#FF8500] border-white text-white rotate-90'
-            : 'bg-[#172033] border-[#FF8500] text-white hover:bg-[#FF8500] hover:border-white'
+            ? 'bg-[#FF9000] border-white text-white rotate-90'
+            : 'bg-[#0B1933] border-[#FF9000] text-white hover:bg-[#FF9000] hover:border-white'
         }`}
       >
         {open ? <X className="w-5 h-5" /> : <Headphones className="w-5 h-5" />}

@@ -69,6 +69,47 @@ export function normalizeBangladeshPhone(raw: unknown): string | null {
   return null;
 }
 
+export function normalizeInternationalPhone(raw: unknown, defaultDialCode = '+880'): string | null {
+  if (typeof raw !== 'string') return null;
+  const ascii = raw.replace(/[০-৯]/g, (d) => BENGALI_DIGITS_MAP[d] || d);
+  let cleaned = ascii.replace(/[\s\-().]/g, '').trim();
+  if (!cleaned) return null;
+
+  if (cleaned.startsWith('00')) {
+    cleaned = `+${cleaned.slice(2)}`;
+  }
+
+  const dial = typeof defaultDialCode === 'string' && defaultDialCode.startsWith('+')
+    ? defaultDialCode.replace(/[^\d+]/g, '')
+    : '+880';
+
+  if (dial === '+880' && !cleaned.startsWith('+')) {
+    const bd = normalizeBangladeshPhone(cleaned);
+    if (bd) return bd;
+  }
+
+  if (cleaned.startsWith('+880')) {
+    return normalizeBangladeshPhone(cleaned);
+  }
+
+  if (cleaned.startsWith('+')) {
+    return /^\+[1-9]\d{6,14}$/.test(cleaned) ? cleaned : null;
+  }
+
+  const localDigits = cleaned.replace(/^0+/, '').replace(/\D/g, '');
+  if (!localDigits) return null;
+
+  // If user already included dial digits without '+'
+  const dialDigits = dial.replace(/\D/g, '');
+  const fullDigits = cleaned.replace(/\D/g, '');
+  if (dialDigits && fullDigits.startsWith(dialDigits) && fullDigits.length >= 8 && fullDigits.length <= 15) {
+    return `+${fullDigits}`;
+  }
+
+  const combined = `${dial}${localDigits}`;
+  return /^\+[1-9]\d{6,14}$/.test(combined) ? combined : null;
+}
+
 const EMAIL_VALIDATION_REGEX =
   /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
 

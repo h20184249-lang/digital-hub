@@ -113,7 +113,7 @@ export function MobileAppDownloadCard({ lang, siteName }: MobileAppDownloadCardP
     <>
       <section aria-label="Download Our Mobile App">
         {isInstalled ? (
-          <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-emerald-50/90 via-white to-emerald-50/60 dark:from-emerald-950/30 dark:via-slate-900 dark:to-slate-900 border border-emerald-200/80 dark:border-emerald-800/60 shadow-[0_6px_22px_rgba(16,185,129,0.08)] dark:shadow-[0_6px_24px_rgba(0,0,0,0.35)] p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+          <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-emerald-50/90 via-white to-emerald-50/60 dark:from-emerald-950/30 dark:via-[#192943] dark:to-[#192943] border border-emerald-200/80 dark:border-emerald-800/60 shadow-[0_6px_22px_rgba(16,185,129,0.08)] dark:shadow-[0_6px_24px_rgba(0,0,0,0.35)] p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
             <div className="flex items-center gap-3.5 min-w-0">
               <div className="w-12 h-12 sm:w-13 sm:h-13 rounded-2xl bg-emerald-100 dark:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-700/60 flex items-center justify-center shrink-0 text-emerald-600 dark:text-emerald-400">
                 <CheckCircle2 className="w-6 h-6" />
@@ -150,19 +150,19 @@ export function MobileAppDownloadCard({ lang, siteName }: MobileAppDownloadCardP
             )}
           </div>
         ) : (
-          <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-white via-[#F8FAFF] to-[#FFF7ED] dark:from-slate-900 dark:via-slate-900 dark:to-slate-800/95 border border-[#DCE5F7] dark:border-slate-700/80 shadow-[0_8px_28px_rgba(23,32,51,0.06)] dark:shadow-[0_8px_28px_rgba(0,0,0,0.4)] p-4 sm:px-6 sm:py-5 transition-all hover:border-[#FF8500]/45 hover:shadow-[0_12px_32px_rgba(255,133,0,0.10)]">
+          <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-white via-[#F5F8FD] to-[#FFF7EE] dark:from-[#192943] dark:via-[#192943] dark:to-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] shadow-[0_8px_28px_rgba(6,20,47,0.06)] dark:shadow-[0_8px_28px_rgba(0,0,0,0.4)] p-4 sm:px-6 sm:py-5 transition-all hover:border-[#FF9000]/45 hover:shadow-[0_12px_32px_rgba(255,144,0,0.10)]">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
                 {/* Google Play Store–style Icon Badge */}
-                <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-white dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 shadow-sm flex items-center justify-center shrink-0">
+                <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-white dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] shadow-sm flex items-center justify-center shrink-0">
                   <PlayStoreIcon />
                 </div>
 
                 <div className="min-w-0">
-                  <h2 className="text-base sm:text-lg font-extrabold text-[#172033] dark:text-slate-50 tracking-tight leading-snug">
+                  <h2 className="text-base sm:text-lg font-extrabold text-[#06142F] dark:text-white tracking-tight leading-snug">
                     Download Our Mobile App
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#5C6B84] dark:text-slate-400 mt-0.5 leading-snug">
+                  <p className="text-xs sm:text-sm text-[#5C6B84] dark:text-[#AAB4C5] mt-0.5 leading-snug">
                     {lang === 'bn'
                       ? `${appTitle}-এর দ্রুত, নিরাপদ ও ফুল-স্ক্রিন মোবাইল অ্যাপ ইনস্টল করুন`
                       : `Get fast, full-screen access to ${appTitle} right from your home screen`}
@@ -174,7 +174,7 @@ export function MobileAppDownloadCard({ lang, siteName }: MobileAppDownloadCardP
                 type="button"
                 onClick={handleInstallClick}
                 disabled={isInstalling}
-                className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl sm:rounded-2xl dh-orange-gradient hover:opacity-95 active:scale-[0.99] disabled:opacity-60 text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-[0_6px_18px_rgba(255,133,0,0.28)] transition-all cursor-pointer shrink-0"
+                className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl sm:rounded-2xl dh-accent-gradient hover:opacity-95 active:scale-[0.99] disabled:opacity-60 text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-[0_6px_18px_rgba(255,144,0,0.28)] transition-all cursor-pointer shrink-0"
               >
                 <span>
                   {isInstalling
@@ -193,29 +193,29 @@ export function MobileAppDownloadCard({ lang, siteName }: MobileAppDownloadCardP
       {/* Platform-Aware Manual Install Guide Modal (Android Chrome & iPhone Safari) */}
       {guideOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0F172A]/60 backdrop-blur-xs p-3 sm:p-4"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#06142F]/70 backdrop-blur-xs p-3 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="pwa-install-guide-title"
           onClick={() => setGuideOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-700 shadow-2xl overflow-hidden"
+            className="w-full max-w-md rounded-3xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-5 pt-5 pb-4 border-b border-[#E6ECFA] dark:border-slate-800 flex items-center justify-between gap-3">
+            <div className="px-5 pt-5 pb-4 border-b border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-center shrink-0">
                   <PlayStoreIcon />
                 </div>
                 <div className="min-w-0">
                   <h3
                     id="pwa-install-guide-title"
-                    className="text-base font-extrabold text-[#172033] dark:text-slate-100 truncate"
+                    className="text-base font-extrabold text-[#06142F] dark:text-white truncate"
                   >
                     {lang === 'bn' ? 'মোবাইল অ্যাপ ইনস্টল নির্দেশনা' : 'How to Install Mobile App'}
                   </h3>
-                  <p className="text-xs text-[#64748B] dark:text-slate-400">
+                  <p className="text-xs text-[#64748B] dark:text-[#AAB4C5]">
                     {appTitle} • Instant App
                   </p>
                 </div>
@@ -224,7 +224,7 @@ export function MobileAppDownloadCard({ lang, siteName }: MobileAppDownloadCardP
                 type="button"
                 onClick={() => setGuideOpen(false)}
                 aria-label="Close"
-                className="w-8 h-8 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 text-[#64748B] dark:text-slate-300 hover:text-[#172033] dark:hover:text-white flex items-center justify-center shrink-0 cursor-pointer"
+                className="w-8 h-8 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] text-[#64748B] dark:text-[#AAB4C5] hover:text-[#06142F] dark:hover:text-white flex items-center justify-center shrink-0 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -232,14 +232,14 @@ export function MobileAppDownloadCard({ lang, siteName }: MobileAppDownloadCardP
 
             <div className="p-5 space-y-4">
               {/* Platform Tabs */}
-              <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-[#F3F6FF] dark:bg-slate-800">
+              <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933]">
                 <button
                   type="button"
                   onClick={() => setGuideTab('android')}
                   className={`py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     guideTab === 'android'
-                      ? 'bg-white dark:bg-slate-900 text-[#172033] dark:text-white shadow-xs'
-                      : 'text-[#64748B] dark:text-slate-400'
+                      ? 'bg-white dark:bg-[#192943] text-[#06142F] dark:text-white shadow-xs'
+                      : 'text-[#64748B] dark:text-[#AAB4C5]'
                   }`}
                 >
                   Android (Chrome)
@@ -249,8 +249,8 @@ export function MobileAppDownloadCard({ lang, siteName }: MobileAppDownloadCardP
                   onClick={() => setGuideTab('ios')}
                   className={`py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     guideTab === 'ios'
-                      ? 'bg-white dark:bg-slate-900 text-[#172033] dark:text-white shadow-xs'
-                      : 'text-[#64748B] dark:text-slate-400'
+                      ? 'bg-white dark:bg-[#192943] text-[#06142F] dark:text-white shadow-xs'
+                      : 'text-[#64748B] dark:text-[#AAB4C5]'
                   }`}
                 >
                   iPhone / iPad (Safari)
@@ -259,49 +259,49 @@ export function MobileAppDownloadCard({ lang, siteName }: MobileAppDownloadCardP
 
               {guideTab === 'android' ? (
                 <div className="space-y-3">
-                  <p className="text-xs text-[#5C6B84] dark:text-slate-300 leading-relaxed">
+                  <p className="text-xs text-[#5C6B84] dark:text-[#AAB4C5] leading-relaxed">
                     {lang === 'bn'
                       ? 'Android Chrome ব্রাউজারে মাত্র ৩টি সহজ ধাপে অ্যাপটি ইনস্টল করুন:'
                       : 'Follow these 3 quick steps in Android Chrome to install the app:'}
                   </p>
                   <ol className="space-y-2.5 text-xs sm:text-sm">
-                    <li className="flex items-start gap-3 p-3 rounded-2xl bg-[#F8FAFF] dark:bg-slate-800/70 border border-[#E6ECFA] dark:border-slate-700/70">
-                      <span className="w-6 h-6 rounded-full dh-orange-gradient text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+                    <li className="flex items-start gap-3 p-3 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752]">
+                      <span className="w-6 h-6 rounded-full dh-accent-gradient text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
                         1
                       </span>
-                      <div className="text-[#172033] dark:text-slate-100 leading-snug">
+                      <div className="text-[#06142F] dark:text-white leading-snug">
                         <p className="font-bold flex items-center gap-1 flex-wrap">
                           <span>Chrome-এর উপরের ৩ ডট মেনু</span>
-                          <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-700">
-                            <MoreVertical className="w-3.5 h-3.5 text-[#FF8500]" />
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752]">
+                            <MoreVertical className="w-3.5 h-3.5 text-[#FF9000]" />
                           </span>
                           <span>চাপুন</span>
                         </p>
-                        <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-0.5">
+                        <p className="text-[11px] text-[#64748B] dark:text-[#AAB4C5] mt-0.5">
                           Tap the 3-dot menu (⋮) in the top-right corner of Chrome.
                         </p>
                       </div>
                     </li>
-                    <li className="flex items-start gap-3 p-3 rounded-2xl bg-[#F8FAFF] dark:bg-slate-800/70 border border-[#E6ECFA] dark:border-slate-700/70">
-                      <span className="w-6 h-6 rounded-full dh-orange-gradient text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+                    <li className="flex items-start gap-3 p-3 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752]">
+                      <span className="w-6 h-6 rounded-full dh-accent-gradient text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
                         2
                       </span>
-                      <div className="text-[#172033] dark:text-slate-100 leading-snug">
+                      <div className="text-[#06142F] dark:text-white leading-snug">
                         <p className="font-bold">
                           &ldquo;Add to Home Screen&rdquo; অথবা &ldquo;Install App&rdquo; সিলেক্ট করুন
                         </p>
-                        <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-0.5">
+                        <p className="text-[11px] text-[#64748B] dark:text-[#AAB4C5] mt-0.5">
                           Tap &ldquo;Add to Home Screen&rdquo; or &ldquo;Install App&rdquo;.
                         </p>
                       </div>
                     </li>
-                    <li className="flex items-start gap-3 p-3 rounded-2xl bg-[#F8FAFF] dark:bg-slate-800/70 border border-[#E6ECFA] dark:border-slate-700/70">
-                      <span className="w-6 h-6 rounded-full dh-orange-gradient text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+                    <li className="flex items-start gap-3 p-3 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752]">
+                      <span className="w-6 h-6 rounded-full dh-accent-gradient text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
                         3
                       </span>
-                      <div className="text-[#172033] dark:text-slate-100 leading-snug">
+                      <div className="text-[#06142F] dark:text-white leading-snug">
                         <p className="font-bold">&ldquo;Install&rdquo; বাটনে চাপ দিন</p>
-                        <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-0.5">
+                        <p className="text-[11px] text-[#64748B] dark:text-[#AAB4C5] mt-0.5">
                           Confirm by tapping &ldquo;Install&rdquo; — {appTitle} will appear on your home screen.
                         </p>
                       </div>
@@ -310,46 +310,46 @@ export function MobileAppDownloadCard({ lang, siteName }: MobileAppDownloadCardP
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <p className="text-xs text-[#5C6B84] dark:text-slate-300 leading-relaxed">
+                  <p className="text-xs text-[#5C6B84] dark:text-[#AAB4C5] leading-relaxed">
                     {lang === 'bn'
                       ? 'iPhone বা iPad-এ Safari ব্রাউজার থেকে অ্যাপটি ইনস্টল করুন:'
                       : 'Install on your iPhone or iPad directly from Safari:'}
                   </p>
                   <ol className="space-y-2.5 text-xs sm:text-sm">
-                    <li className="flex items-start gap-3 p-3 rounded-2xl bg-[#F8FAFF] dark:bg-slate-800/70 border border-[#E6ECFA] dark:border-slate-700/70">
-                      <span className="w-6 h-6 rounded-full dh-orange-gradient text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+                    <li className="flex items-start gap-3 p-3 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752]">
+                      <span className="w-6 h-6 rounded-full dh-accent-gradient text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
                         1
                       </span>
-                      <div className="text-[#172033] dark:text-slate-100 leading-snug">
+                      <div className="text-[#06142F] dark:text-white leading-snug">
                         <p className="font-bold flex items-center gap-1.5 flex-wrap">
                           <span>Safari ব্রাউজারের নিচের Share বাটনে চাপুন</span>
-                          <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-700">
-                            <Share className="w-3.5 h-3.5 text-[#007AFF]" />
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752]">
+                            <Share className="w-3.5 h-3.5 text-[#FF9000]" />
                           </span>
                         </p>
-                        <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-0.5">
+                        <p className="text-[11px] text-[#64748B] dark:text-[#AAB4C5] mt-0.5">
                           Open this page in Safari and tap the Share button.
                         </p>
                       </div>
                     </li>
-                    <li className="flex items-start gap-3 p-3 rounded-2xl bg-[#F8FAFF] dark:bg-slate-800/70 border border-[#E6ECFA] dark:border-slate-700/70">
-                      <span className="w-6 h-6 rounded-full dh-orange-gradient text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+                    <li className="flex items-start gap-3 p-3 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752]">
+                      <span className="w-6 h-6 rounded-full dh-accent-gradient text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
                         2
                       </span>
-                      <div className="text-[#172033] dark:text-slate-100 leading-snug">
+                      <div className="text-[#06142F] dark:text-white leading-snug">
                         <p className="font-bold">&ldquo;Add to Home Screen&rdquo; অপশনে চাপ দিন</p>
-                        <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-0.5">
+                        <p className="text-[11px] text-[#64748B] dark:text-[#AAB4C5] mt-0.5">
                           Scroll down and tap &ldquo;Add to Home Screen&rdquo;.
                         </p>
                       </div>
                     </li>
-                    <li className="flex items-start gap-3 p-3 rounded-2xl bg-[#F8FAFF] dark:bg-slate-800/70 border border-[#E6ECFA] dark:border-slate-700/70">
-                      <span className="w-6 h-6 rounded-full dh-orange-gradient text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+                    <li className="flex items-start gap-3 p-3 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752]">
+                      <span className="w-6 h-6 rounded-full dh-accent-gradient text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
                         3
                       </span>
-                      <div className="text-[#172033] dark:text-slate-100 leading-snug">
+                      <div className="text-[#06142F] dark:text-white leading-snug">
                         <p className="font-bold">উপরের ডানদিকে &ldquo;Add&rdquo; চাপুন</p>
-                        <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-0.5">
+                        <p className="text-[11px] text-[#64748B] dark:text-[#AAB4C5] mt-0.5">
                           Tap &ldquo;Add&rdquo; to launch {appTitle} full-screen from your Home Screen.
                         </p>
                       </div>
@@ -361,7 +361,7 @@ export function MobileAppDownloadCard({ lang, siteName }: MobileAppDownloadCardP
               <button
                 type="button"
                 onClick={() => setGuideOpen(false)}
-                className="w-full py-2.5 rounded-xl dh-orange-gradient text-white text-sm font-bold shadow-sm hover:opacity-95 transition-opacity cursor-pointer"
+                className="w-full py-2.5 rounded-xl dh-accent-gradient text-white text-sm font-bold shadow-sm hover:opacity-95 transition-opacity cursor-pointer"
               >
                 {lang === 'bn' ? 'বুঝেছি' : 'Got It'}
               </button>

@@ -38,6 +38,33 @@ export function normalizeBangladeshPhoneClient(raw: string): string | null {
   return null;
 }
 
+export function normalizePhoneForCountryClient(raw: string, dialCode = '+880'): string | null {
+  if (typeof raw !== 'string') return null;
+  const ascii = raw.replace(/[০-৯]/g, (d) => BENGALI_DIGITS[d] || d);
+  let cleaned = ascii.replace(/[\s\-().]/g, '').trim();
+  if (!cleaned) return null;
+  if (cleaned.startsWith('00')) cleaned = `+${cleaned.slice(2)}`;
+  const dial = dialCode.startsWith('+') ? dialCode.replace(/[^\d+]/g, '') : '+880';
+  if (dial === '+880' && !cleaned.startsWith('+')) {
+    return normalizeBangladeshPhoneClient(cleaned);
+  }
+  if (cleaned.startsWith('+880')) {
+    return normalizeBangladeshPhoneClient(cleaned);
+  }
+  if (cleaned.startsWith('+')) {
+    return /^\+[1-9]\d{6,14}$/.test(cleaned) ? cleaned : null;
+  }
+  const localDigits = cleaned.replace(/^0+/, '').replace(/\D/g, '');
+  if (!localDigits) return null;
+  const dialDigits = dial.replace(/\D/g, '');
+  const fullDigits = cleaned.replace(/\D/g, '');
+  if (dialDigits && fullDigits.startsWith(dialDigits) && fullDigits.length >= 8 && fullDigits.length <= 15) {
+    return `+${fullDigits}`;
+  }
+  const combined = `${dial}${localDigits}`;
+  return /^\+[1-9]\d{6,14}$/.test(combined) ? combined : null;
+}
+
 const CLIENT_EMAIL_REGEX =
   /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
 
@@ -109,6 +136,8 @@ export async function registerWithPhone(input: {
   confirmPassword: string;
   referralCode?: string;
   language?: Language;
+  countryCode?: string;
+  preferredCurrency?: string;
 }): Promise<RegisterAuthResult> {
   return postAuthJson<RegisterAuthResult>('/api/auth/register', {
     authMethod: 'phone',
@@ -118,6 +147,8 @@ export async function registerWithPhone(input: {
     confirmPassword: input.confirmPassword,
     referralCode: (input.referralCode || '').trim(),
     language: input.language || 'bn',
+    ...(input.countryCode ? { countryCode: input.countryCode } : {}),
+    ...(input.preferredCurrency ? { preferredCurrency: input.preferredCurrency } : {}),
   });
 }
 
@@ -128,6 +159,8 @@ export async function registerWithEmail(input: {
   confirmPassword: string;
   referralCode?: string;
   language?: Language;
+  countryCode?: string;
+  preferredCurrency?: string;
 }): Promise<RegisterAuthResult> {
   return postAuthJson<RegisterAuthResult>('/api/auth/register', {
     authMethod: 'email',
@@ -137,6 +170,8 @@ export async function registerWithEmail(input: {
     confirmPassword: input.confirmPassword,
     referralCode: (input.referralCode || '').trim(),
     language: input.language || 'bn',
+    ...(input.countryCode ? { countryCode: input.countryCode } : {}),
+    ...(input.preferredCurrency ? { preferredCurrency: input.preferredCurrency } : {}),
   });
 }
 
@@ -151,11 +186,13 @@ export type LoginPhoneResult = LoginAuthResult;
 export async function loginWithPhone(input: {
   phone: string;
   password: string;
+  countryCode?: string;
 }): Promise<LoginAuthResult> {
   return postAuthJson<LoginAuthResult>('/api/auth/login', {
     authMethod: 'phone',
     phone: input.phone.trim(),
     password: input.password,
+    ...(input.countryCode ? { countryCode: input.countryCode } : {}),
   });
 }
 

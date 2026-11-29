@@ -678,11 +678,11 @@ export function ActiveAdSessionStatusPanel({
         : 20;
 
   return (
-    <div className="rounded-2xl border border-[#FF8500]/45 bg-[#FFF9F2] dark:bg-slate-900 p-4 space-y-3 shadow-sm">
+    <div className="rounded-2xl border border-[#FF9000]/45 bg-[#FFF9F2] dark:bg-[#192943] p-4 space-y-3 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="px-2 py-0.5 rounded-md bg-[#172033] text-white text-[10px] font-mono-num font-bold">
+            <span className="px-2 py-0.5 rounded-md bg-[#06142F] text-white text-[10px] font-mono-num font-bold">
               {step.unitId}
             </span>
             <span
@@ -691,19 +691,19 @@ export function ActiveAdSessionStatusPanel({
                   ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
                   : step.phase === 'failed'
                     ? 'bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300'
-                    : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
+                    : 'bg-amber-100 dark:bg-[#FF9000]/20 text-amber-800 dark:text-[#FFAA24]'
               }`}
             >
               {statusLabel}
             </span>
           </div>
-          <p className="text-xs sm:text-sm font-extrabold text-[#172033] dark:text-slate-100 truncate mt-1">
-            {title} · <span className="font-mono-num text-[#777777] dark:text-slate-400">{step.provider}</span>
+          <p className="text-xs sm:text-sm font-extrabold text-[#06142F] dark:text-white truncate mt-1">
+            {title} · <span className="font-mono-num text-[#52627A] dark:text-[#AAB4C5]">{step.provider}</span>
           </p>
         </div>
 
         {step.phase === 'counting' && (
-          <span className="px-3 py-1 rounded-xl dh-orange-gradient text-white text-xs font-extrabold font-mono-num inline-flex items-center gap-1 shrink-0">
+          <span className="px-3 py-1 rounded-xl dh-accent-gradient text-white text-xs font-extrabold font-mono-num inline-flex items-center gap-1 shrink-0">
             <Clock className="w-3.5 h-3.5" />
             {secondsLeft}s
           </span>
@@ -711,14 +711,14 @@ export function ActiveAdSessionStatusPanel({
       </div>
 
       {/* Smooth Progress Bar */}
-      <div className="h-1.5 w-full rounded-full bg-[#E6ECFA] dark:bg-slate-800 overflow-hidden">
+      <div className="h-1.5 w-full rounded-full bg-[#D5E0F2] dark:bg-[#0B1933] overflow-hidden">
         <div
           className={`h-full transition-[width] duration-300 ${
             step.phase === 'credited'
               ? 'bg-emerald-500'
               : step.phase === 'failed'
                 ? 'bg-red-500'
-                : 'bg-[#FF8500]'
+                : 'bg-[#FF9000]'
           }`}
           style={{ width: `${progressPct}%` }}
         />
@@ -726,7 +726,7 @@ export function ActiveAdSessionStatusPanel({
 
       {step.phase === 'opened' && (
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <p className="text-[#555555] dark:text-slate-300">
+          <p className="text-[#555555] dark:text-[#AAB4C5]">
             {lang === 'bn'
               ? 'নতুন ট্যাবে বিজ্ঞাপনটি দেখে এই পেজে ফিরে এলেই ৫ সেকেন্ডের কাউন্টডাউন শুরু হবে।'
               : 'View the ad in the new tab and return here to start the 5-second countdown.'}
@@ -735,7 +735,7 @@ export function ActiveAdSessionStatusPanel({
             <button
               type="button"
               onClick={onStartCountdown}
-              className="px-3.5 py-2 rounded-xl dh-orange-gradient text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2 rounded-xl dh-accent-gradient text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Clock className="w-3.5 h-3.5" />
               <span>{lang === 'bn' ? '৫ সেকেন্ড কাউন্টডাউন শুরু করুন' : 'Start 5s Countdown'}</span>
@@ -743,7 +743,7 @@ export function ActiveAdSessionStatusPanel({
             <button
               type="button"
               onClick={onResetStep}
-              className="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-[#172033] dark:text-slate-200 font-bold text-xs"
+              className="px-3 py-2 rounded-xl bg-white dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white font-bold text-xs"
             >
               {lang === 'bn' ? 'বাতিল' : 'Cancel'}
             </button>
@@ -752,7 +752,7 @@ export function ActiveAdSessionStatusPanel({
       )}
 
       {step.phase === 'counting' && (
-        <p className="text-xs font-semibold text-[#172033] dark:text-slate-200">
+        <p className="text-xs font-semibold text-[#06142F] dark:text-white">
           {step.rewardApproved
             ? lang === 'bn'
               ? `অনুগ্রহ করে ${secondsLeft} সেকেন্ড অপেক্ষা করুন — শেষ হলেই Claim Coins বাটন আসবে।`
@@ -765,7 +765,7 @@ export function ActiveAdSessionStatusPanel({
 
       {step.phase === 'ready_to_claim' && (
         <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <p className="text-xs text-[#555555] dark:text-slate-300">
+          <p className="text-xs text-[#555555] dark:text-[#AAB4C5]">
             {step.rewardApproved
               ? lang === 'bn'
                 ? `৫ সেকেন্ড সম্পন্ন! এখন Claim Coins বাটনে চাপ দিয়ে +${step.rewardCoins} কয়েন সংগ্রহ করুন।`
@@ -778,7 +778,7 @@ export function ActiveAdSessionStatusPanel({
             type="button"
             disabled={busyAction}
             onClick={onClaimCoins}
-            className="px-4 py-2.5 rounded-xl dh-orange-gradient text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-sm hover:opacity-95 cursor-pointer shrink-0"
+            className="px-4 py-2.5 rounded-xl dh-accent-gradient text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-sm hover:opacity-95 cursor-pointer shrink-0"
           >
             {step.rewardApproved ? <Coins className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
             <span>
@@ -795,15 +795,15 @@ export function ActiveAdSessionStatusPanel({
       )}
 
       {step.phase === 'claiming' && (
-        <div className="flex items-center gap-2 text-xs font-bold text-[#172033] dark:text-slate-200">
-          <Loader2 className="w-4 h-4 text-[#FF8500] animate-spin shrink-0" />
+        <div className="flex items-center gap-2 text-xs font-bold text-[#06142F] dark:text-white">
+          <Loader2 className="w-4 h-4 text-[#FF9000] animate-spin shrink-0" />
           <span>{lang === 'bn' ? 'ডাটাবেসে কয়েন সেভ হচ্ছে...' : 'Saving verified coins to database...'}</span>
         </div>
       )}
 
       {step.phase === 'awaiting_s2s' && (
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="text-[#555555] dark:text-slate-300">
+          <span className="text-[#555555] dark:text-[#AAB4C5]">
             {lang === 'bn'
               ? 'নেটওয়ার্ক S2S কলব্যাক নিশ্চিত হলেই কয়েন যোগ হবে।'
               : 'Waiting for provider S2S callback confirmation.'}
@@ -813,7 +813,7 @@ export function ActiveAdSessionStatusPanel({
               type="button"
               disabled={busyAction}
               onClick={onCheckS2S}
-              className="px-3.5 py-2 rounded-xl dh-orange-gradient text-white font-bold inline-flex items-center gap-1.5"
+              className="px-3.5 py-2 rounded-xl dh-accent-gradient text-white font-bold inline-flex items-center gap-1.5"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${busyAction ? 'animate-spin' : ''}`} />
               <span>{lang === 'bn' ? 'স্ট্যাটাস চেক করুন' : 'Check Status'}</span>
@@ -821,7 +821,7 @@ export function ActiveAdSessionStatusPanel({
             <button
               type="button"
               onClick={onResetStep}
-              className="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-bold"
+              className="px-3 py-2 rounded-xl bg-white dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-bold"
             >
               {lang === 'bn' ? 'বন্ধ করুন' : 'Dismiss'}
             </button>
@@ -849,7 +849,7 @@ export function ActiveAdSessionStatusPanel({
               <button
                 type="button"
                 onClick={onGoWallet}
-                className="px-3 py-1.5 rounded-lg bg-[#172033] text-white font-bold inline-flex items-center gap-1"
+                className="px-3 py-1.5 rounded-lg bg-[#06142F] text-white font-bold inline-flex items-center gap-1"
               >
                 <Wallet className="w-3 h-3" />
                 <span>{lang === 'bn' ? 'ওয়ালেট' : 'Wallet'}</span>
@@ -858,7 +858,7 @@ export function ActiveAdSessionStatusPanel({
             <button
               type="button"
               onClick={onResetStep}
-              className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 font-bold"
+              className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#0B1933] border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 font-bold"
             >
               {lang === 'bn' ? 'পরবর্তী বিজ্ঞাপন দেখুন' : 'Ready for Next Ad'}
             </button>
@@ -877,7 +877,7 @@ export function ActiveAdSessionStatusPanel({
           <button
             type="button"
             onClick={onResetStep}
-            className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-red-300 dark:border-red-700 text-[#172033] dark:text-slate-100 font-bold inline-flex items-center gap-1 shrink-0"
+            className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#0B1933] border border-red-300 dark:border-red-700 text-[#06142F] dark:text-white font-bold inline-flex items-center gap-1 shrink-0"
           >
             <RotateCcw className="w-3 h-3" />
             <span>{lang === 'bn' ? 'রিসেট করুন' : 'Reset'}</span>
@@ -1001,15 +1001,15 @@ export function WatchEarnHomeBanner({
   const hasRewardApprovedAds = watchableAds.some((a) => a.rewardApproved);
 
   return (
-    <section className="w-full max-w-full overflow-hidden rounded-3xl bg-gradient-to-br from-[#172033] via-[#1d2b45] to-[#263759] text-white p-4 sm:p-6 shadow-lg border border-[#FF8500]/30 space-y-3">
+    <section className="w-full max-w-full overflow-hidden rounded-3xl bg-gradient-to-br from-[#06142F] via-[#0B1933] to-[#192943] text-white p-4 sm:p-6 shadow-lg border border-[#263752] space-y-3">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="min-w-0 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-[#FF8500] text-white text-[10px] font-extrabold uppercase tracking-wider">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-[#FF9000] text-white text-[10px] font-extrabold uppercase tracking-wider">
               <Sparkles className="w-3 h-3" />
               {lang === 'bn' ? 'ওয়াচ অ্যাডস ও আর্ন কয়েন' : 'Watch Ads & Earn Coins'}
             </span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/10 text-[#FACC15] text-[10px] font-bold font-mono-num">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/10 text-[#FFAA24] text-[10px] font-bold font-mono-num">
               <Clock className="w-3 h-3" />
               5s = +{coinsPerAd} {lang === 'bn' ? 'কয়েন' : 'Coins'}
             </span>
@@ -1020,7 +1020,7 @@ export function WatchEarnHomeBanner({
               ? `নতুন ট্যাবে বিজ্ঞাপন দেখুন ও ফিরে এসে কয়েন ক্লেইম করুন`
               : `Open Partner Ads in New Tab & Claim +${coinsPerAd} Coins on Return`}
           </h2>
-          <p className="text-xs sm:text-sm text-white/80 max-w-2xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#AAB4C5] max-w-2xl leading-relaxed">
             {hasRewardApprovedAds
               ? lang === 'bn'
                 ? `অনুমোদিত বিজ্ঞাপনে Open Ad চাপুন → নতুন ট্যাবে দেখে ফিরে আসুন → ৫ সেকেন্ডের কাউন্টডাউন শেষে Claim Coins চাপলেই +${coinsPerAd} কয়েন জমা হবে (${coinsPerBdt} কয়েন = ৳১)।`
@@ -1032,21 +1032,21 @@ export function WatchEarnHomeBanner({
         </div>
 
         <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
-          <div className="flex items-center justify-between sm:justify-start gap-3 px-3.5 py-2.5 rounded-2xl bg-white/10 border border-white/15">
+          <div className="flex items-center justify-between sm:justify-start gap-3 px-3.5 py-2.5 rounded-2xl bg-[#0B1933]/80 border border-[#263752]">
             <div>
-              <p className="text-[10px] text-white/70 uppercase font-semibold">
+              <p className="text-[10px] text-[#AAB4C5] uppercase font-semibold">
                 {lang === 'bn' ? 'কয়েন ব্যালেন্স' : 'Your Coins'}
               </p>
-              <p className="text-base sm:text-lg font-extrabold font-mono-num text-[#FACC15] leading-tight">
+              <p className="text-base sm:text-lg font-extrabold font-mono-num text-[#FFAA24] leading-tight">
                 {currentCoins}{' '}
-                <span className="text-[11px] font-normal text-white/75">
+                <span className="text-[11px] font-normal text-[#AAB4C5]">
                   (৳{(currentCoins / coinsPerBdt).toFixed(2)})
                 </span>
               </p>
             </div>
-            <div className="h-7 w-px bg-white/15" />
+            <div className="h-7 w-px bg-[#263752]" />
             <div>
-              <p className="text-[10px] text-white/70 uppercase font-semibold">
+              <p className="text-[10px] text-[#AAB4C5] uppercase font-semibold">
                 {lang === 'bn' ? 'আজকের সীমা' : 'Today'}
               </p>
               <p className="text-sm font-extrabold font-mono-num text-white leading-tight">
@@ -1060,7 +1060,7 @@ export function WatchEarnHomeBanner({
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="flex-1 sm:flex-none px-4 sm:px-5 py-3 rounded-2xl dh-orange-gradient text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-md hover:opacity-95 cursor-pointer whitespace-nowrap"
+                className="flex-1 sm:flex-none px-4 sm:px-5 py-3 rounded-2xl dh-accent-gradient text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-md hover:opacity-95 cursor-pointer whitespace-nowrap"
               >
                 <Play className="w-4 h-4 fill-current" />
                 <span>{lang === 'bn' ? 'লগইন করে Watch Ad শুরু করুন' : 'Sign In to Watch Ad'}</span>
@@ -1069,7 +1069,7 @@ export function WatchEarnHomeBanner({
               <button
                 type="button"
                 onClick={() => onNavigate('watch-earn')}
-                className="flex-1 sm:flex-none px-4 sm:px-5 py-3 rounded-2xl dh-orange-gradient text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-md hover:opacity-95 cursor-pointer whitespace-nowrap"
+                className="flex-1 sm:flex-none px-4 sm:px-5 py-3 rounded-2xl dh-accent-gradient text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-md hover:opacity-95 cursor-pointer whitespace-nowrap"
               >
                 {controller.hasBlockingActiveStep ? <Lock className="w-4 h-4" /> : <Play className="w-4 h-4 fill-current" />}
                 <span>
@@ -1088,7 +1088,7 @@ export function WatchEarnHomeBanner({
                 target="_blank"
                 rel="noopener noreferrer nofollow"
                 onClick={(e) => controller.handleOpenExternalAd(e, nextAd, lang)}
-                className="flex-1 sm:flex-none px-4 sm:px-5 py-3 rounded-2xl dh-orange-gradient text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-md hover:opacity-95 cursor-pointer whitespace-nowrap"
+                className="flex-1 sm:flex-none px-4 sm:px-5 py-3 rounded-2xl dh-accent-gradient text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-md hover:opacity-95 cursor-pointer whitespace-nowrap"
               >
                 <ExternalLink className="w-4 h-4" />
                 <span>
@@ -1106,9 +1106,9 @@ export function WatchEarnHomeBanner({
             <button
               type="button"
               onClick={() => onNavigate('watch-earn')}
-              className="px-3.5 py-3 rounded-2xl bg-white/12 hover:bg-white/20 text-white text-xs font-bold inline-flex items-center justify-center gap-1 transition-colors whitespace-nowrap cursor-pointer"
+              className="px-3.5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold inline-flex items-center justify-center gap-1 transition-colors whitespace-nowrap cursor-pointer border border-[#263752]"
             >
-              <Film className="w-3.5 h-3.5 text-[#FF9B19]" />
+              <Film className="w-3.5 h-3.5 text-[#FFAA24]" />
               <span>{lang === 'bn' ? 'সব বিজ্ঞাপন ও হিস্ট্রি' : 'All Ads & History'}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
@@ -1118,7 +1118,7 @@ export function WatchEarnHomeBanner({
 
       {/* Synced Active Session Panel if user opened an ad from Homepage or Watch Page */}
       {user && controller.activeStep && (
-        <div className="text-[#172033] dark:text-slate-100">
+        <div className="text-[#06142F] dark:text-white">
           <ActiveAdSessionStatusPanel
             step={controller.activeStep}
             secondsLeft={controller.secondsLeft}
@@ -1134,7 +1134,7 @@ export function WatchEarnHomeBanner({
         </div>
       )}
 
-      <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-white/70">
+      <div className="pt-2 border-t border-[#263752] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#AAB4C5]">
         <span className="inline-flex items-center gap-1.5">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
           {lang === 'bn'

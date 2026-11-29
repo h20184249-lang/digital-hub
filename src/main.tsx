@@ -30,7 +30,7 @@ async function initNativeAndroidShell() {
       import('@capacitor/app'),
     ]);
 
-    await StatusBar.setBackgroundColor({ color: '#172033' }).catch(() => {});
+    await StatusBar.setBackgroundColor({ color: '#06142F' }).catch(() => {});
     await StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
     await SplashScreen.hide().catch(() => {});
 

@@ -149,7 +149,7 @@ export const DEFAULT_HOMEPAGE_SECTIONS: HomepageSectionConfig[] = [
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   id: 'global',
   siteName: 'DIGITAL HUB',
-  accentColor: '#FF8500',
+  accentColor: '#FF9000',
   homepageSections: DEFAULT_HOMEPAGE_SECTIONS,
   taglineBn: 'আপনার সম্পূর্ণ ডিজিটাল সার্ভিস মার্কেটপ্লেস',
   taglineEn: 'Your Complete Digital Services Marketplace',
@@ -181,7 +181,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   phoneAuthEnabled: true,
   withdrawalsEnabled: true,
   minWithdrawalBdt: 50,
-  defaultTheme: 'light',
+  defaultTheme: 'dark',
   loginAlertsEnabled: true,
   cashbackEnabled: true,
   cashbackPercent: 2,

@@ -31,12 +31,12 @@ import { trackSearchQuery } from '../lib/firestoreService';
 import {
   CATALOG_23_CATEGORIES,
   CATALOG_23_MAP,
-  formatBdt,
   getDisplayStartingPrice,
   getEffectiveProductAvailability,
   getProductCatalogSectionId,
-  hasGenuineDiscount,
 } from '../lib/catalogHelpers';
+import { isProductAvailableInCountry } from '../lib/globalCatalog';
+import { useGlobalPreferences } from '../lib/currencyContext';
 import { ProductVisualArtwork } from './BrandLogos';
 import { BannerSlotView } from './BannerSlotView';
 import { NativeAdRow } from './AutomaticAdEngine';
@@ -60,6 +60,7 @@ export function ProductCard({
   onQuickOrder,
   onAddToCart,
 }: ProductCardProps) {
+  const { resolvePrice, formatAmount } = useGlobalPreferences();
   const title = lang === 'bn' ? product.titleBn : product.titleEn;
   const delivery = lang === 'bn' ? product.deliveryDurationBn : product.deliveryDurationEn;
   const subcategory = lang === 'bn' ? product.subcategoryBn : product.subcategoryEn;
@@ -75,13 +76,24 @@ export function ProductCard({
           ? 14
           : 85;
   const isOutOfStock = effectiveAvail === 'out_of_stock' || stockCount <= 0;
-  const displayPrice = getDisplayStartingPrice(product);
-  const showCompareAt = hasGenuineDiscount(displayPrice, product.originalPriceBdt);
+  const cheapestPkg = useMemo(() => {
+    if (!product.packages || product.packages.length === 0) return undefined;
+    return [...product.packages].sort((a, b) => a.priceBdt - b.priceBdt)[0];
+  }, [product.packages]);
+  const pricing = resolvePrice(product, cheapestPkg);
+  const showCompareAt = Boolean(
+    pricing.displayOriginalPrice && pricing.displayOriginalPrice > pricing.displayPrice
+  );
   const autoDiscount =
-    showCompareAt && product.originalPriceBdt
+    showCompareAt && pricing.displayOriginalPrice
       ? Math.min(
           95,
-          Math.max(1, Math.round(((product.originalPriceBdt - displayPrice) / product.originalPriceBdt) * 100))
+          Math.max(
+            1,
+            Math.round(
+              ((pricing.displayOriginalPrice - pricing.displayPrice) / pricing.displayOriginalPrice) * 100
+            )
+          )
         )
       : 0;
   const durationLabel =
@@ -92,14 +104,14 @@ export function ProductCard({
 
   return (
     <div
-      className={`dh-card dh-card-hover rounded-2xl overflow-hidden flex flex-col bg-white group ${
+      className={`dh-card dh-card-hover rounded-2xl overflow-hidden flex flex-col bg-white dark:bg-[#192943] group ${
         isOutOfStock ? 'opacity-85' : ''
       }`}
     >
       <button
         type="button"
         onClick={() => onSelect(product)}
-        className="relative aspect-[16/10] w-full overflow-hidden bg-[#172033] text-left focus:outline-none"
+        className="relative aspect-[16/10] w-full overflow-hidden bg-[#06142F] text-left focus:outline-none cursor-pointer"
       >
         <ProductVisualArtwork product={product} lang={lang} variant="card" />
 
@@ -107,7 +119,7 @@ export function ProductCard({
           <span
             className={`absolute ${
               product.customLogoUrl ? 'bottom-2 left-2' : 'top-2 left-2'
-            } px-2 py-0.5 rounded-lg bg-[#FF8500] text-white text-[10px] font-extrabold uppercase tracking-wide shadow-xs`}
+            } px-2 py-0.5 rounded-lg bg-[#FF9000] text-white text-[10px] font-extrabold uppercase tracking-wide shadow-xs`}
           >
             {badgeText}
           </span>
@@ -122,7 +134,7 @@ export function ProductCard({
             -{autoDiscount}%
           </span>
         ) : effectiveAvail === 'limited' ? (
-          <span className="absolute top-2 right-2 px-2 py-0.5 rounded-lg bg-[#172033]/90 text-[#FF9B19] text-[10px] font-bold">
+          <span className="absolute top-2 right-2 px-2 py-0.5 rounded-lg bg-[#192943]/90 text-[#FFAA24] border border-[#FF9000]/40 text-[10px] font-bold">
             {t(lang, 'limited')}
           </span>
         ) : null}
@@ -131,11 +143,11 @@ export function ProductCard({
       <div className="p-3 sm:p-3.5 flex-1 flex flex-col justify-between gap-2 text-center">
         <div>
           {(subcategory || pkgCount > 1) && (
-            <p className="text-[10px] font-bold text-[#777777] uppercase tracking-wide truncate mb-0.5">
+            <p className="text-[10px] font-bold text-[#52627A] dark:text-[#AAB4C5] uppercase tracking-wide truncate mb-0.5">
               {subcategory}
               {subcategory && pkgCount > 1 ? ' · ' : ''}
               {pkgCount > 1 ? (
-                <span className="text-[#FF8500] font-mono-num">
+                <span className="text-[#FF9000] font-mono-num">
                   {pkgCount} {t(lang, 'packagesAvailable')}
                 </span>
               ) : null}
@@ -145,25 +157,25 @@ export function ProductCard({
           <button
             type="button"
             onClick={() => onSelect(product)}
-            className="text-xs sm:text-sm font-bold text-[#172033] dark:text-slate-100 hover:text-[#FF8500] line-clamp-2 leading-snug"
+            className="text-xs sm:text-sm font-bold text-[#06142F] dark:text-white hover:text-[#FF9000] line-clamp-2 leading-snug cursor-pointer"
           >
             {title}
           </button>
           {(lang === 'bn' ? product.descriptionBn : product.descriptionEn) && (
-            <p className="text-[11px] text-[#5C6B84] dark:text-slate-400 mt-0.5 line-clamp-1">
+            <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] mt-0.5 line-clamp-1">
               {lang === 'bn' ? product.descriptionBn : product.descriptionEn}
             </p>
           )}
-          <p className="text-[11px] text-[#777777] dark:text-slate-400 mt-0.5 truncate">
+          <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] mt-0.5 truncate">
             {durationLabel || delivery}
             {' · '}
             <span
               className={`font-mono-num font-semibold ${
                 isOutOfStock
-                  ? 'text-[#DC2626]'
+                  ? 'text-red-500'
                   : effectiveAvail === 'limited'
-                    ? 'text-[#FF8500]'
-                    : 'text-[#059669]'
+                    ? 'text-[#FFAA24]'
+                    : 'text-emerald-500'
               }`}
             >
               {isOutOfStock
@@ -180,17 +192,17 @@ export function ProductCard({
         <div className="space-y-2 pt-0.5">
           <div className="flex items-baseline justify-center gap-1.5">
             {pkgCount > 1 && (
-              <span className="text-[10px] font-semibold text-[#777777]">
+              <span className="text-[10px] font-semibold text-[#52627A] dark:text-[#AAB4C5]">
                 {t(lang, 'startingFrom')}
               </span>
             )}
-            {showCompareAt && product.originalPriceBdt && (
-              <span className="text-xs font-mono-num text-[#777777] line-through">
-                {formatBdt(product.originalPriceBdt)}
+            {showCompareAt && pricing.formattedOriginalPrice && (
+              <span className="text-xs font-mono-num text-[#52627A] dark:text-[#AAB4C5] line-through">
+                {pricing.formattedOriginalPrice}
               </span>
             )}
-            <span className="text-base sm:text-lg font-extrabold font-mono-num text-[#FF8500]">
-              {formatBdt(displayPrice)}
+            <span className="text-base sm:text-lg font-extrabold font-mono-num text-[#FF9000] dark:text-[#FFAA24]">
+              {pricing.formattedPrice}
             </span>
           </div>
 
@@ -199,7 +211,7 @@ export function ProductCard({
               type="button"
               disabled={isOutOfStock}
               onClick={() => (onQuickOrder ? onQuickOrder(product) : onSelect(product))}
-              className="flex-1 py-2 px-2.5 rounded-xl dh-orange-gradient text-white text-xs font-bold flex items-center justify-center gap-1 shadow-xs hover:opacity-95 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 py-2 px-2.5 rounded-xl dh-accent-gradient text-white text-xs font-bold flex items-center justify-center gap-1 shadow-xs hover:opacity-95 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               <span className="truncate">
                 {isOutOfStock
@@ -215,7 +227,7 @@ export function ProductCard({
               onClick={() => onAddToCart(product)}
               title={isOutOfStock ? t(lang, 'outOfStock') : t(lang, 'addToCart')}
               aria-label={isOutOfStock ? t(lang, 'outOfStock') : t(lang, 'addToCart')}
-              className="p-2 rounded-xl bg-[#F3F6FF] border border-[#E6ECFA] text-[#172033] hover:border-[#FF8500] hover:text-[#FF8500] disabled:opacity-45 disabled:cursor-not-allowed shrink-0"
+              className="p-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white hover:border-[#FF9000] hover:text-[#FF9000] disabled:opacity-45 disabled:cursor-not-allowed shrink-0 cursor-pointer"
             >
               <ShoppingCart className="w-3.5 h-3.5" />
             </button>
@@ -259,6 +271,7 @@ export function CategoryCatalogPage({
   onAddToCart: (p: Product) => void;
   onNavigate: (r: AppRoute) => void;
 }) {
+  const { countryCode } = useGlobalPreferences();
   const [search, setSearch] = useState(initialSearch);
   const [selectedCat, setSelectedCat] = useState<string>('all');
   const [selectedSection, setSelectedSection] = useState<string>(initialCatalogSection || 'all');
@@ -317,16 +330,16 @@ export function CategoryCatalogPage({
   const sectionCounts = useMemo(() => {
     const counts = new Map<string, number>();
     for (const p of products) {
-      if (!p.active) continue;
+      if (!p.active || !isProductAvailableInCountry(p, countryCode)) continue;
       const secId = getProductCatalogSectionId(p);
       if (secId) counts.set(secId, (counts.get(secId) || 0) + 1);
     }
     return counts;
-  }, [products]);
+  }, [products, countryCode]);
 
   const categoryScopedProducts = useMemo(() => {
     return products.filter((p) => {
-      if (!p.active) return false;
+      if (!p.active || !isProductAvailableInCountry(p, countryCode)) return false;
       if (selectedSection !== 'all') {
         return getProductCatalogSectionId(p) === selectedSection;
       }
@@ -351,7 +364,7 @@ export function CategoryCatalogPage({
       if (activeCatFilter && p.categoryId !== activeCatFilter) return false;
       return true;
     });
-  }, [products, route, activeCatFilter, selectedSection]);
+  }, [products, route, activeCatFilter, selectedSection, countryCode]);
 
   const subcategories = useMemo(() => {
     const map = new Map<string, string>();
@@ -426,7 +439,7 @@ export function CategoryCatalogPage({
 
       <div className="dh-card rounded-3xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-[#172033]">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-[#06142F] dark:text-white">
             {active23Section
               ? lang === 'bn'
                 ? active23Section.nameBn
@@ -439,11 +452,11 @@ export function CategoryCatalogPage({
                     : matchedCategory.nameEn
                   : t(lang, 'navServices')}
           </h1>
-          <p className="text-xs sm:text-sm text-[#777777] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#52627A] dark:text-[#AAB4C5] mt-0.5">
             {active23Section
               ? lang === 'bn'
                 ? `${active23Section.nameBn} — অফিশিয়াল প্যাকেজ, দ্রুত ডেলিভারি ও নিরাপদ পেমেন্ট।`
-                : `${active23Section.nameEn} — Official packages, fast delivery & verified BDT pricing.`
+                : `${active23Section.nameEn} — Official packages, fast delivery & global currency pricing.`
               : matchedCategory
                 ? lang === 'bn'
                   ? matchedCategory.descriptionBn
@@ -456,13 +469,13 @@ export function CategoryCatalogPage({
 
         <div className="flex flex-col sm:flex-row gap-2.5 w-full lg:w-auto">
           <div className="relative flex-1 sm:w-72">
-            <Search className="w-4 h-4 text-[#777777] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#52627A] dark:text-[#AAB4C5] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t(lang, 'searchPlaceholder')}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F3F6FF] border border-[#E6ECFA] text-xs sm:text-sm focus:outline-none focus:border-[#FF8500]"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-xs sm:text-sm text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
             />
           </div>
 
@@ -472,7 +485,7 @@ export function CategoryCatalogPage({
               onChange={(e) =>
                 setAvailFilter(e.target.value as 'all' | 'in_stock' | 'limited' | 'out_of_stock')
               }
-              className="px-3 py-2.5 rounded-xl bg-[#F3F6FF] border border-[#E6ECFA] text-xs font-bold text-[#172033] focus:outline-none focus:border-[#FF8500]"
+              className="px-3 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
             >
               <option value="all">{t(lang, 'allStatuses')}</option>
               <option value="in_stock">{t(lang, 'inStock')}</option>
@@ -481,13 +494,13 @@ export function CategoryCatalogPage({
             </select>
 
             <div className="relative flex items-center">
-              <SlidersHorizontal className="w-3.5 h-3.5 text-[#FF8500] absolute left-2.5 pointer-events-none" />
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#FF9000] absolute left-2.5 pointer-events-none" />
               <select
                 value={sortBy}
                 onChange={(e) =>
                   setSortBy(e.target.value as 'popular' | 'price_low' | 'price_high' | 'name_az')
                 }
-                className="pl-8 pr-3 py-2.5 rounded-xl bg-[#F3F6FF] border border-[#E6ECFA] text-xs font-bold text-[#172033] focus:outline-none focus:border-[#FF8500]"
+                className="pl-8 pr-3 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
               >
                 <option value="popular">{t(lang, 'sortPopular')}</option>
                 <option value="price_low">{t(lang, 'sortPriceLow')}</option>
@@ -508,10 +521,10 @@ export function CategoryCatalogPage({
                 setSelectedCat('all');
                 handleSelect23('all');
               }}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 ${
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 cursor-pointer ${
                 selectedCat === 'all' && selectedSection === 'all'
-                  ? 'dh-orange-gradient text-white'
-                  : 'bg-white border border-[#E6ECFA] text-[#172033]'
+                  ? 'dh-accent-gradient text-white'
+                  : 'bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white'
               }`}
             >
               {t(lang, 'allCategories')}
@@ -527,10 +540,10 @@ export function CategoryCatalogPage({
                     setSelectedSection('all');
                     onSelectCatalogSection?.('');
                   }}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 ${
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 cursor-pointer ${
                     selectedCat === cat.id && selectedSection === 'all'
-                      ? 'dh-orange-gradient text-white'
-                      : 'bg-white border border-[#E6ECFA] text-[#172033]'
+                      ? 'dh-accent-gradient text-white'
+                      : 'bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white'
                   }`}
                 >
                   {lang === 'bn' ? cat.nameBn : cat.nameEn}
@@ -539,15 +552,15 @@ export function CategoryCatalogPage({
           </div>
 
           {/* Complete 23-Category Quick Filter Strip */}
-          <div className="rounded-2xl bg-white border border-[#E6ECFA] p-3 space-y-2">
+          <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-3 space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-extrabold text-[#172033] uppercase tracking-wider">
+              <span className="text-[11px] font-extrabold text-[#06142F] dark:text-white uppercase tracking-wider">
                 {lang === 'bn' ? 'সকল ২৩টি সার্ভিস ক্যাটাগরি' : 'All 23 Catalog Categories'}
               </span>
               <button
                 type="button"
                 onClick={() => setExpand23((prev) => !prev)}
-                className="text-[11px] font-bold text-[#FF8500] hover:underline"
+                className="text-[11px] font-bold text-[#FF9000] hover:text-[#FFAA24] hover:underline cursor-pointer"
               >
                 {expand23
                   ? lang === 'bn'
@@ -568,10 +581,10 @@ export function CategoryCatalogPage({
               <button
                 type="button"
                 onClick={() => handleSelect23('all')}
-                className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold shrink-0 text-left transition-colors ${
+                className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold shrink-0 text-left transition-colors cursor-pointer ${
                   selectedSection === 'all'
-                    ? 'bg-[#172033] text-white'
-                    : 'bg-[#F3F6FF] text-[#172033] hover:bg-[#FFF3E5] hover:text-[#FF8500]'
+                    ? 'bg-[#FF9000] text-white'
+                    : 'bg-[#F5F8FD] dark:bg-[#0B1933] text-[#06142F] dark:text-white hover:border-[#FF9000] hover:text-[#FF9000]'
                 }`}
               >
                 {lang === 'bn' ? 'সব সার্ভিস' : 'All Services'}
@@ -584,17 +597,17 @@ export function CategoryCatalogPage({
                     key={sec.id}
                     type="button"
                     onClick={() => handleSelect23(sec.id)}
-                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold shrink-0 flex items-center justify-between gap-1.5 transition-colors ${
+                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold shrink-0 flex items-center justify-between gap-1.5 transition-colors cursor-pointer ${
                       isActive
-                        ? 'bg-[#FF8500] text-white shadow-xs'
-                        : 'bg-[#F3F6FF] text-[#172033] hover:bg-[#FFF3E5] hover:text-[#FF8500]'
+                        ? 'bg-[#FF9000] text-white shadow-xs'
+                        : 'bg-[#F5F8FD] dark:bg-[#0B1933] text-[#06142F] dark:text-white hover:text-[#FF9000]'
                     }`}
                   >
                     <span className="truncate">{lang === 'bn' ? sec.shortBn : sec.shortEn}</span>
                     {count > 0 && (
                       <span
                         className={`text-[10px] font-mono-num ${
-                          isActive ? 'text-white/90' : 'text-[#777777]'
+                          isActive ? 'text-white/90' : 'text-[#52627A] dark:text-[#AAB4C5]'
                         }`}
                       >
                         {count}
@@ -613,10 +626,10 @@ export function CategoryCatalogPage({
           <button
             type="button"
             onClick={() => setSelectedSubcat('all')}
-            className={`px-3 py-1.5 rounded-lg text-[11px] font-bold shrink-0 ${
+            className={`px-3 py-1.5 rounded-lg text-[11px] font-bold shrink-0 cursor-pointer ${
               selectedSubcat === 'all'
-                ? 'bg-[#172033] text-white'
-                : 'bg-white border border-[#E6ECFA] text-[#777777] hover:text-[#172033]'
+                ? 'bg-[#FF9000] text-white'
+                : 'bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#52627A] dark:text-[#AAB4C5] hover:text-[#06142F] dark:hover:text-white'
             }`}
           >
             {t(lang, 'allSubcategories')}
@@ -626,10 +639,10 @@ export function CategoryCatalogPage({
               key={sub.key}
               type="button"
               onClick={() => setSelectedSubcat(sub.key)}
-              className={`px-3 py-1.5 rounded-lg text-[11px] font-bold shrink-0 ${
+              className={`px-3 py-1.5 rounded-lg text-[11px] font-bold shrink-0 cursor-pointer ${
                 selectedSubcat === sub.key
-                  ? 'bg-[#172033] text-white'
-                  : 'bg-white border border-[#E6ECFA] text-[#777777] hover:text-[#172033]'
+                  ? 'bg-[#FF9000] text-white'
+                  : 'bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#52627A] dark:text-[#AAB4C5] hover:text-[#06142F] dark:hover:text-white'
               }`}
             >
               {sub.label}
@@ -640,7 +653,7 @@ export function CategoryCatalogPage({
 
       {filtered.length === 0 ? (
         <div className="dh-card rounded-3xl p-10 text-center space-y-3">
-          <p className="text-sm font-semibold text-[#777777]">
+          <p className="text-sm font-semibold text-[#52627A] dark:text-[#AAB4C5]">
             {lang === 'bn' ? 'কোনো সার্ভিস পাওয়া যায়নি।' : 'No matching services found.'}
           </p>
           <button
@@ -654,7 +667,7 @@ export function CategoryCatalogPage({
               setSearch('');
               onNavigate('services');
             }}
-            className="px-5 py-2 rounded-xl dh-orange-gradient text-white text-xs font-bold"
+            className="px-5 py-2 rounded-xl dh-accent-gradient text-white text-xs font-bold cursor-pointer"
           >
             {t(lang, 'allCategories')}
           </button>
@@ -709,9 +722,13 @@ export function OffersPage({
   onQuickOrder?: (p: Product) => void;
   onAddToCart: (p: Product) => void;
 }) {
+  const { countryCode, formatBdt } = useGlobalPreferences();
   const [copiedCode, setCopiedCode] = useState('');
   const discounted = products.filter(
-    (p) => p.active && ((p.discountPercent && p.discountPercent > 0) || p.sectionTag === 'flash_sale')
+    (p) =>
+      p.active &&
+      isProductAvailableInCountry(p, countryCode) &&
+      ((p.discountPercent && p.discountPercent > 0) || p.sectionTag === 'flash_sale')
   );
 
   return (
@@ -723,13 +740,13 @@ export function OffersPage({
         adsEnabled={settings.adsEnabled}
         lang={lang}
       />
-      <div className="dh-card rounded-3xl p-6 bg-gradient-to-r from-[#172033] to-[#23314d] text-white border-none">
-        <div className="flex items-center gap-2 text-[#FF9B19] text-xs font-bold uppercase mb-1">
+      <div className="dh-card rounded-3xl p-6 bg-gradient-to-r from-[#06142F] via-[#192943] to-[#0B1933] text-white border border-[#263752]">
+        <div className="flex items-center gap-2 text-[#FFAA24] text-xs font-bold uppercase mb-1">
           <Tag className="w-4 h-4" />
           <span>{t(lang, 'navOffers')}</span>
         </div>
         <h1 className="text-2xl font-extrabold">{t(lang, 'specialOffers')}</h1>
-        <p className="text-xs sm:text-sm text-white/75 mt-1">
+        <p className="text-xs sm:text-sm text-[#AAB4C5] mt-1">
           {lang === 'bn'
             ? 'কুপন কোড কপি করে চেকআউটে ব্যবহার করুন এবং তাৎক্ষণিক ডিসকাউন্ট পান।'
             : 'Copy active coupon codes for checkout and browse discounted flash deals.'}
@@ -742,11 +759,11 @@ export function OffersPage({
           .map((c) => (
             <div key={c.id} className="dh-card rounded-2xl p-5 flex items-center justify-between gap-3">
               <div>
-                <p className="text-lg font-extrabold font-mono-num text-[#FF8500]">
+                <p className="text-lg font-extrabold font-mono-num text-[#FF9000] dark:text-[#FFAA24]">
                   {c.discountType === 'percent' ? `${c.discountValue}% OFF` : `${formatBdt(c.discountValue)} OFF`}
                 </p>
-                <p className="text-xs font-mono-num font-bold text-[#172033] mt-0.5">{c.code}</p>
-                <p className="text-[11px] text-[#777777] mt-1">
+                <p className="text-xs font-mono-num font-bold text-[#06142F] dark:text-white mt-0.5">{c.code}</p>
+                <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] mt-1">
                   {lang === 'bn'
                     ? `ন্যূনতম অর্ডার: ${formatBdt(c.minOrderBdt)}`
                     : `Min order: ${formatBdt(c.minOrderBdt)}`}
@@ -759,7 +776,7 @@ export function OffersPage({
                   setCopiedCode(c.code);
                   setTimeout(() => setCopiedCode(''), 1800);
                 }}
-                className="px-3.5 py-2 rounded-xl dh-orange-gradient text-white text-xs font-bold flex items-center gap-1.5"
+                className="px-3.5 py-2 rounded-xl dh-accent-gradient text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
               >
                 {copiedCode === c.code ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 {copiedCode === c.code ? t(lang, 'copied') : lang === 'bn' ? 'কপি' : 'Copy'}
@@ -769,7 +786,7 @@ export function OffersPage({
       </div>
 
       <div>
-        <h2 className="text-lg font-extrabold text-[#172033] mb-4">{t(lang, 'flashSale')}</h2>
+        <h2 className="text-lg font-extrabold text-[#06142F] dark:text-white mb-4">{t(lang, 'flashSale')}</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
           {discounted.map((p) => (
             <ProductCard
@@ -839,14 +856,14 @@ export function SupportAndContactPage({
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
       <div className="dh-card rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-[#FFF3E5] text-[#FF8500] text-xs font-bold">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-[#FFF7EE] dark:bg-[#FF9000]/15 text-[#FF9000] dark:text-[#FFAA24] text-xs font-bold">
             <Headphones className="w-4 h-4" />
             <span>{mode === 'support' ? t(lang, 'navSupport') : lang === 'bn' ? 'যোগাযোগ' : 'Contact Us'}</span>
           </div>
-          <h1 className="text-2xl font-extrabold text-[#172033] dark:text-slate-100">
+          <h1 className="text-2xl font-extrabold text-[#06142F] dark:text-white">
             {lang === 'bn' ? '২৪/৭ কাস্টমার সাপোর্ট ও সহায়তা কেন্দ্র' : '24/7 Customer Support & Contact Center'}
           </h1>
-          <p className="text-xs sm:text-sm text-[#777777] dark:text-slate-400">
+          <p className="text-xs sm:text-sm text-[#52627A] dark:text-[#AAB4C5]">
             {lang === 'bn'
               ? 'পেমেন্ট যাচাই, অর্ডার ডেলিভারি বা যেকোনো প্রশ্নে আমাদের সাথে সরাসরি যোগাযোগ করুন।'
               : 'Reach our support team for payment verification, delivery updates, or service questions.'}
@@ -856,7 +873,7 @@ export function SupportAndContactPage({
         <button
           type="button"
           onClick={onGoToTickets}
-          className="px-5 py-3 rounded-xl dh-orange-gradient text-white text-sm font-bold flex items-center gap-2 shrink-0 self-start md:self-auto cursor-pointer"
+          className="px-5 py-3 rounded-xl dh-accent-gradient text-white text-sm font-bold flex items-center gap-2 shrink-0 self-start md:self-auto cursor-pointer"
         >
           <MessageCircle className="w-4 h-4" />
           {lang === 'bn' ? 'সাপোর্ট টিকেট খুলুন' : 'Open Support Ticket'}
@@ -865,34 +882,34 @@ export function SupportAndContactPage({
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="dh-card rounded-2xl p-5 space-y-2">
-          <Phone className="w-5 h-5 text-[#FF8500]" />
-          <h3 className="text-sm font-bold text-[#172033] dark:text-slate-100">
+          <Phone className="w-5 h-5 text-[#FF9000]" />
+          <h3 className="text-sm font-bold text-[#06142F] dark:text-white">
             {lang === 'bn' ? 'অফিশিয়াল পেমেন্ট নম্বরসমূহ' : 'Official Payment Numbers'}
           </h3>
-          <p className="text-xs font-mono-num text-[#777777] dark:text-slate-400">
+          <p className="text-xs font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
             bKash ({settings.bkashType || 'Personal'}): {settings.bkashNumber}
           </p>
-          <p className="text-xs font-mono-num text-[#777777] dark:text-slate-400">
+          <p className="text-xs font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
             Nagad ({settings.nagadType || 'Personal'}): {settings.nagadNumber}
           </p>
-          <p className="text-xs font-mono-num text-[#777777] dark:text-slate-400">
+          <p className="text-xs font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
             Rocket ({settings.rocketType || 'Personal'}): {settings.rocketNumber}
           </p>
         </div>
 
         <div className="dh-card rounded-2xl p-5 space-y-2">
-          <Mail className="w-5 h-5 text-[#FF8500]" />
-          <h3 className="text-sm font-bold text-[#172033] dark:text-slate-100">
+          <Mail className="w-5 h-5 text-[#FF9000]" />
+          <h3 className="text-sm font-bold text-[#06142F] dark:text-white">
             {lang === 'bn' ? 'অফিশিয়াল সাপোর্ট ইমেইল' : 'Support Email'}
           </h3>
-          <p className="text-xs font-mono-num text-[#777777] dark:text-slate-400">
+          <p className="text-xs font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
             {settings.supportContact || 'support@digitalhub.bd'}
           </p>
         </div>
 
         <div className="dh-card rounded-2xl p-5 space-y-2.5 min-w-0">
-          <Send className="w-5 h-5 text-[#FF8500]" />
-          <h3 className="text-sm font-bold text-[#172033] dark:text-slate-100">
+          <Send className="w-5 h-5 text-[#FF9000]" />
+          <h3 className="text-sm font-bold text-[#06142F] dark:text-white">
             {lang === 'bn' ? 'সরাসরি কাস্টমার সাপোর্ট ও চ্যানেল' : 'Direct Customer Support & Channels'}
           </h3>
           <div className="space-y-2 pt-1">
@@ -900,13 +917,13 @@ export function SupportAndContactPage({
               href={settings.messengerLink || settings.facebookLink || 'https://m.me/digitalhubbd'}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800/80 hover:bg-[#FFF3E5] dark:hover:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-xs font-bold text-[#172033] dark:text-slate-100 transition-colors"
+              className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] hover:border-[#FF9000] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold text-[#06142F] dark:text-white transition-colors"
             >
               <span className="inline-flex items-center gap-1.5 min-w-0">
-                <MessageCircle className="w-3.5 h-3.5 text-[#0084FF] shrink-0" />
+                <MessageCircle className="w-3.5 h-3.5 text-[#FF9000] shrink-0" />
                 <span className="truncate">{lang === 'bn' ? 'মেসেঞ্জার সাপোর্ট' : 'Messenger Support'}</span>
               </span>
-              <span className="text-[11px] font-bold text-[#0084FF] shrink-0">
+              <span className="text-[11px] font-bold text-[#FF9000] shrink-0">
                 {lang === 'bn' ? 'চ্যাট করুন' : 'Open Chat'}
               </span>
             </a>
@@ -915,33 +932,33 @@ export function SupportAndContactPage({
               href={settings.whatsappLink || 'https://wa.me/8801352838945'}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800/80 hover:bg-[#FFF3E5] dark:hover:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-xs font-bold text-[#172033] dark:text-slate-100 transition-colors"
+              className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] hover:border-[#FF9000] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold text-[#06142F] dark:text-white transition-colors"
             >
               <span className="inline-flex items-center gap-1.5 min-w-0">
-                <MessageCircle className="w-3.5 h-3.5 text-[#16A34A] shrink-0" />
+                <MessageCircle className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                 <span className="truncate">{t(lang, 'whatsappAdminLabel')}</span>
               </span>
-              <span className="font-mono-num text-[#16A34A] shrink-0">+880 1352-838945</span>
+              <span className="font-mono-num text-emerald-500 shrink-0">+880 1352-838945</span>
             </a>
 
             <a
               href={settings.telegramLink || 'https://t.me/zenvoofficial'}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800/80 hover:bg-[#FFF3E5] dark:hover:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-xs font-bold text-[#172033] dark:text-slate-100 transition-colors"
+              className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] hover:border-[#FF9000] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold text-[#06142F] dark:text-white transition-colors"
             >
               <span className="inline-flex items-center gap-1.5 min-w-0">
-                <Send className="w-3.5 h-3.5 text-[#0088cc] shrink-0" />
+                <Send className="w-3.5 h-3.5 text-[#FF9000] shrink-0" />
                 <span className="truncate">{t(lang, 'telegramAdminLabel')}</span>
               </span>
-              <span className="font-mono-num text-[#FF8500] shrink-0">@zenvoofficial</span>
+              <span className="font-mono-num text-[#FF9000] shrink-0">@zenvoofficial</span>
             </a>
 
             <a
               href={settings.telegramChannelLink || 'https://t.me/ZENVOOfficialTelegramChannel'}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#172033] hover:bg-[#FF8500] text-xs font-bold text-white transition-colors"
+              className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl dh-accent-gradient hover:opacity-95 text-xs font-bold text-white transition-opacity"
             >
               <span className="inline-flex items-center gap-1.5 min-w-0">
                 <Send className="w-3.5 h-3.5 shrink-0" />
@@ -958,14 +975,14 @@ export function SupportAndContactPage({
       {/* Interactive Support FAQ Accordion */}
       <div className="dh-card rounded-3xl p-5 sm:p-6 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-base sm:text-lg font-extrabold text-[#172033] dark:text-slate-100 flex items-center gap-2">
-            <HelpCircle className="w-5 h-5 text-[#FF8500]" />
+          <h2 className="text-base sm:text-lg font-extrabold text-[#06142F] dark:text-white flex items-center gap-2">
+            <HelpCircle className="w-5 h-5 text-[#FF9000]" />
             <span>{lang === 'bn' ? 'সাধারণ জিজ্ঞাসা ও উত্তর (FAQ)' : 'Frequently Asked Questions'}</span>
           </h2>
           <button
             type="button"
             onClick={onGoToTickets}
-            className="text-xs font-bold text-[#FF8500] hover:underline cursor-pointer"
+            className="text-xs font-bold text-[#FF9000] hover:text-[#FFAA24] hover:underline cursor-pointer"
           >
             {lang === 'bn' ? 'অর্ডার সহায়তা টিকেট →' : 'Need Order Help? →'}
           </button>
@@ -976,21 +993,21 @@ export function SupportAndContactPage({
             return (
               <div
                 key={idx}
-                className="rounded-2xl bg-[#F3F6FF] dark:bg-slate-800/70 border border-[#E6ECFA] dark:border-slate-700 overflow-hidden"
+                className="rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] overflow-hidden"
               >
                 <button
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                  className="w-full px-4 py-3 text-left flex items-center justify-between gap-3 text-xs sm:text-sm font-bold text-[#172033] dark:text-slate-100 cursor-pointer"
+                  className="w-full px-4 py-3 text-left flex items-center justify-between gap-3 text-xs sm:text-sm font-bold text-[#06142F] dark:text-white cursor-pointer"
                 >
                   <span>{lang === 'bn' ? faq.qBn : faq.qEn}</span>
                   <ChevronDown
-                    className={`w-4 h-4 text-[#FF8500] shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                    className={`w-4 h-4 text-[#FF9000] shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`}
                   />
                 </button>
                 {isOpen && (
-                  <p className="px-4 pb-3.5 text-xs text-[#475569] dark:text-slate-300 leading-relaxed">
+                  <p className="px-4 pb-3.5 text-xs text-[#52627A] dark:text-[#AAB4C5] leading-relaxed">
                     {lang === 'bn' ? faq.aBn : faq.aEn}
                   </p>
                 )}
@@ -1049,12 +1066,12 @@ export function PolicyPage({
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
       <div className="dh-card rounded-3xl p-6 sm:p-8 space-y-4">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-[#FFF3E5] text-[#FF8500] text-xs font-bold">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-[#FFF7EE] dark:bg-[#FF9000]/15 text-[#FF9000] dark:text-[#FFAA24] text-xs font-bold">
           <ShieldCheck className="w-4 h-4" />
           <span>DIGITAL HUB</span>
         </div>
-        <h1 className="text-2xl font-extrabold text-[#172033]">{title}</h1>
-        <p className="text-sm sm:text-base text-[#172033]/85 leading-relaxed whitespace-pre-line">
+        <h1 className="text-2xl font-extrabold text-[#06142F] dark:text-white">{title}</h1>
+        <p className="text-sm sm:text-base text-[#06142F]/85 dark:text-[#AAB4C5] leading-relaxed whitespace-pre-line">
           {body}
         </p>
       </div>

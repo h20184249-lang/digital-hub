@@ -883,18 +883,18 @@ export function AdminPackagesPanel({
   return (
     <div className="space-y-5">
       {/* Top Command Banner & Stats */}
-      <div className="rounded-2xl bg-slate-900 border border-slate-800 p-5 text-slate-100">
+      <div className="rounded-2xl bg-[#192943] border border-[#263752] p-5 text-white">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="w-9 h-9 rounded-xl bg-[#FF8500]/15 border border-[#FF8500]/30 text-[#FF8500] flex items-center justify-center shrink-0">
+              <span className="w-9 h-9 rounded-xl bg-[#FF9000]/15 border border-[#FF9000]/30 text-[#FFAA24] flex items-center justify-center shrink-0">
                 <Package className="w-5 h-5" />
               </span>
               <div>
                 <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
                   {lang === 'bn' ? 'অ্যাডভান্সড প্যাকেজ ম্যানেজমেন্ট' : 'Advanced Package Management'}
                 </h2>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-[#AAB4C5]">
                   {lang === 'bn'
                     ? 'প্রতিটি প্যাকেজের লোগো, মূল্য, ডিসকাউন্ট, মেয়াদ ও ফিচার আলাদাভাবে নিয়ন্ত্রণ করুন — লাইভ ওয়েবসাইটে সাথে সাথে সিঙ্ক হয়।'
                     : 'Independently manage every package logo, price, discount, duration, and features — persisted in database and synced live.'}
@@ -905,7 +905,7 @@ export function AdminPackagesPanel({
           <button
             type="button"
             onClick={openAddPackage}
-            className="px-4 py-2.5 rounded-xl bg-[#FF8500] hover:bg-[#e57600] text-white text-xs font-extrabold inline-flex items-center justify-center gap-2 shadow-sm shrink-0 transition-colors cursor-pointer"
+            className="px-4 py-2.5 rounded-xl bg-[#FF9000] hover:bg-[#FFAA24] text-white text-xs font-extrabold inline-flex items-center justify-center gap-2 shadow-sm shrink-0 transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>{lang === 'bn' ? 'নতুন প্যাকেজ যোগ করুন' : 'Add New Package'}</span>
@@ -913,17 +913,17 @@ export function AdminPackagesPanel({
         </div>
 
         {/* Clean Tabular Summary Metrics */}
-        <div className="grid grid-cols-2 sm:grid-cols-6 gap-3 mt-4 pt-4 border-t border-slate-800">
+        <div className="grid grid-cols-2 sm:grid-cols-6 gap-3 mt-4 pt-4 border-t border-[#263752]">
           {[
             { label: lang === 'bn' ? 'মোট প্যাকেজ' : 'Total Packages', val: stats.total, color: 'text-white' },
             { label: lang === 'bn' ? 'সক্রিয়' : 'Active', val: stats.active, color: 'text-emerald-400' },
             { label: lang === 'bn' ? 'স্টক নেই' : 'Out of Stock', val: stats.outOfStock, color: 'text-red-400' },
             { label: lang === 'bn' ? 'নিষ্ক্রিয়' : 'Inactive', val: stats.inactive, color: 'text-rose-400' },
             { label: lang === 'bn' ? 'ফিচার্ড' : 'Featured', val: stats.featured, color: 'text-amber-400' },
-            { label: lang === 'bn' ? 'ডিসকাউন্টেড' : 'Discounted', val: stats.discounted, color: 'text-sky-400' },
+            { label: lang === 'bn' ? 'ডিসকাউন্টেড' : 'Discounted', val: stats.discounted, color: 'text-[#FFAA24]' },
           ].map((m) => (
-            <div key={m.label} className="rounded-xl bg-slate-950/70 border border-slate-800/80 px-3.5 py-2.5">
-              <p className="text-[11px] font-semibold text-slate-400">{m.label}</p>
+            <div key={m.label} className="rounded-xl bg-[#0B1933] border border-[#263752] px-3.5 py-2.5">
+              <p className="text-[11px] font-semibold text-[#AAB4C5]">{m.label}</p>
               <p className={`text-xl font-extrabold font-mono-num mt-0.5 ${m.color}`}>{m.val}</p>
             </div>
           ))}
@@ -931,10 +931,10 @@ export function AdminPackagesPanel({
       </div>
 
       {/* Filter, Search & Sort Controls */}
-      <div className="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
+      <div className="rounded-2xl bg-[#192943] border border-[#263752] p-4 space-y-3">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
           <div className="md:col-span-5 relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#AAB4C5] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={search}
@@ -947,7 +947,7 @@ export function AdminPackagesPanel({
                   ? 'প্যাকেজের নাম, ইউনিক ID, ক্যাটাগরি বা মূল্য খুঁজুন...'
                   : 'Search package name, unique ID, category, badge, price...'
               }
-              className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-[#FF8500]"
+              className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-[#0B1933] border border-[#263752] text-xs text-white placeholder:text-[#AAB4C5]/70 focus:outline-none focus:border-[#FF9000]"
             />
             {search && (
               <button
@@ -957,7 +957,7 @@ export function AdminPackagesPanel({
                   setPage(1);
                 }}
                 aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-white"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#AAB4C5] hover:text-white"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -971,7 +971,7 @@ export function AdminPackagesPanel({
                 setCategoryFilter(e.target.value);
                 setPage(1);
               }}
-              className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-100 focus:outline-none focus:border-[#FF8500]"
+              className="w-full px-3 py-2.5 rounded-xl bg-[#0B1933] border border-[#263752] text-xs text-white focus:outline-none focus:border-[#FF9000]"
             >
               <option value="ALL">
                 {lang === 'bn' ? `সব ক্যাটাগরি (${products.length})` : `All Categories (${products.length})`}
@@ -988,7 +988,7 @@ export function AdminPackagesPanel({
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-100 focus:outline-none focus:border-[#FF8500]"
+              className="w-full px-3 py-2.5 rounded-xl bg-[#0B1933] border border-[#263752] text-xs text-white focus:outline-none focus:border-[#FF9000]"
             >
               <option value="sortOrder">{lang === 'bn' ? 'সাজান: ডিসপ্লে অর্ডার' : 'Sort: Display Order'}</option>
               <option value="price_asc">{lang === 'bn' ? 'মূল্য: কম থেকে বেশি' : 'Price: Low to High'}</option>
@@ -1019,8 +1019,8 @@ export function AdminPackagesPanel({
                 }}
                 className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
                   statusFilter === tab.id
-                    ? 'bg-[#FF8500] text-white'
-                    : 'bg-slate-950 border border-slate-800 text-slate-300 hover:border-slate-700'
+                    ? 'bg-[#FF9000] text-white'
+                    : 'bg-[#0B1933] border border-[#263752] text-[#AAB4C5] hover:border-[#FF9000]/50 hover:text-white'
                 }`}
               >
                 {tab.label} <span className="font-mono-num opacity-80">({tab.count})</span>
@@ -1028,7 +1028,7 @@ export function AdminPackagesPanel({
             ))}
           </div>
 
-          <p className="text-[11px] font-mono-num text-slate-400">
+          <p className="text-[11px] font-mono-num text-[#AAB4C5]">
             {lang === 'bn'
               ? `দেখানো হচ্ছে ${visibleProducts.length} / ${filteredProducts.length} প্যাকেজ`
               : `Showing ${visibleProducts.length} of ${filteredProducts.length} package(s)`}
@@ -1038,12 +1038,12 @@ export function AdminPackagesPanel({
 
       {/* Package Management Cards Grid */}
       {visibleProducts.length === 0 ? (
-        <div className="rounded-2xl bg-slate-900 border border-slate-800 p-10 text-center space-y-3">
-          <Package className="w-8 h-8 text-slate-500 mx-auto" />
-          <p className="text-sm font-bold text-slate-200">
+        <div className="rounded-2xl bg-[#192943] border border-[#263752] p-10 text-center space-y-3">
+          <Package className="w-8 h-8 text-[#AAB4C5] mx-auto" />
+          <p className="text-sm font-bold text-white">
             {lang === 'bn' ? 'কোনো প্যাকেজ পাওয়া যায়নি' : 'No matching packages found'}
           </p>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#AAB4C5]">
             {lang === 'bn'
               ? 'সার্চ ফিল্টার পরিবর্তন করুন অথবা নতুন প্যাকেজ তৈরি করুন।'
               : 'Try adjusting your search or filter, or create a brand new package.'}
@@ -1065,10 +1065,10 @@ export function AdminPackagesPanel({
             return (
               <div
                 key={prod.id}
-                className={`rounded-2xl bg-slate-900 border transition-colors flex flex-col justify-between ${
+                className={`rounded-2xl bg-[#192943] border transition-colors flex flex-col justify-between ${
                   prod.active
-                    ? 'border-slate-800 hover:border-slate-700'
-                    : 'border-rose-900/50 bg-slate-900/75 opacity-85'
+                    ? 'border-[#263752] hover:border-[#FF9000]/40'
+                    : 'border-rose-900/50 bg-[#192943]/80 opacity-85'
                 }`}
               >
                 {/* Top Card Section */}
@@ -1087,7 +1087,7 @@ export function AdminPackagesPanel({
                           customLogoUrl={prod.customLogoUrl}
                           size={48}
                         />
-                        <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-md bg-slate-950 border border-slate-700 text-slate-200 group-hover:bg-[#FF8500] group-hover:border-[#FF8500] group-hover:text-white flex items-center justify-center transition-colors">
+                        <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-md bg-[#0B1933] border border-[#263752] text-white group-hover:bg-[#FF9000] group-hover:border-[#FF9000] group-hover:text-white flex items-center justify-center transition-colors">
                           <Camera className="w-3 h-3" />
                         </span>
                       </button>
@@ -1122,7 +1122,7 @@ export function AdminPackagesPanel({
                             </span>
                           )}
                           {prod.badge && (
-                            <span className="px-1.5 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-200 text-[10px] font-bold">
+                            <span className="px-1.5 py-0.5 rounded-md bg-[#0B1933] border border-[#263752] text-white text-[10px] font-bold">
                               {prod.badge}
                             </span>
                           )}
@@ -1131,7 +1131,7 @@ export function AdminPackagesPanel({
                         <h3 className="text-sm font-extrabold text-white leading-snug mt-1.5 line-clamp-2">
                           {lang === 'bn' ? prod.titleBn : prod.titleEn}
                         </h3>
-                        <p className="text-[10px] font-mono-num text-slate-400 truncate mt-0.5">
+                        <p className="text-[10px] font-mono-num text-[#AAB4C5] truncate mt-0.5">
                           ID: {prod.id}
                         </p>
                       </div>
@@ -1144,22 +1144,22 @@ export function AdminPackagesPanel({
                         disabled={isBusy}
                         onClick={() => setOpenMenuId(menuOpen ? null : prod.id)}
                         aria-label="More package options"
-                        className="p-2 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 transition-colors cursor-pointer"
+                        className="p-2 rounded-lg bg-[#0B1933] border border-[#263752] text-[#AAB4C5] hover:text-white hover:border-[#FF9000]/50 transition-colors cursor-pointer"
                       >
                         <MoreVertical className="w-4 h-4" />
                       </button>
 
                       {menuOpen && (
-                        <div className="absolute right-0 mt-1.5 w-56 rounded-xl bg-slate-950 border border-slate-700 shadow-2xl py-1.5 z-40 text-xs">
+                        <div className="absolute right-0 mt-1.5 w-56 rounded-xl bg-[#0B1933] border border-[#263752] shadow-2xl py-1.5 z-40 text-xs">
                           <button
                             type="button"
                             onClick={() => {
                               setOpenMenuId(null);
                               openEditPackage(prod);
                             }}
-                            className="w-full px-3.5 py-2 text-left text-slate-200 hover:bg-slate-800 flex items-center gap-2.5"
+                            className="w-full px-3.5 py-2 text-left text-white hover:bg-[#192943] flex items-center gap-2.5"
                           >
-                            <Edit3 className="w-3.5 h-3.5 text-sky-400" />
+                            <Edit3 className="w-3.5 h-3.5 text-[#FFAA24]" />
                             <span>{lang === 'bn' ? 'সম্পূর্ণ এডিট করুন' : 'Edit Package'}</span>
                           </button>
                           <button
@@ -1168,9 +1168,9 @@ export function AdminPackagesPanel({
                               setOpenMenuId(null);
                               openQuickLogo(prod);
                             }}
-                            className="w-full px-3.5 py-2 text-left text-slate-200 hover:bg-slate-800 flex items-center gap-2.5"
+                            className="w-full px-3.5 py-2 text-left text-white hover:bg-[#192943] flex items-center gap-2.5"
                           >
-                            <ImageIcon className="w-3.5 h-3.5 text-violet-400" />
+                            <ImageIcon className="w-3.5 h-3.5 text-[#FFAA24]" />
                             <span>{lang === 'bn' ? 'প্যাকেজ লোগো পরিবর্তন' : 'Change Package Logo'}</span>
                           </button>
                           <button
@@ -1179,9 +1179,9 @@ export function AdminPackagesPanel({
                               setOpenMenuId(null);
                               openQuickPrice(prod);
                             }}
-                            className="w-full px-3.5 py-2 text-left text-slate-200 hover:bg-slate-800 flex items-center gap-2.5"
+                            className="w-full px-3.5 py-2 text-left text-white hover:bg-[#192943] flex items-center gap-2.5"
                           >
-                            <BadgePercent className="w-3.5 h-3.5 text-[#FF8500]" />
+                            <BadgePercent className="w-3.5 h-3.5 text-[#FF9000]" />
                             <span>{lang === 'bn' ? 'মূল্য পরিবর্তন করুন' : 'Change Package Price'}</span>
                           </button>
                           <button
@@ -1190,7 +1190,7 @@ export function AdminPackagesPanel({
                               setOpenMenuId(null);
                               openQuickDuration(prod);
                             }}
-                            className="w-full px-3.5 py-2 text-left text-slate-200 hover:bg-slate-800 flex items-center gap-2.5"
+                            className="w-full px-3.5 py-2 text-left text-white hover:bg-[#192943] flex items-center gap-2.5"
                           >
                             <Clock className="w-3.5 h-3.5 text-amber-400" />
                             <span>{lang === 'bn' ? 'মেয়াদ পরিবর্তন করুন' : 'Change Package Duration'}</span>
@@ -1201,19 +1201,19 @@ export function AdminPackagesPanel({
                               setOpenMenuId(null);
                               openQuickFeatures(prod);
                             }}
-                            className="w-full px-3.5 py-2 text-left text-slate-200 hover:bg-slate-800 flex items-center gap-2.5"
+                            className="w-full px-3.5 py-2 text-left text-white hover:bg-[#192943] flex items-center gap-2.5"
                           >
                             <ListChecks className="w-3.5 h-3.5 text-emerald-400" />
                             <span>{lang === 'bn' ? 'ফিচার আপডেট করুন' : 'Update Package Features'}</span>
                           </button>
-                          <div className="my-1 border-t border-slate-800" />
+                          <div className="my-1 border-t border-[#263752]" />
                           <button
                             type="button"
                             onClick={() => {
                               setOpenMenuId(null);
                               void handleToggleActive(prod);
                             }}
-                            className="w-full px-3.5 py-2 text-left text-slate-200 hover:bg-slate-800 flex items-center gap-2.5"
+                            className="w-full px-3.5 py-2 text-left text-white hover:bg-[#192943] flex items-center gap-2.5"
                           >
                             <Power className={`w-3.5 h-3.5 ${prod.active ? 'text-amber-400' : 'text-emerald-400'}`} />
                             <span>
@@ -1232,9 +1232,9 @@ export function AdminPackagesPanel({
                               setOpenMenuId(null);
                               void handleDuplicate(prod);
                             }}
-                            className="w-full px-3.5 py-2 text-left text-slate-200 hover:bg-slate-800 flex items-center gap-2.5"
+                            className="w-full px-3.5 py-2 text-left text-white hover:bg-[#192943] flex items-center gap-2.5"
                           >
-                            <Copy className="w-3.5 h-3.5 text-slate-400" />
+                            <Copy className="w-3.5 h-3.5 text-[#AAB4C5]" />
                             <span>{lang === 'bn' ? 'ডুপ্লিকেট করুন' : 'Duplicate Package'}</span>
                           </button>
                           <button
@@ -1243,12 +1243,12 @@ export function AdminPackagesPanel({
                               setOpenMenuId(null);
                               setPreviewTarget(prod);
                             }}
-                            className="w-full px-3.5 py-2 text-left text-slate-200 hover:bg-slate-800 flex items-center gap-2.5"
+                            className="w-full px-3.5 py-2 text-left text-white hover:bg-[#192943] flex items-center gap-2.5"
                           >
-                            <Eye className="w-3.5 h-3.5 text-sky-400" />
+                            <Eye className="w-3.5 h-3.5 text-[#FFAA24]" />
                             <span>{lang === 'bn' ? 'লাইভ প্রিভিউ' : 'Preview Package'}</span>
                           </button>
-                          <div className="my-1 border-t border-slate-800" />
+                          <div className="my-1 border-t border-[#263752]" />
                           <button
                             type="button"
                             onClick={() => {
@@ -1266,17 +1266,17 @@ export function AdminPackagesPanel({
                   </div>
 
                   {/* Price & Duration Row */}
-                  <div className="rounded-xl bg-slate-950 border border-slate-800/90 p-3 flex items-center justify-between gap-2">
+                  <div className="rounded-xl bg-[#0B1933] border border-[#263752] p-3 flex items-center justify-between gap-2">
                     <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[#AAB4C5]">
                         {lang === 'bn' ? 'বর্তমান মূল্য (BDT)' : 'Current Price (BDT)'}
                       </p>
                       <div className="flex items-baseline gap-2 mt-0.5">
-                        <span className="text-xl font-extrabold font-mono-num text-[#FF8500]">
+                        <span className="text-xl font-extrabold font-mono-num text-[#FF9000]">
                           {formatBdt(prod.priceBdt)}
                         </span>
                         {prod.originalPriceBdt && prod.originalPriceBdt > prod.priceBdt ? (
-                          <span className="text-xs font-mono-num text-slate-500 line-through">
+                          <span className="text-xs font-mono-num text-[#AAB4C5]/70 line-through">
                             {formatBdt(prod.originalPriceBdt)}
                           </span>
                         ) : null}
@@ -1288,19 +1288,19 @@ export function AdminPackagesPanel({
                       </div>
                     </div>
                     <div className="text-right min-w-0">
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[#AAB4C5]">
                         {lang === 'bn' ? 'মেয়াদ' : 'Duration'}
                       </p>
-                      <p className="text-xs font-bold text-slate-200 truncate mt-1">{durationStr}</p>
+                      <p className="text-xs font-bold text-white truncate mt-1">{durationStr}</p>
                     </div>
                   </div>
 
                   {/* Meta Strip */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#AAB4C5]">
                     <span className="truncate max-w-[70%]">
                       {cat ? (lang === 'bn' ? cat.nameBn : cat.nameEn) : prod.categoryId}
                       {prod.packages && prod.packages.length > 0 ? (
-                        <span className="text-sky-400 font-mono-num ml-1.5">
+                        <span className="text-[#FFAA24] font-mono-num ml-1.5">
                           · {prod.packages.length} plans
                         </span>
                       ) : null}
@@ -1310,27 +1310,27 @@ export function AdminPackagesPanel({
                         </span>
                       ) : null}
                     </span>
-                    <span className="font-mono-num text-[10px] text-slate-500">
+                    <span className="font-mono-num text-[10px] text-[#AAB4C5]/80">
                       Order #{prod.sortOrder ?? 0}
                     </span>
                   </div>
                 </div>
 
                 {/* Card Footer Buttons */}
-                <div className="px-4 py-3 border-t border-slate-800/90 bg-slate-950/50 rounded-b-2xl flex items-center justify-between gap-2">
+                <div className="px-4 py-3 border-t border-[#263752] bg-[#0B1933]/70 rounded-b-2xl flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => openEditPackage(prod)}
-                      className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg bg-[#192943] border border-[#263752] hover:border-[#FF9000] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
-                      <Edit3 className="w-3.5 h-3.5 text-[#FF8500]" />
+                      <Edit3 className="w-3.5 h-3.5 text-[#FF9000]" />
                       <span>{lang === 'bn' ? 'এডিট' : 'Edit'}</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => openQuickPrice(prod)}
-                      className="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-[#FF8500] text-slate-200 text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-lg bg-[#192943] border border-[#263752] hover:border-[#FF9000] text-white text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
                     >
                       <span>৳</span>
                       <span className="hidden sm:inline">{lang === 'bn' ? 'মূল্য' : 'Price'}</span>
@@ -1338,10 +1338,10 @@ export function AdminPackagesPanel({
                     <button
                       type="button"
                       onClick={() => setPreviewTarget(prod)}
-                      className="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-sky-500 text-slate-200 text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-lg bg-[#192943] border border-[#263752] hover:border-[#FF9000] text-white text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
                       title={lang === 'bn' ? 'প্রিভিউ দেখুন' : 'Preview Package'}
                     >
-                      <Eye className="w-3.5 h-3.5 text-sky-400" />
+                      <Eye className="w-3.5 h-3.5 text-[#FFAA24]" />
                     </button>
                   </div>
 
@@ -1366,23 +1366,23 @@ export function AdminPackagesPanel({
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between gap-3 rounded-2xl bg-slate-900 border border-slate-800 px-4 py-3 text-xs">
+        <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#192943] border border-[#263752] px-4 py-3 text-xs">
           <button
             type="button"
             disabled={safePage <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-200 font-bold disabled:opacity-40 hover:border-[#FF8500] cursor-pointer"
+            className="px-3 py-1.5 rounded-lg bg-[#0B1933] border border-[#263752] text-white font-bold disabled:opacity-40 hover:border-[#FF9000] cursor-pointer"
           >
             ← {lang === 'bn' ? 'পূর্ববর্তী' : 'Previous'}
           </button>
-          <span className="font-mono-num text-slate-400 font-bold">
+          <span className="font-mono-num text-[#AAB4C5] font-bold">
             Page {safePage} / {totalPages}
           </span>
           <button
             type="button"
             disabled={safePage >= totalPages}
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            className="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-200 font-bold disabled:opacity-40 hover:border-[#FF8500] cursor-pointer"
+            className="px-3 py-1.5 rounded-lg bg-[#0B1933] border border-[#263752] text-white font-bold disabled:opacity-40 hover:border-[#FF9000] cursor-pointer"
           >
             {lang === 'bn' ? 'পরবর্তী' : 'Next'} →
           </button>
@@ -1391,12 +1391,12 @@ export function AdminPackagesPanel({
 
       {/* ==================== MODAL A: FULL ADD / EDIT PACKAGE ==================== */}
       {editorDraft && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-5 bg-slate-950/75 backdrop-blur-xs">
-          <div className="w-full max-w-4xl max-h-[92vh] rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl flex flex-col overflow-hidden text-slate-100">
+        <div className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-5 bg-[#06142F]/75 backdrop-blur-xs">
+          <div className="w-full max-w-4xl max-h-[92vh] rounded-2xl bg-[#192943] border border-[#263752] shadow-2xl flex flex-col overflow-hidden text-white">
             {/* Modal Header */}
-            <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-3 shrink-0">
+            <div className="px-5 py-4 border-b border-[#263752] flex items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="w-9 h-9 rounded-xl bg-[#FF8500]/15 border border-[#FF8500]/30 text-[#FF8500] flex items-center justify-center shrink-0">
+                <span className="w-9 h-9 rounded-xl bg-[#FF9000]/15 border border-[#FF9000]/30 text-[#FFAA24] flex items-center justify-center shrink-0">
                   <Package className="w-5 h-5" />
                 </span>
                 <div className="min-w-0">
@@ -1409,7 +1409,7 @@ export function AdminPackagesPanel({
                         ? `প্যাকেজ এডিট: ${editorDraft.titleBn}`
                         : `Edit Package: ${editorDraft.titleEn}`}
                   </h3>
-                  <p className="text-[11px] font-mono-num text-slate-400 truncate">
+                  <p className="text-[11px] font-mono-num text-[#AAB4C5] truncate">
                     {editorDraft.isNew
                       ? 'Auto-assigns unique ID if left empty · Persists in live database'
                       : `ID: ${editorDraft.id}${editorDraft.updatedAt ? ` · Last updated ${formatDateShort(editorDraft.updatedAt, lang)}` : ''}`}
@@ -1420,7 +1420,7 @@ export function AdminPackagesPanel({
                 type="button"
                 disabled={savingEditor}
                 onClick={() => setEditorDraft(null)}
-                className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+                className="p-2 rounded-lg text-[#AAB4C5] hover:text-white hover:bg-[#0B1933]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1431,12 +1431,12 @@ export function AdminPackagesPanel({
               {/* Section 1: Identity & Logo Upload */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
                 {/* Individual Logo Uploader */}
-                <div className="lg:col-span-4 rounded-2xl bg-slate-950 border border-slate-800 p-4 space-y-3">
+                <div className="lg:col-span-4 rounded-2xl bg-[#0B1933] border border-[#263752] p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-extrabold text-white">
                       {lang === 'bn' ? 'প্যাকেজ লোগো / আইকন' : 'Package Logo / Icon'}
                     </span>
-                    <span className="text-[10px] font-mono-num text-slate-400">PNG · JPG · WebP</span>
+                    <span className="text-[10px] font-mono-num text-[#AAB4C5]">PNG · JPG · WebP</span>
                   </div>
 
                   <div className="flex items-center gap-3.5">
@@ -1444,7 +1444,7 @@ export function AdminPackagesPanel({
                       <img
                         src={editorDraft.pendingLogoDataUrl || editorDraft.customLogoUrl}
                         alt="Package logo preview"
-                        className="w-16 h-16 rounded-2xl object-cover border border-slate-700 bg-white shrink-0"
+                        className="w-16 h-16 rounded-2xl object-cover border border-[#263752] bg-white shrink-0"
                       />
                     ) : (
                       <ServiceBrandLogo brandKey={editorDraft.brandKey} size={64} />
@@ -1460,7 +1460,7 @@ export function AdminPackagesPanel({
                       <button
                         type="button"
                         onClick={() => logoInputRef.current?.click()}
-                        className="w-full px-3 py-2 rounded-xl bg-[#FF8500] hover:bg-[#e57600] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="w-full px-3 py-2 rounded-xl bg-[#FF9000] hover:bg-[#FFAA24] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <Upload className="w-3.5 h-3.5" />
                         <span>
@@ -1481,7 +1481,7 @@ export function AdminPackagesPanel({
                               prev ? { ...prev, customLogoUrl: '', pendingLogoDataUrl: '' } : prev
                             )
                           }
-                          className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-rose-900/60 text-rose-400 hover:bg-rose-950/60 text-[11px] font-bold cursor-pointer"
+                          className="w-full px-3 py-1.5 rounded-xl bg-[#192943] border border-rose-900/60 text-rose-400 hover:bg-rose-950/60 text-[11px] font-bold cursor-pointer"
                         >
                           {lang === 'bn' ? 'লোগো রিমুভ করুন' : 'Remove Logo'}
                         </button>
@@ -1496,9 +1496,9 @@ export function AdminPackagesPanel({
                   )}
 
                   {/* Optional Cover Banner Upload */}
-                  <div className="pt-3 border-t border-slate-800 space-y-2">
+                  <div className="pt-3 border-t border-[#263752] space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-slate-300">
+                      <span className="text-[11px] font-bold text-[#AAB4C5]">
                         {lang === 'bn' ? 'কার্ড ব্যানার ছবি (ঐচ্ছিক)' : 'Card Cover Image (Optional)'}
                       </span>
                       <input
@@ -1511,7 +1511,7 @@ export function AdminPackagesPanel({
                       <button
                         type="button"
                         onClick={() => coverInputRef.current?.click()}
-                        className="text-[11px] font-bold text-[#FF8500] hover:underline cursor-pointer"
+                        className="text-[11px] font-bold text-[#FFAA24] hover:underline cursor-pointer"
                       >
                         {lang === 'bn' ? 'ছবি আপলোড' : 'Upload Cover'}
                       </button>
@@ -1520,7 +1520,7 @@ export function AdminPackagesPanel({
                       <img
                         src={editorDraft.pendingCoverDataUrl || editorDraft.imageUrl}
                         alt="Cover preview"
-                        className="w-full h-24 rounded-xl object-cover border border-slate-800 bg-slate-900"
+                        className="w-full h-24 rounded-xl object-cover border border-[#263752] bg-[#192943]"
                       />
                     )}
                   </div>
@@ -1530,7 +1530,7 @@ export function AdminPackagesPanel({
                 <div className="lg:col-span-8 space-y-3.5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                      <label className="block text-[11px] font-bold text-[#AAB4C5] mb-1">
                         Package Name (English) *
                       </label>
                       <input
@@ -1538,25 +1538,25 @@ export function AdminPackagesPanel({
                         value={editorDraft.titleEn}
                         onChange={(e) => setEditorDraft({ ...editorDraft, titleEn: e.target.value })}
                         placeholder="e.g. CapCut Pro 1 Month Private"
-                        className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-[#FF8500]"
+                        className="w-full px-3 py-2 rounded-xl bg-[#0B1933] border border-[#263752] text-xs text-white focus:outline-none focus:border-[#FF9000]"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                      <label className="block text-[11px] font-bold text-[#AAB4C5] mb-1">
                         প্যাকেজের নাম (বাংলা)
                       </label>
                       <input
                         value={editorDraft.titleBn}
                         onChange={(e) => setEditorDraft({ ...editorDraft, titleBn: e.target.value })}
                         placeholder="যেমন: ক্যাপকাট প্রো ১ মাস প্রাইভেট"
-                        className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-[#FF8500]"
+                        className="w-full px-3 py-2 rounded-xl bg-[#0B1933] border border-[#263752] text-xs text-white focus:outline-none focus:border-[#FF9000]"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                      <label className="block text-[11px] font-bold text-[#AAB4C5] mb-1">
                         Unique Package ID
                       </label>
                       <input
@@ -1564,15 +1564,15 @@ export function AdminPackagesPanel({
                         value={editorDraft.id}
                         onChange={(e) => setEditorDraft({ ...editorDraft, id: e.target.value })}
                         placeholder="Auto-generated if blank"
-                        className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono-num text-slate-200 disabled:opacity-60 focus:outline-none focus:border-[#FF8500]"
+                        className="w-full px-3 py-2 rounded-xl bg-[#0B1933] border border-[#263752] text-xs font-mono-num text-white disabled:opacity-60 focus:outline-none focus:border-[#FF9000]"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-300 mb-1">Category *</label>
+                      <label className="block text-[11px] font-bold text-[#AAB4C5] mb-1">Category *</label>
                       <select
                         value={editorDraft.categoryId}
                         onChange={(e) => setEditorDraft({ ...editorDraft, categoryId: e.target.value })}
-                        className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-[#FF8500]"
+                        className="w-full px-3 py-2 rounded-xl bg-[#0B1933] border border-[#263752] text-xs text-white focus:outline-none focus:border-[#FF9000]"
                       >
                         {categories.map((cat) => (
                           <option key={cat.id} value={cat.id}>
@@ -1582,7 +1582,7 @@ export function AdminPackagesPanel({
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                      <label className="block text-[11px] font-bold text-[#AAB4C5] mb-1">
                         Badge (Popular / Premium / Best Value)
                       </label>
                       <input
@@ -1590,7 +1590,7 @@ export function AdminPackagesPanel({
                         value={editorDraft.badge}
                         onChange={(e) => setEditorDraft({ ...editorDraft, badge: e.target.value })}
                         placeholder="Popular, Premium, Best Value..."
-                        className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-[#FF8500]"
+                        className="w-full px-3 py-2 rounded-xl bg-[#0B1933] border border-[#263752] text-xs text-white focus:outline-none focus:border-[#FF9000]"
                       />
                       <datalist id="dh-badge-presets">
                         {BADGE_PRESETS.filter(Boolean).map((b) => (
@@ -1601,10 +1601,10 @@ export function AdminPackagesPanel({
                   </div>
 
                   {/* Pricing Controls Box */}
-                  <div className="rounded-2xl bg-slate-950 border border-slate-800 p-4 space-y-3">
+                  <div className="rounded-2xl bg-[#0B1933] border border-[#263752] p-4 space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-extrabold text-white flex items-center gap-1.5">
-                        <Tag className="w-3.5 h-3.5 text-[#FF8500]" />
+                        <Tag className="w-3.5 h-3.5 text-[#FF9000]" />
                         {lang === 'bn' ? 'মূল্য এবং অটো ডিসকাউন্ট (BDT ৳)' : 'Pricing & Auto Discount (BDT ৳)'}
                       </span>
                       {liveEditorDiscount > 0 ? (
@@ -1612,13 +1612,13 @@ export function AdminPackagesPanel({
                           Auto Discount: -{liveEditorDiscount}%
                         </span>
                       ) : (
-                        <span className="text-[11px] text-slate-500">No active discount</span>
+                        <span className="text-[11px] text-[#AAB4C5]">No active discount</span>
                       )}
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div>
-                        <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                        <label className="block text-[11px] font-bold text-[#AAB4C5] mb-1">
                           Current / Discounted Price (৳) *
                         </label>
                         <input
@@ -1629,11 +1629,11 @@ export function AdminPackagesPanel({
                           value={editorDraft.priceBdt}
                           onChange={(e) => setEditorDraft({ ...editorDraft, priceBdt: e.target.value })}
                           placeholder="e.g. 499"
-                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm font-extrabold font-mono-num text-[#FF8500] focus:outline-none focus:border-[#FF8500]"
+                          className="w-full px-3 py-2 rounded-xl bg-[#192943] border border-[#263752] text-sm font-extrabold font-mono-num text-[#FF9000] focus:outline-none focus:border-[#FF9000]"
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                        <label className="block text-[11px] font-bold text-[#AAB4C5] mb-1">
                           Previous / Regular Price (৳, Optional)
                         </label>
                         <input
@@ -1643,15 +1643,15 @@ export function AdminPackagesPanel({
                           value={editorDraft.originalPriceBdt}
                           onChange={(e) => setEditorDraft({ ...editorDraft, originalPriceBdt: e.target.value })}
                           placeholder="e.g. 699"
-                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm font-mono-num text-slate-200 focus:outline-none focus:border-[#FF8500]"
+                          className="w-full px-3 py-2 rounded-xl bg-[#192943] border border-[#263752] text-sm font-mono-num text-white focus:outline-none focus:border-[#FF9000]"
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-bold text-slate-300 mb-1">Currency</label>
+                        <label className="block text-[11px] font-bold text-[#AAB4C5] mb-1">Currency</label>
                         <input
                           disabled
                           value="BDT (৳)"
-                          className="w-full px-3 py-2 rounded-xl bg-slate-900/60 border border-slate-800 text-xs font-mono-num text-slate-400"
+                          className="w-full px-3 py-2 rounded-xl bg-[#192943]/60 border border-[#263752] text-xs font-mono-num text-[#AAB4C5]"
                         />
                       </div>
                     </div>
@@ -1660,7 +1660,7 @@ export function AdminPackagesPanel({
                   {/* Duration & Delivery Controls */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-300 mb-1">Duration Value</label>
+                      <label className="block text-[11px] font-bold text-[#AAB4C5] mb-1">Duration Value</label>
                       <input
                         type="number"
                         min={1}
@@ -1676,11 +1676,11 @@ export function AdminPackagesPanel({
                             durationLabelBn: lbl.bn,
                           });
                         }}
-                        className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono-num text-white disabled:opacity-50"
+                        className="w-full px-3 py-2 rounded-xl bg-[#0B1933] border border-[#263752] text-xs font-mono-num text-white disabled:opacity-50"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-300 mb-1">Duration Unit</label>
+                      <label className="block text-[11px] font-bold text-[#AAB4C5] mb-1">Duration Unit</label>
                       <select
                         value={editorDraft.durationUnit}
                         onChange={(e) => {
@@ -1693,7 +1693,7 @@ export function AdminPackagesPanel({
                             durationLabelBn: lbl.bn,
                           });
                         }}
-                        className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+                        className="w-full px-3 py-2 rounded-xl bg-[#0B1933] border border-[#263752] text-xs text-white"
                       >
                         <option value="days">Days</option>
                         <option value="months">Months</option>
@@ -1702,16 +1702,16 @@ export function AdminPackagesPanel({
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-300 mb-1">Duration Label (EN)</label>
+                      <label className="block text-[11px] font-bold text-[#AAB4C5] mb-1">Duration Label (EN)</label>
                       <input
                         value={editorDraft.durationLabelEn}
                         onChange={(e) => setEditorDraft({ ...editorDraft, durationLabelEn: e.target.value })}
                         placeholder="1 Month (30 Days)"
-                        className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+                        className="w-full px-3 py-2 rounded-xl bg-[#0B1933] border border-[#263752] text-xs text-white"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-300 mb-1">Delivery Speed</label>
+                      <label className="block text-[11px] font-bold text-[#AAB4C5] mb-1">Delivery Speed</label>
                       <input
                         value={editorDraft.deliveryDurationEn}
                         onChange={(e) =>
@@ -1722,7 +1722,7 @@ export function AdminPackagesPanel({
                           })
                         }
                         placeholder="5 - 15 mins"
-                        className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+                        className="w-full px-3 py-2 rounded-xl bg-[#0B1933] border border-[#263752] text-xs text-white"
                       />
                     </div>
                   </div>
@@ -1733,29 +1733,29 @@ export function AdminPackagesPanel({
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-300 mb-1">Description (English)</label>
+                    <label className="block text-[11px] font-bold text-[#AAB4C5] mb-1">Description (English)</label>
                     <textarea
                       rows={3}
                       value={editorDraft.descriptionEn}
                       onChange={(e) => setEditorDraft({ ...editorDraft, descriptionEn: e.target.value })}
                       placeholder="Clear package description shown on product detail page..."
-                      className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-[#FF8500]"
+                      className="w-full px-3 py-2 rounded-xl bg-[#0B1933] border border-[#263752] text-xs text-white focus:outline-none focus:border-[#FF9000]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-300 mb-1">বিবরণ (বাংলা)</label>
+                    <label className="block text-[11px] font-bold text-[#AAB4C5] mb-1">বিবরণ (বাংলা)</label>
                     <textarea
                       rows={3}
                       value={editorDraft.descriptionBn}
                       onChange={(e) => setEditorDraft({ ...editorDraft, descriptionBn: e.target.value })}
                       placeholder="প্যাকেজের বিস্তারিত বাংলায়..."
-                      className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-[#FF8500]"
+                      className="w-full px-3 py-2 rounded-xl bg-[#0B1933] border border-[#263752] text-xs text-white focus:outline-none focus:border-[#FF9000]"
                     />
                   </div>
                 </div>
 
                 {/* Dynamic Features List Editor */}
-                <div className="rounded-2xl bg-slate-950 border border-slate-800 p-4 space-y-3">
+                <div className="rounded-2xl bg-[#0B1933] border border-[#263752] p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-extrabold text-white flex items-center gap-1.5">
                       <ListChecks className="w-3.5 h-3.5 text-emerald-400" />
@@ -1780,7 +1780,7 @@ export function AdminPackagesPanel({
                         }
                       }}
                       placeholder="Add a feature (press Enter or +)"
-                      className="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-[#FF8500]"
+                      className="flex-1 px-3 py-2 rounded-xl bg-[#192943] border border-[#263752] text-xs text-white focus:outline-none focus:border-[#FF9000]"
                     />
                     <button
                       type="button"
@@ -1803,7 +1803,7 @@ export function AdminPackagesPanel({
                     {editorDraft.features.map((feat, idx) => (
                       <div
                         key={`${idx}-${feat.slice(0, 12)}`}
-                        className="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5"
+                        className="flex items-center gap-1.5 bg-[#192943] border border-[#263752] rounded-lg px-2.5 py-1.5"
                       >
                         <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                         <input
@@ -1813,7 +1813,7 @@ export function AdminPackagesPanel({
                             next[idx] = e.target.value;
                             setEditorDraft({ ...editorDraft, features: next });
                           }}
-                          className="flex-1 bg-transparent text-xs text-slate-200 focus:outline-none"
+                          className="flex-1 bg-transparent text-xs text-white focus:outline-none"
                         />
                         <button
                           type="button"
@@ -1823,7 +1823,7 @@ export function AdminPackagesPanel({
                             [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
                             setEditorDraft({ ...editorDraft, features: next });
                           }}
-                          className="p-1 text-slate-400 hover:text-white disabled:opacity-30"
+                          className="p-1 text-[#AAB4C5] hover:text-white disabled:opacity-30"
                         >
                           <ArrowUp className="w-3 h-3" />
                         </button>
@@ -1835,7 +1835,7 @@ export function AdminPackagesPanel({
                             [next[idx + 1], next[idx]] = [next[idx], next[idx + 1]];
                             setEditorDraft({ ...editorDraft, features: next });
                           }}
-                          className="p-1 text-slate-400 hover:text-white disabled:opacity-30"
+                          className="p-1 text-[#AAB4C5] hover:text-white disabled:opacity-30"
                         >
                           <ArrowDown className="w-3 h-3" />
                         </button>
@@ -1854,7 +1854,7 @@ export function AdminPackagesPanel({
                       </div>
                     ))}
                     {editorDraft.features.length === 0 && (
-                      <p className="text-[11px] text-slate-500 text-center py-3">
+                      <p className="text-[11px] text-[#AAB4C5] text-center py-3">
                         No bullet features added yet.
                       </p>
                     )}
@@ -1863,14 +1863,14 @@ export function AdminPackagesPanel({
               </div>
 
               {/* Section 3: Independent Sub-Tier Plans / Packages (Price, Admin Cost, Duration & Stock) */}
-              <div className="rounded-2xl bg-slate-950 border border-slate-800 p-4 space-y-3">
+              <div className="rounded-2xl bg-[#0B1933] border border-[#263752] p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <span className="text-xs font-extrabold text-white flex items-center gap-1.5">
-                      <Layers className="w-3.5 h-3.5 text-sky-400" />
+                      <Layers className="w-3.5 h-3.5 text-[#FFAA24]" />
                       Sub-Tier Plans ({editorDraft.packages.length})
                     </span>
-                    <p className="text-[10px] text-slate-400 mt-0.5">
+                    <p className="text-[10px] text-[#AAB4C5] mt-0.5">
                       Manage selling price (৳), optional hidden admin cost, duration, and independent stock status per package.
                     </p>
                   </div>
@@ -1891,7 +1891,7 @@ export function AdminPackagesPanel({
                         packages: [...editorDraft.packages, newPkg],
                       });
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-[#FF9000] hover:bg-[#FFAA24] text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>{lang === 'bn' ? 'সাব-প্যাকেজ যোগ' : 'Add Sub-Package'}</span>
@@ -1899,7 +1899,7 @@ export function AdminPackagesPanel({
                 </div>
 
                 {editorDraft.packages.length === 0 ? (
-                  <p className="text-[11px] text-slate-500 text-center py-3 border border-dashed border-slate-800 rounded-xl">
+                  <p className="text-[11px] text-[#AAB4C5] text-center py-3 border border-dashed border-[#263752] rounded-xl">
                     Single-tier product. Click &ldquo;Add Sub-Package&rdquo; to add multiple selectable tiers with independent pricing and stock.
                   </p>
                 ) : (
@@ -1907,7 +1907,7 @@ export function AdminPackagesPanel({
                     {editorDraft.packages.map((pk, idx) => (
                       <div
                         key={pk.id || idx}
-                        className="grid grid-cols-12 gap-1.5 items-center p-2 rounded-xl bg-slate-900/70 border border-slate-800"
+                        className="grid grid-cols-12 gap-1.5 items-center p-2 rounded-xl bg-[#192943] border border-[#263752]"
                       >
                         <input
                           value={pk.nameEn}
@@ -1917,7 +1917,7 @@ export function AdminPackagesPanel({
                             setEditorDraft({ ...editorDraft, packages: next });
                           }}
                           placeholder="Plan name (e.g. 115 Diamonds)"
-                          className="col-span-12 sm:col-span-4 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"
+                          className="col-span-12 sm:col-span-4 px-2.5 py-1.5 rounded-lg bg-[#0B1933] border border-[#263752] text-xs text-white"
                         />
                         <input
                           type="number"
@@ -1930,7 +1930,7 @@ export function AdminPackagesPanel({
                           }}
                           title="Customer Selling Price (BDT ৳)"
                           placeholder="Sell ৳"
-                          className="col-span-4 sm:col-span-2 px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono-num text-[#FF8500] font-bold"
+                          className="col-span-4 sm:col-span-2 px-2 py-1.5 rounded-lg bg-[#0B1933] border border-[#263752] text-xs font-mono-num text-[#FF9000] font-bold"
                         />
                         <input
                           type="number"
@@ -1947,7 +1947,7 @@ export function AdminPackagesPanel({
                           }}
                           title="Admin-Only Supplier Cost (Hidden from customers)"
                           placeholder="Cost (Admin)"
-                          className="col-span-4 sm:col-span-2 px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs font-mono-num text-slate-400"
+                          className="col-span-4 sm:col-span-2 px-2 py-1.5 rounded-lg bg-[#0B1933] border border-[#263752] text-xs font-mono-num text-[#AAB4C5]"
                         />
                         <select
                           value={pk.availability || 'in_stock'}
@@ -1960,12 +1960,12 @@ export function AdminPackagesPanel({
                             setEditorDraft({ ...editorDraft, packages: next });
                           }}
                           title="Per-package stock status"
-                          className={`col-span-4 sm:col-span-2 px-1.5 py-1.5 rounded-lg bg-slate-950 border text-[11px] font-bold ${
+                          className={`col-span-4 sm:col-span-2 px-1.5 py-1.5 rounded-lg bg-[#0B1933] border text-[11px] font-bold ${
                             pk.availability === 'out_of_stock'
                               ? 'border-red-700 text-red-400'
                               : pk.availability === 'limited'
                                 ? 'border-amber-700 text-amber-300'
-                                : 'border-slate-700 text-emerald-400'
+                                : 'border-[#263752] text-emerald-400'
                           }`}
                         >
                           <option value="in_stock">In Stock</option>
@@ -1980,7 +1980,7 @@ export function AdminPackagesPanel({
                             setEditorDraft({ ...editorDraft, packages: next });
                           }}
                           placeholder="Tag"
-                          className="col-span-9 sm:col-span-1 px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] text-slate-300"
+                          className="col-span-9 sm:col-span-1 px-2 py-1.5 rounded-lg bg-[#0B1933] border border-[#263752] text-[11px] text-white"
                         />
                         <button
                           type="button"
@@ -2004,17 +2004,17 @@ export function AdminPackagesPanel({
               {/* Section 4: Display Order, Availability, Visibility & Timestamps */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">Display Order</label>
+                  <label className="block text-[11px] font-bold text-[#AAB4C5] mb-1">Display Order</label>
                   <input
                     type="number"
                     min={0}
                     value={editorDraft.sortOrder}
                     onChange={(e) => setEditorDraft({ ...editorDraft, sortOrder: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono-num text-white"
+                    className="w-full px-3 py-2 rounded-xl bg-[#0B1933] border border-[#263752] text-xs font-mono-num text-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">Availability</label>
+                  <label className="block text-[11px] font-bold text-[#AAB4C5] mb-1">Availability</label>
                   <select
                     value={editorDraft.availability}
                     onChange={(e) => {
@@ -2030,7 +2030,7 @@ export function AdminPackagesPanel({
                               : editorDraft.stockCount,
                       });
                     }}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+                    className="w-full px-3 py-2 rounded-xl bg-[#0B1933] border border-[#263752] text-xs text-white"
                   >
                     <option value="in_stock">In Stock</option>
                     <option value="limited">Limited</option>
@@ -2038,23 +2038,23 @@ export function AdminPackagesPanel({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">Stock Count</label>
+                  <label className="block text-[11px] font-bold text-[#AAB4C5] mb-1">Stock Count</label>
                   <input
                     type="number"
                     min={0}
                     value={editorDraft.stockCount}
                     onChange={(e) => setEditorDraft({ ...editorDraft, stockCount: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono-num text-white"
+                    className="w-full px-3 py-2 rounded-xl bg-[#0B1933] border border-[#263752] text-xs font-mono-num text-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">Homepage Section</label>
+                  <label className="block text-[11px] font-bold text-[#AAB4C5] mb-1">Homepage Section</label>
                   <select
                     value={editorDraft.sectionTag}
                     onChange={(e) =>
                       setEditorDraft({ ...editorDraft, sectionTag: e.target.value as ProductSectionTag })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+                    className="w-full px-3 py-2 rounded-xl bg-[#0B1933] border border-[#263752] text-xs text-white"
                   >
                     <option value="standard">Standard Catalog</option>
                     <option value="flash_sale">Flash Sale</option>
@@ -2066,29 +2066,29 @@ export function AdminPackagesPanel({
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-slate-950 border border-slate-800 px-4 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-[#0B1933] border border-[#263752] px-4 py-3">
                 <div className="flex flex-wrap items-center gap-5">
-                  <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-200 cursor-pointer">
+                  <label className="inline-flex items-center gap-2 text-xs font-bold text-white cursor-pointer">
                     <input
                       type="checkbox"
                       checked={editorDraft.active}
                       onChange={(e) => setEditorDraft({ ...editorDraft, active: e.target.checked })}
-                      className="w-4 h-4 accent-[#FF8500]"
+                      className="w-4 h-4 accent-[#FF9000]"
                     />
                     <span>{lang === 'bn' ? 'সক্রিয় (স্টোরফ্রন্টে দৃশ্যমান)' : 'Active (Visible on Storefront)'}</span>
                   </label>
-                  <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-200 cursor-pointer">
+                  <label className="inline-flex items-center gap-2 text-xs font-bold text-white cursor-pointer">
                     <input
                       type="checkbox"
                       checked={editorDraft.featured}
                       onChange={(e) => setEditorDraft({ ...editorDraft, featured: e.target.checked })}
-                      className="w-4 h-4 accent-[#FF8500]"
+                      className="w-4 h-4 accent-[#FF9000]"
                     />
                     <span>{lang === 'bn' ? 'ফিচার্ড প্যাকেজ' : 'Featured Package'}</span>
                   </label>
                 </div>
                 {!editorDraft.isNew && (
-                  <div className="text-[10px] font-mono-num text-slate-500 flex items-center gap-3">
+                  <div className="text-[10px] font-mono-num text-[#AAB4C5] flex items-center gap-3">
                     {editorDraft.createdAt ? (
                       <span>Created: {formatDateShort(editorDraft.createdAt, lang)}</span>
                     ) : null}
@@ -2100,19 +2100,19 @@ export function AdminPackagesPanel({
               </div>
 
               {/* Sticky Footer Buttons */}
-              <div className="pt-2 border-t border-slate-800 flex items-center justify-end gap-2.5">
+              <div className="pt-2 border-t border-[#263752] flex items-center justify-end gap-2.5">
                 <button
                   type="button"
                   disabled={savingEditor}
                   onClick={() => setEditorDraft(null)}
-                  className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-[#0B1933] border border-[#263752] hover:border-[#FF9000]/50 text-white text-xs font-bold cursor-pointer"
                 >
                   {lang === 'bn' ? 'বাতিল' : 'Cancel'}
                 </button>
                 <button
                   type="submit"
                   disabled={savingEditor}
-                  className="px-5 py-2.5 rounded-xl bg-[#FF8500] hover:bg-[#e57600] text-white text-xs font-extrabold disabled:opacity-50 cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-[#FF9000] hover:bg-[#FFAA24] text-white text-xs font-extrabold disabled:opacity-50 cursor-pointer"
                 >
                   {savingEditor
                     ? lang === 'bn'
@@ -2134,36 +2134,36 @@ export function AdminPackagesPanel({
 
       {/* ==================== MODAL B: QUICK CHANGE PACKAGE LOGO ==================== */}
       {quickLogoTarget && (
-        <div className="fixed inset-0 z-[85] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden text-slate-100">
-            <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div className="fixed inset-0 z-[85] flex items-center justify-center p-4 bg-[#06142F]/75 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl bg-[#192943] border border-[#263752] shadow-2xl overflow-hidden text-white">
+            <div className="px-5 py-4 border-b border-[#263752] flex items-center justify-between">
               <div className="min-w-0">
                 <h3 className="text-sm font-extrabold text-white truncate">
                   {lang === 'bn' ? 'প্যাকেজ লোগো পরিবর্তন' : 'Change Package Logo'}
                 </h3>
-                <p className="text-[11px] text-slate-400 truncate">{quickLogoTarget.titleEn}</p>
+                <p className="text-[11px] text-[#AAB4C5] truncate">{quickLogoTarget.titleEn}</p>
               </div>
               <button
                 type="button"
                 disabled={quickLogoBusy}
                 onClick={() => setQuickLogoTarget(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white"
+                className="p-1.5 rounded-lg text-[#AAB4C5] hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <div className="p-5 space-y-4">
-              <div className="flex flex-col items-center gap-3 p-5 rounded-2xl bg-slate-950 border border-slate-800">
+              <div className="flex flex-col items-center gap-3 p-5 rounded-2xl bg-[#0B1933] border border-[#263752]">
                 {!quickLogoRemoved && (quickLogoPreview || quickLogoTarget.customLogoUrl) ? (
                   <img
                     src={quickLogoPreview || quickLogoTarget.customLogoUrl}
                     alt={quickLogoTarget.titleEn}
-                    className="w-24 h-24 rounded-2xl object-cover border border-slate-700 bg-white shadow-lg"
+                    className="w-24 h-24 rounded-2xl object-cover border border-[#263752] bg-white shadow-lg"
                   />
                 ) : (
                   <ServiceBrandLogo brandKey={quickLogoTarget.brandKey} size={88} />
                 )}
-                <p className="text-[11px] text-slate-400 text-center">
+                <p className="text-[11px] text-[#AAB4C5] text-center">
                   {quickLogoPreview
                     ? 'New image preview ready. Click Save Logo to upload permanently.'
                     : quickLogoRemoved
@@ -2183,9 +2183,9 @@ export function AdminPackagesPanel({
                 <button
                   type="button"
                   onClick={() => quickLogoInputRef.current?.click()}
-                  className="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl bg-[#0B1933] hover:bg-[#0B1933]/80 border border-[#263752] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <Upload className="w-4 h-4 text-[#FF8500]" />
+                  <Upload className="w-4 h-4 text-[#FF9000]" />
                   <span>{lang === 'bn' ? 'ছবি বাছাই করুন' : 'Choose Image'}</span>
                 </button>
                 {(quickLogoPreview || quickLogoTarget.customLogoUrl) && !quickLogoRemoved && (
@@ -2202,12 +2202,12 @@ export function AdminPackagesPanel({
                 )}
               </div>
             </div>
-            <div className="px-5 py-3.5 border-t border-slate-800 flex items-center justify-end gap-2">
+            <div className="px-5 py-3.5 border-t border-[#263752] flex items-center justify-end gap-2">
               <button
                 type="button"
                 disabled={quickLogoBusy}
                 onClick={() => setQuickLogoTarget(null)}
-                className="px-4 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#0B1933] border border-[#263752] text-[#AAB4C5] hover:text-white text-xs font-bold cursor-pointer"
               >
                 Cancel
               </button>
@@ -2215,7 +2215,7 @@ export function AdminPackagesPanel({
                 type="button"
                 disabled={quickLogoBusy || (!quickLogoPreview && !quickLogoRemoved)}
                 onClick={() => void saveQuickLogo()}
-                className="px-4 py-2 rounded-xl bg-[#FF8500] hover:bg-[#e57600] text-white text-xs font-extrabold disabled:opacity-40 cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#FF9000] hover:bg-[#FFAA24] text-white text-xs font-extrabold disabled:opacity-40 cursor-pointer"
               >
                 {quickLogoBusy ? 'Uploading...' : 'Save Logo'}
               </button>
@@ -2226,20 +2226,20 @@ export function AdminPackagesPanel({
 
       {/* ==================== MODAL C: QUICK CHANGE PACKAGE PRICE & STOCK ==================== */}
       {quickPriceTarget && (
-        <div className="fixed inset-0 z-[85] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden text-slate-100">
-            <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div className="fixed inset-0 z-[85] flex items-center justify-center p-4 bg-[#06142F]/75 backdrop-blur-xs">
+          <div className="w-full max-w-lg rounded-2xl bg-[#192943] border border-[#263752] shadow-2xl overflow-hidden text-white">
+            <div className="px-5 py-4 border-b border-[#263752] flex items-center justify-between">
               <div className="min-w-0">
                 <h3 className="text-sm font-extrabold text-white truncate">
                   {lang === 'bn' ? 'মূল্য ও স্টক পরিবর্তন' : 'Update Package Price & Stock'}
                 </h3>
-                <p className="text-[11px] text-slate-400 truncate">{quickPriceTarget.titleEn}</p>
+                <p className="text-[11px] text-[#AAB4C5] truncate">{quickPriceTarget.titleEn}</p>
               </div>
               <button
                 type="button"
                 disabled={quickPriceBusy}
                 onClick={() => setQuickPriceTarget(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white"
+                className="p-1.5 rounded-lg text-[#AAB4C5] hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2247,7 +2247,7 @@ export function AdminPackagesPanel({
             <form onSubmit={requestQuickPriceConfirm} className="p-5 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                  <label className="block text-[11px] font-bold text-[#AAB4C5] mb-1">
                     Selling Price (৳) *
                   </label>
                   <input
@@ -2257,11 +2257,11 @@ export function AdminPackagesPanel({
                     step={1}
                     value={quickPriceVal}
                     onChange={(e) => setQuickPriceVal(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-base font-extrabold font-mono-num text-[#FF8500] focus:outline-none focus:border-[#FF8500]"
+                    className="w-full px-3 py-2.5 rounded-xl bg-[#0B1933] border border-[#263752] text-base font-extrabold font-mono-num text-[#FF9000] focus:outline-none focus:border-[#FF9000]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                  <label className="block text-[11px] font-bold text-[#AAB4C5] mb-1">
                     Compare-At (Optional)
                   </label>
                   <input
@@ -2271,11 +2271,11 @@ export function AdminPackagesPanel({
                     value={quickOrigPriceVal}
                     onChange={(e) => setQuickOrigPriceVal(e.target.value)}
                     placeholder="0"
-                    className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-base font-mono-num text-slate-200 focus:outline-none focus:border-[#FF8500]"
+                    className="w-full px-3 py-2.5 rounded-xl bg-[#0B1933] border border-[#263752] text-base font-mono-num text-white focus:outline-none focus:border-[#FF9000]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                  <label className="block text-[11px] font-bold text-[#AAB4C5] mb-1">
                     Product Stock
                   </label>
                   <select
@@ -2283,12 +2283,12 @@ export function AdminPackagesPanel({
                     onChange={(e) =>
                       setQuickAvailability(e.target.value as 'in_stock' | 'limited' | 'out_of_stock')
                     }
-                    className={`w-full px-2.5 py-2.5 rounded-xl bg-slate-950 border text-xs font-bold ${
+                    className={`w-full px-2.5 py-2.5 rounded-xl bg-[#0B1933] border text-xs font-bold ${
                       quickAvailability === 'out_of_stock'
                         ? 'border-red-700 text-red-400'
                         : quickAvailability === 'limited'
                           ? 'border-amber-700 text-amber-300'
-                          : 'border-slate-700 text-emerald-400'
+                          : 'border-[#263752] text-emerald-400'
                     }`}
                   >
                     <option value="in_stock">In Stock</option>
@@ -2298,11 +2298,11 @@ export function AdminPackagesPanel({
                 </div>
               </div>
 
-              <div className="rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 flex items-center justify-between text-xs">
-                <span className="text-slate-400">Auto-Calculated Discount</span>
+              <div className="rounded-xl bg-[#0B1933] border border-[#263752] px-3.5 py-2.5 flex items-center justify-between text-xs">
+                <span className="text-[#AAB4C5]">Auto-Calculated Discount</span>
                 <span
                   className={`font-extrabold font-mono-num ${
-                    liveQuickDiscount > 0 ? 'text-emerald-400' : 'text-slate-500'
+                    liveQuickDiscount > 0 ? 'text-emerald-400' : 'text-[#AAB4C5]'
                   }`}
                 >
                   {liveQuickDiscount > 0 ? `-${liveQuickDiscount}% OFF` : '0%'}
@@ -2311,12 +2311,12 @@ export function AdminPackagesPanel({
 
               {quickSubPackages.length > 0 && (
                 <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-                  <p className="text-[11px] font-bold text-slate-300">
+                  <p className="text-[11px] font-bold text-[#AAB4C5]">
                     Sub-Package Selling Prices (৳) & Stock Status
                   </p>
                   {quickSubPackages.map((pk, idx) => (
                     <div key={pk.id} className="flex items-center justify-between gap-2 text-xs">
-                      <span className="truncate text-slate-300 flex-1">{pk.nameEn}</span>
+                      <span className="truncate text-white flex-1">{pk.nameEn}</span>
                       <input
                         type="number"
                         min={1}
@@ -2326,7 +2326,7 @@ export function AdminPackagesPanel({
                           next[idx] = { ...next[idx], priceBdt: Math.max(1, Number(e.target.value) || 1) };
                           setQuickSubPackages(next);
                         }}
-                        className="w-24 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 font-mono-num font-bold text-[#FF8500]"
+                        className="w-24 px-2.5 py-1 rounded-lg bg-[#0B1933] border border-[#263752] font-mono-num font-bold text-[#FF9000]"
                       />
                       <select
                         value={pk.availability || 'in_stock'}
@@ -2338,12 +2338,12 @@ export function AdminPackagesPanel({
                           };
                           setQuickSubPackages(next);
                         }}
-                        className={`w-28 px-2 py-1 rounded-lg bg-slate-950 border text-[11px] font-bold ${
+                        className={`w-28 px-2 py-1 rounded-lg bg-[#0B1933] border text-[11px] font-bold ${
                           pk.availability === 'out_of_stock'
                             ? 'border-red-700 text-red-400'
                             : pk.availability === 'limited'
                               ? 'border-amber-700 text-amber-300'
-                              : 'border-slate-700 text-emerald-400'
+                              : 'border-[#263752] text-emerald-400'
                         }`}
                       >
                         <option value="in_stock">In Stock</option>
@@ -2355,21 +2355,21 @@ export function AdminPackagesPanel({
                 </div>
               )}
 
-              <p className="text-[11px] text-slate-400 leading-relaxed">
+              <p className="text-[11px] text-[#AAB4C5] leading-relaxed">
                 Historical completed orders automatically preserve their original purchase price.
               </p>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#263752]">
                 <button
                   type="button"
                   onClick={() => setQuickPriceTarget(null)}
-                  className="px-4 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-[#0B1933] border border-[#263752] text-[#AAB4C5] hover:text-white text-xs font-bold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#FF8500] hover:bg-[#e57600] text-white text-xs font-extrabold cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-[#FF9000] hover:bg-[#FFAA24] text-white text-xs font-extrabold cursor-pointer"
                 >
                   Review & Confirm
                 </button>
@@ -2381,18 +2381,18 @@ export function AdminPackagesPanel({
 
       {/* ==================== MODAL D: QUICK CHANGE DURATION ==================== */}
       {quickDurationTarget && (
-        <div className="fixed inset-0 z-[85] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden text-slate-100">
-            <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div className="fixed inset-0 z-[85] flex items-center justify-center p-4 bg-[#06142F]/75 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl bg-[#192943] border border-[#263752] shadow-2xl overflow-hidden text-white">
+            <div className="px-5 py-4 border-b border-[#263752] flex items-center justify-between">
               <div className="min-w-0">
                 <h3 className="text-sm font-extrabold text-white truncate">Change Package Duration</h3>
-                <p className="text-[11px] text-slate-400 truncate">{quickDurationTarget.titleEn}</p>
+                <p className="text-[11px] text-[#AAB4C5] truncate">{quickDurationTarget.titleEn}</p>
               </div>
               <button
                 type="button"
                 disabled={quickDurBusy}
                 onClick={() => setQuickDurationTarget(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white"
+                className="p-1.5 rounded-lg text-[#AAB4C5] hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2400,7 +2400,7 @@ export function AdminPackagesPanel({
             <form onSubmit={saveQuickDuration} className="p-5 space-y-3.5">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">Value</label>
+                  <label className="block text-[11px] font-bold text-[#AAB4C5] mb-1">Value</label>
                   <input
                     type="number"
                     min={1}
@@ -2413,11 +2413,11 @@ export function AdminPackagesPanel({
                       setQuickDurLabelEn(lbl.en);
                       setQuickDurLabelBn(lbl.bn);
                     }}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono-num text-white disabled:opacity-40"
+                    className="w-full px-3 py-2 rounded-xl bg-[#0B1933] border border-[#263752] text-xs font-mono-num text-white disabled:opacity-40"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">Unit</label>
+                  <label className="block text-[11px] font-bold text-[#AAB4C5] mb-1">Unit</label>
                   <select
                     value={quickDurUnit}
                     onChange={(e) => {
@@ -2427,7 +2427,7 @@ export function AdminPackagesPanel({
                       setQuickDurLabelEn(lbl.en);
                       setQuickDurLabelBn(lbl.bn);
                     }}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"
+                    className="w-full px-3 py-2 rounded-xl bg-[#0B1933] border border-[#263752] text-xs text-white"
                   >
                     <option value="days">Days</option>
                     <option value="months">Months</option>
@@ -2437,33 +2437,33 @@ export function AdminPackagesPanel({
                 </div>
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-slate-300 mb-1">Display Label (English)</label>
+                <label className="block text-[11px] font-bold text-[#AAB4C5] mb-1">Display Label (English)</label>
                 <input
                   value={quickDurLabelEn}
                   onChange={(e) => setQuickDurLabelEn(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"
+                  className="w-full px-3 py-2 rounded-xl bg-[#0B1933] border border-[#263752] text-xs text-white"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-slate-300 mb-1">ডিসপ্লে লেবেল (বাংলা)</label>
+                <label className="block text-[11px] font-bold text-[#AAB4C5] mb-1">ডিসপ্লে লেবেল (বাংলা)</label>
                 <input
                   value={quickDurLabelBn}
                   onChange={(e) => setQuickDurLabelBn(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"
+                  className="w-full px-3 py-2 rounded-xl bg-[#0B1933] border border-[#263752] text-xs text-white"
                 />
               </div>
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#263752]">
                 <button
                   type="button"
                   onClick={() => setQuickDurationTarget(null)}
-                  className="px-4 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-[#0B1933] border border-[#263752] text-[#AAB4C5] hover:text-white text-xs font-bold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={quickDurBusy}
-                  className="px-4 py-2 rounded-xl bg-[#FF8500] hover:bg-[#e57600] text-white text-xs font-extrabold disabled:opacity-50 cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-[#FF9000] hover:bg-[#FFAA24] text-white text-xs font-extrabold disabled:opacity-50 cursor-pointer"
                 >
                   {quickDurBusy ? 'Saving...' : 'Save Duration'}
                 </button>
@@ -2475,18 +2475,18 @@ export function AdminPackagesPanel({
 
       {/* ==================== MODAL E: QUICK UPDATE FEATURES ==================== */}
       {quickFeaturesTarget && (
-        <div className="fixed inset-0 z-[85] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden text-slate-100">
-            <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div className="fixed inset-0 z-[85] flex items-center justify-center p-4 bg-[#06142F]/75 backdrop-blur-xs">
+          <div className="w-full max-w-lg rounded-2xl bg-[#192943] border border-[#263752] shadow-2xl overflow-hidden text-white">
+            <div className="px-5 py-4 border-b border-[#263752] flex items-center justify-between">
               <div className="min-w-0">
                 <h3 className="text-sm font-extrabold text-white truncate">Update Package Features</h3>
-                <p className="text-[11px] text-slate-400 truncate">{quickFeaturesTarget.titleEn}</p>
+                <p className="text-[11px] text-[#AAB4C5] truncate">{quickFeaturesTarget.titleEn}</p>
               </div>
               <button
                 type="button"
                 disabled={quickFeaturesBusy}
                 onClick={() => setQuickFeaturesTarget(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white"
+                className="p-1.5 rounded-lg text-[#AAB4C5] hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2507,7 +2507,7 @@ export function AdminPackagesPanel({
                     }
                   }}
                   placeholder="Enter new feature bullet..."
-                  className="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"
+                  className="flex-1 px-3 py-2 rounded-xl bg-[#0B1933] border border-[#263752] text-xs text-white"
                 />
                 <button
                   type="button"
@@ -2528,7 +2528,7 @@ export function AdminPackagesPanel({
                 {quickFeaturesList.map((feat, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2"
+                    className="flex items-center gap-2 bg-[#0B1933] border border-[#263752] rounded-xl px-3 py-2"
                   >
                     <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                     <input
@@ -2538,7 +2538,7 @@ export function AdminPackagesPanel({
                         next[idx] = e.target.value;
                         setQuickFeaturesList(next);
                       }}
-                      className="flex-1 bg-transparent text-xs text-slate-100 focus:outline-none"
+                      className="flex-1 bg-transparent text-xs text-white focus:outline-none"
                     />
                     <button
                       type="button"
@@ -2550,22 +2550,22 @@ export function AdminPackagesPanel({
                   </div>
                 ))}
                 {quickFeaturesList.length === 0 && (
-                  <p className="text-xs text-slate-500 text-center py-4">No features listed yet.</p>
+                  <p className="text-xs text-[#AAB4C5] text-center py-4">No features listed yet.</p>
                 )}
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#263752]">
                 <button
                   type="button"
                   onClick={() => setQuickFeaturesTarget(null)}
-                  className="px-4 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-[#0B1933] border border-[#263752] text-[#AAB4C5] hover:text-white text-xs font-bold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={quickFeaturesBusy}
-                  className="px-4 py-2 rounded-xl bg-[#FF8500] hover:bg-[#e57600] text-white text-xs font-extrabold disabled:opacity-50 cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-[#FF9000] hover:bg-[#FFAA24] text-white text-xs font-extrabold disabled:opacity-50 cursor-pointer"
                 >
                   {quickFeaturesBusy ? 'Saving...' : 'Save Features'}
                 </button>
@@ -2577,22 +2577,22 @@ export function AdminPackagesPanel({
 
       {/* ==================== MODAL F: LIVE STOREFRONT PREVIEW ==================== */}
       {previewTarget && (
-        <div className="fixed inset-0 z-[85] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden text-slate-100">
-            <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div className="fixed inset-0 z-[85] flex items-center justify-center p-4 bg-[#06142F]/75 backdrop-blur-xs">
+          <div className="w-full max-w-lg rounded-2xl bg-[#192943] border border-[#263752] shadow-2xl overflow-hidden text-white">
+            <div className="px-5 py-4 border-b border-[#263752] flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#FF8500]" />
+                <Sparkles className="w-4 h-4 text-[#FF9000]" />
                 <h3 className="text-sm font-extrabold text-white">Live Storefront Preview</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setPreviewTarget(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white"
+                className="p-1.5 rounded-lg text-[#AAB4C5] hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-5 bg-[#F3F6FF] space-y-4">
+            <div className="p-5 bg-[#0B1933] space-y-4">
               <div className="max-w-xs mx-auto">
                 <ProductCard
                   product={previewTarget}
@@ -2603,9 +2603,9 @@ export function AdminPackagesPanel({
                 />
               </div>
               {extractFeaturesList(previewTarget).length > 0 && (
-                <div className="rounded-xl bg-white border border-[#E6ECFA] p-3.5 space-y-1.5">
-                  <p className="text-[11px] font-extrabold text-[#172033]">Features Preview</p>
-                  <ul className="space-y-1 text-xs text-[#5C6B84]">
+                <div className="rounded-xl bg-[#192943] border border-[#263752] p-3.5 space-y-1.5">
+                  <p className="text-[11px] font-extrabold text-white">Features Preview</p>
+                  <ul className="space-y-1 text-xs text-[#AAB4C5]">
                     {extractFeaturesList(previewTarget).map((f, i) => (
                       <li key={i} className="flex items-center gap-1.5">
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
@@ -2616,12 +2616,12 @@ export function AdminPackagesPanel({
                 </div>
               )}
             </div>
-            <div className="px-5 py-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+            <div className="px-5 py-3 border-t border-[#263752] flex items-center justify-between text-[11px] text-[#AAB4C5]">
               <span>Status: {previewTarget.active ? 'Live on Storefront' : 'Hidden (Inactive)'}</span>
               <button
                 type="button"
                 onClick={() => setPreviewTarget(null)}
-                className="px-4 py-1.5 rounded-lg bg-slate-800 text-white font-bold cursor-pointer"
+                className="px-4 py-1.5 rounded-lg bg-[#0B1933] border border-[#263752] text-white font-bold cursor-pointer"
               >
                 Close
               </button>

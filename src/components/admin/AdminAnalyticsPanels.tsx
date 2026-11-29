@@ -48,7 +48,7 @@ type ChartMetricKey =
 function formatDeltaBadge(deltaPct: number) {
   if (!Number.isFinite(deltaPct) || deltaPct === 0) {
     return (
-      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 text-[10px] font-bold font-mono-num">
+      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-[#F5F8FD] dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5] text-[10px] font-bold font-mono-num">
         0%
       </span>
     );
@@ -174,7 +174,7 @@ export function AdminDailyAnalyticsPanel({
   return (
     <div className="space-y-5 text-xs">
       {/* Range Toolbar */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
@@ -191,8 +191,8 @@ export function AdminDailyAnalyticsPanel({
               onClick={() => setPreset(key)}
               className={`px-3 py-1.5 rounded-xl font-bold transition-colors ${
                 preset === key
-                  ? 'bg-[#FF8500] text-white'
-                  : 'bg-[#F3F6FF] dark:bg-slate-800 text-[#172033] dark:text-slate-300 hover:border-[#FF8500]'
+                  ? 'bg-[#FF9000] text-white'
+                  : 'bg-[#F5F8FD] dark:bg-[#0B1933] text-[#06142F] dark:text-[#AAB4C5] border border-[#D5E0F2] dark:border-[#263752] hover:border-[#FF9000]'
               }`}
             >
               {lang === 'bn' ? bn : en}
@@ -201,36 +201,36 @@ export function AdminDailyAnalyticsPanel({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 bg-[#F3F6FF] dark:bg-slate-800 px-2.5 py-1.5 rounded-xl border border-[#E6ECFA] dark:border-slate-700">
-            <Calendar className="w-3.5 h-3.5 text-[#FF8500]" />
+          <div className="flex items-center gap-1.5 bg-[#F5F8FD] dark:bg-[#0B1933] px-2.5 py-1.5 rounded-xl border border-[#D5E0F2] dark:border-[#263752]">
+            <Calendar className="w-3.5 h-3.5 text-[#FF9000]" />
             <input
               type="date"
               value={customFrom}
               onChange={(e) => setCustomFrom(e.target.value)}
-              className="bg-transparent text-xs font-mono-num outline-none"
+              className="bg-transparent text-xs font-mono-num outline-none text-[#06142F] dark:text-white"
             />
-            <span className="text-slate-400">→</span>
+            <span className="text-[#52627A] dark:text-[#AAB4C5]">→</span>
             <input
               type="date"
               value={customTo}
               onChange={(e) => setCustomTo(e.target.value)}
-              className="bg-transparent text-xs font-mono-num outline-none"
+              className="bg-transparent text-xs font-mono-num outline-none text-[#06142F] dark:text-white"
             />
             <button
               type="button"
               onClick={applyCustomRange}
-              className="px-2 py-0.5 rounded-lg bg-[#172033] text-white font-bold text-[11px]"
+              className="px-2 py-0.5 rounded-lg bg-[#06142F] dark:bg-[#FF9000] text-white font-bold text-[11px]"
             >
               Apply
             </button>
           </div>
 
-          <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-bold cursor-pointer">
+          <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-bold cursor-pointer text-[#06142F] dark:text-white">
             <input
               type="checkbox"
               checked={compare}
               onChange={(e) => setCompare(e.target.checked)}
-              className="accent-[#FF8500] w-3.5 h-3.5"
+              className="accent-[#FF9000] w-3.5 h-3.5"
             />
             <span>Compare prev. period</span>
           </label>
@@ -244,9 +244,9 @@ export function AdminDailyAnalyticsPanel({
                 void loadRange(fromMs, toMs, compare);
               }
             }}
-            className="px-3 py-1.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-bold inline-flex items-center gap-1.5"
+            className="px-3 py-1.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-bold inline-flex items-center gap-1.5 text-[#06142F] dark:text-white"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-[#FF8500] ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-[#FF9000] ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </button>
         </div>
@@ -254,88 +254,88 @@ export function AdminDailyAnalyticsPanel({
 
       {/* Period Comparison Summary KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 space-y-1.5">
+        <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold text-[#777777] dark:text-slate-400">
+            <span className="text-[11px] font-semibold text-[#52627A] dark:text-[#AAB4C5]">
               {lang === 'bn' ? 'আজ বনাম গতকাল ভিজিটর' : 'Visitors Today vs Yesterday'}
             </span>
             {ov && ov.visitorsYesterday > 0
               ? formatDeltaBadge(Math.round(((ov.visitorsToday - ov.visitorsYesterday) / ov.visitorsYesterday) * 100))
               : null}
           </div>
-          <p className="text-xl font-extrabold font-mono-num tabular-nums text-[#172033] dark:text-slate-100">
+          <p className="text-xl font-extrabold font-mono-num tabular-nums text-[#06142F] dark:text-white">
             {(ov?.visitorsToday ?? 0).toLocaleString()}
-            <span className="text-xs font-semibold text-[#777777] ml-1.5">
+            <span className="text-xs font-semibold text-[#52627A] dark:text-[#AAB4C5] ml-1.5">
               / {(ov?.visitorsYesterday ?? 0).toLocaleString()} yest.
             </span>
           </p>
-          <p className="text-[11px] font-mono-num text-[#777777]">
+          <p className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
             {(ov?.visitorsTodayPageViews ?? 0).toLocaleString()} page views today ·{' '}
             {(ov?.visitorsYesterdayPageViews ?? 0).toLocaleString()} yesterday
           </p>
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 space-y-1.5">
+        <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold text-[#777777] dark:text-slate-400">
+            <span className="text-[11px] font-semibold text-[#52627A] dark:text-[#AAB4C5]">
               {lang === 'bn' ? 'রেঞ্জ ইউনিক ভিজিটর' : 'Unique Visitors (Range)'}
             </span>
             {cmp ? formatDeltaBadge(cmp.deltasPct.uniqueVisitors) : null}
           </div>
-          <p className="text-xl font-extrabold font-mono-num tabular-nums text-[#FF8500]">
+          <p className="text-xl font-extrabold font-mono-num tabular-nums text-[#FF9000]">
             {(ov?.uniqueVisitorsInRange ?? data?.kpis.uniqueVisitors ?? 0).toLocaleString()}
           </p>
-          <p className="text-[11px] font-mono-num text-[#777777]">
+          <p className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
             {(ov?.returningVisitorsInRange ?? 0).toLocaleString()} returning · {(ov?.visitorsThisMonth ?? 0).toLocaleString()} this month
           </p>
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 space-y-1.5">
+        <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold text-[#777777] dark:text-slate-400">
+            <span className="text-[11px] font-semibold text-[#52627A] dark:text-[#AAB4C5]">
               {lang === 'bn' ? 'ডাউনলোড ও প্লে ক্লিক' : 'Download & Play Clicks'}
             </span>
             {cmp ? formatDeltaBadge(cmp.deltasPct.downloadClicks) : null}
           </div>
           <p className="text-xl font-extrabold font-mono-num tabular-nums text-emerald-600 dark:text-emerald-400">
             {(ov?.totalDownloadClicks ?? data?.kpis.totalDownloads ?? 0).toLocaleString()}
-            <span className="text-xs font-semibold text-[#777777] ml-1.5">
+            <span className="text-xs font-semibold text-[#52627A] dark:text-[#AAB4C5] ml-1.5">
               + {(ov?.totalPlayClicks ?? 0).toLocaleString()} play
             </span>
           </p>
-          <p className="text-[11px] font-mono-num text-[#777777]">
+          <p className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
             {(ov?.todayDownloadClicks ?? data?.kpis.todayDownloads ?? 0).toLocaleString()} today ·{' '}
             {(ov?.totalExternalClicks ?? 0).toLocaleString()} external links
           </p>
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 space-y-1.5">
+        <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold text-[#777777] dark:text-slate-400">
+            <span className="text-[11px] font-semibold text-[#52627A] dark:text-[#AAB4C5]">
               {lang === 'bn' ? 'পেইজ ভিউ ও অর্ডার' : 'Page Views & Orders'}
             </span>
             {cmp ? formatDeltaBadge(cmp.deltasPct.pageViews) : null}
           </div>
-          <p className="text-xl font-extrabold font-mono-num tabular-nums text-[#172033] dark:text-slate-100">
+          <p className="text-xl font-extrabold font-mono-num tabular-nums text-[#06142F] dark:text-white">
             {(ov?.totalPageViews ?? 0).toLocaleString()}
-            <span className="text-xs font-semibold text-[#FF8500] ml-1.5">
+            <span className="text-xs font-semibold text-[#FF9000] ml-1.5">
               · {(ov?.ordersInRange ?? 0).toLocaleString()} orders
             </span>
           </p>
-          <p className="text-[11px] font-mono-num text-[#777777]">
+          <p className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
             {ov?.totalAppViews ?? 0} apps · {ov?.totalGameViews ?? 0} games · {ov?.totalServiceViews ?? ov?.totalProductViews ?? 0} services
           </p>
         </div>
       </div>
 
       {/* Interactive SVG Daily Trend Chart */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-5 space-y-4">
+      <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-extrabold text-[#172033] dark:text-slate-100">
+            <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white">
               {lang === 'bn' ? 'দৈনিক ট্রাফিক ও অ্যাক্টিভিটি চার্ট' : 'Daily Traffic & Engagement Trend'}
             </h3>
-            <p className="text-[11px] text-[#777777] dark:text-slate-400">
+            <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
               Real database events across {series.length} day(s)
             </p>
           </div>
@@ -358,8 +358,8 @@ export function AdminDailyAnalyticsPanel({
                 onClick={() => setMetric(k)}
                 className={`px-2.5 py-1 rounded-lg font-bold text-[11px] ${
                   metric === k
-                    ? 'bg-[#172033] dark:bg-[#FF8500] text-white'
-                    : 'bg-[#F3F6FF] dark:bg-slate-800 text-[#777777] dark:text-slate-300'
+                    ? 'bg-[#06142F] dark:bg-[#FF9000] text-white'
+                    : 'bg-[#F5F8FD] dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5]'
                 }`}
               >
                 {lbl}
@@ -369,14 +369,14 @@ export function AdminDailyAnalyticsPanel({
         </div>
 
         {series.length === 0 ? (
-          <div className="py-12 text-center text-[#777777]">
+          <div className="py-12 text-center text-[#52627A] dark:text-[#AAB4C5]">
             {loading ? 'Loading chart data...' : 'No recorded events in selected date range.'}
           </div>
         ) : (
           <div className="relative">
             {hoveredIdx !== null && series[hoveredIdx] && (
-              <div className="mb-2 px-3 py-1.5 rounded-xl bg-[#172033] text-white text-[11px] font-mono-num inline-flex flex-wrap items-center gap-3">
-                <span className="font-bold text-[#FF8500]">{series[hoveredIdx].date}</span>
+              <div className="mb-2 px-3 py-1.5 rounded-xl bg-[#06142F] dark:bg-[#0B1933] border border-[#263752] text-white text-[11px] font-mono-num inline-flex flex-wrap items-center gap-3">
+                <span className="font-bold text-[#FF9000]">{series[hoveredIdx].date}</span>
                 <span>Unique: {series[hoveredIdx].uniqueVisitors}</span>
                 <span>Views: {series[hoveredIdx].pageViews}</span>
                 <span>Apps: {series[hoveredIdx].appViews ?? 0}</span>
@@ -426,7 +426,7 @@ export function AdminDailyAnalyticsPanel({
                         width={barW}
                         height={barH}
                         rx={3}
-                        fill={active ? '#172033' : '#FF8500'}
+                        fill={active ? '#FFAA24' : '#FF9000'}
                         fillOpacity={val > 0 ? (active ? 1 : 0.85) : 0.15}
                       />
                       {(series.length <= 14 || idx % Math.ceil(series.length / 8) === 0 || idx === series.length - 1) && (
@@ -453,9 +453,9 @@ export function AdminDailyAnalyticsPanel({
       {/* Breakdown Grid: Devices / Browsers / OS / Countries / Traffic Sources */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {/* Device Split */}
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 space-y-3">
-          <h4 className="font-extrabold text-[#172033] dark:text-slate-100 flex items-center gap-1.5">
-            <Smartphone className="w-4 h-4 text-[#FF8500]" />
+        <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 space-y-3">
+          <h4 className="font-extrabold text-[#06142F] dark:text-white flex items-center gap-1.5">
+            <Smartphone className="w-4 h-4 text-[#FF9000]" />
             Device Breakdown
           </h4>
           {(
@@ -470,15 +470,15 @@ export function AdminDailyAnalyticsPanel({
               <div key={lbl} className="space-y-1">
                 <div className="flex items-center justify-between font-mono-num">
                   <span className="inline-flex items-center gap-1.5 font-bold">
-                    <Icon className="w-3.5 h-3.5 text-slate-400" />
+                    <Icon className="w-3.5 h-3.5 text-[#52627A] dark:text-[#AAB4C5]" />
                     {lbl}
                   </span>
                   <span>
                     {count.toLocaleString()} ({pct}%)
                   </span>
                 </div>
-                <div className="h-1.5 rounded-full bg-[#F3F6FF] dark:bg-slate-800 overflow-hidden">
-                  <div className="h-full bg-[#FF8500] rounded-full" style={{ width: `${pct}%` }} />
+                <div className="h-1.5 rounded-full bg-[#F5F8FD] dark:bg-[#0B1933] overflow-hidden">
+                  <div className="h-full bg-[#FF9000] rounded-full" style={{ width: `${pct}%` }} />
                 </div>
               </div>
             );
@@ -486,16 +486,16 @@ export function AdminDailyAnalyticsPanel({
         </div>
 
         {/* Top Browsers & OS */}
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 space-y-3">
-          <h4 className="font-extrabold text-[#172033] dark:text-slate-100 flex items-center gap-1.5">
-            <Globe className="w-4 h-4 text-[#FF8500]" />
+        <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 space-y-3">
+          <h4 className="font-extrabold text-[#06142F] dark:text-white flex items-center gap-1.5">
+            <Globe className="w-4 h-4 text-[#FF9000]" />
             Browsers &amp; Operating Systems
           </h4>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <p className="text-[10px] font-bold uppercase text-[#777777]">Browsers</p>
+              <p className="text-[10px] font-bold uppercase text-[#52627A] dark:text-[#AAB4C5]">Browsers</p>
               {(data?.browserSplit || []).length === 0 ? (
-                <p className="text-[11px] text-[#777777]">No data</p>
+                <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">No data</p>
               ) : (
                 (data?.browserSplit || []).slice(0, 5).map((b) => (
                   <div key={b.name} className="flex items-center justify-between text-[11px] font-mono-num">
@@ -506,9 +506,9 @@ export function AdminDailyAnalyticsPanel({
               )}
             </div>
             <div className="space-y-1.5">
-              <p className="text-[10px] font-bold uppercase text-[#777777]">OS</p>
+              <p className="text-[10px] font-bold uppercase text-[#52627A] dark:text-[#AAB4C5]">OS</p>
               {(data?.osSplit || []).length === 0 ? (
-                <p className="text-[11px] text-[#777777]">No data</p>
+                <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">No data</p>
               ) : (
                 (data?.osSplit || []).slice(0, 5).map((o) => (
                   <div key={o.name} className="flex items-center justify-between text-[11px] font-mono-num">
@@ -522,14 +522,14 @@ export function AdminDailyAnalyticsPanel({
         </div>
 
         {/* Traffic Sources & Countries */}
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 space-y-3">
-          <h4 className="font-extrabold text-[#172033] dark:text-slate-100 flex items-center gap-1.5">
-            <ExternalLink className="w-4 h-4 text-[#FF8500]" />
+        <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 space-y-3">
+          <h4 className="font-extrabold text-[#06142F] dark:text-white flex items-center gap-1.5">
+            <ExternalLink className="w-4 h-4 text-[#FF9000]" />
             Traffic Sources &amp; Regions
           </h4>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <p className="text-[10px] font-bold uppercase text-[#777777]">Referrers</p>
+              <p className="text-[10px] font-bold uppercase text-[#52627A] dark:text-[#AAB4C5]">Referrers</p>
               {(data?.trafficSources || []).slice(0, 5).map((s) => (
                 <div key={s.source} className="flex items-center justify-between text-[11px] font-mono-num gap-1">
                   <span className="truncate">{s.source}</span>
@@ -538,9 +538,9 @@ export function AdminDailyAnalyticsPanel({
               ))}
             </div>
             <div className="space-y-1.5">
-              <p className="text-[10px] font-bold uppercase text-[#777777]">Country</p>
+              <p className="text-[10px] font-bold uppercase text-[#52627A] dark:text-[#AAB4C5]">Country</p>
               {(data?.countrySplit || []).length === 0 ? (
-                <p className="text-[11px] text-[#777777]">Local / Unknown</p>
+                <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">Local / Unknown</p>
               ) : (
                 (data?.countrySplit || []).slice(0, 5).map((c) => (
                   <div key={c.name} className="flex items-center justify-between text-[11px] font-mono-num gap-1">
@@ -556,16 +556,16 @@ export function AdminDailyAnalyticsPanel({
 
       {/* Top Pages & Top Apps/Games */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 space-y-2.5">
-          <h4 className="font-extrabold text-[#172033] dark:text-slate-100">Most Visited Pages</h4>
+        <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 space-y-2.5">
+          <h4 className="font-extrabold text-[#06142F] dark:text-white">Most Visited Pages</h4>
           {(data?.topPages || []).length === 0 ? (
-            <p className="text-[#777777] py-4 text-center">No page views recorded in range.</p>
+            <p className="text-[#52627A] dark:text-[#AAB4C5] py-4 text-center">No page views recorded in range.</p>
           ) : (
-            <div className="divide-y divide-[#E6ECFA] dark:divide-slate-800">
+            <div className="divide-y divide-[#D5E0F2] dark:divide-[#263752]">
               {(data?.topPages || []).slice(0, 10).map((pg) => (
                 <div key={pg.path} className="py-2 flex items-center justify-between gap-2 font-mono-num">
-                  <span className="truncate font-bold text-[#172033] dark:text-slate-200">{pg.path}</span>
-                  <span className="px-2 py-0.5 rounded-md bg-[#F3F6FF] dark:bg-slate-800 font-extrabold text-[#FF8500]">
+                  <span className="truncate font-bold text-[#06142F] dark:text-white">{pg.path}</span>
+                  <span className="px-2 py-0.5 rounded-md bg-[#F5F8FD] dark:bg-[#0B1933] font-extrabold text-[#FF9000]">
                     {pg.views.toLocaleString()} views
                   </span>
                 </div>
@@ -574,15 +574,15 @@ export function AdminDailyAnalyticsPanel({
           )}
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 space-y-2.5">
-          <h4 className="font-extrabold text-[#172033] dark:text-slate-100">Top Download Clicks</h4>
+        <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 space-y-2.5">
+          <h4 className="font-extrabold text-[#06142F] dark:text-white">Top Download Clicks</h4>
           {(data?.topApps || []).length === 0 ? (
-            <p className="text-[#777777] py-4 text-center">No download click events recorded yet.</p>
+            <p className="text-[#52627A] dark:text-[#AAB4C5] py-4 text-center">No download click events recorded yet.</p>
           ) : (
-            <div className="divide-y divide-[#E6ECFA] dark:divide-slate-800">
+            <div className="divide-y divide-[#D5E0F2] dark:divide-[#263752]">
               {(data?.topApps || []).slice(0, 10).map((item) => (
                 <div key={item.appId} className="py-2 flex items-center justify-between gap-2">
-                  <span className="truncate font-bold text-[#172033] dark:text-slate-200">
+                  <span className="truncate font-bold text-[#06142F] dark:text-white">
                     {appNameMap.get(item.appId) || item.appId}
                   </span>
                   <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 font-mono-num font-extrabold">
@@ -643,7 +643,7 @@ export function AdminLiveVisitorsPanel({ lang, onError }: AdminLiveVisitorsPanel
   return (
     <div className="space-y-5 text-xs">
       {/* Live Status Hero Strip */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 flex items-center justify-center shrink-0">
             <Radio className="w-6 h-6" />
@@ -655,9 +655,9 @@ export function AdminLiveVisitorsPanel({ lang, onError }: AdminLiveVisitorsPanel
                 {lang === 'bn' ? 'রিয়েল-টাইম ভিজিটর মনিটর (গত ৫ মিনিট)' : 'Live Active Visitors (5-Minute Window)'}
               </span>
             </div>
-            <p className="text-3xl font-extrabold font-mono-num tabular-nums text-[#172033] dark:text-slate-100 mt-0.5">
+            <p className="text-3xl font-extrabold font-mono-num tabular-nums text-[#06142F] dark:text-white mt-0.5">
               {activeCount.toLocaleString()}
-              <span className="text-xs font-semibold text-[#777777] ml-2">
+              <span className="text-xs font-semibold text-[#52627A] dark:text-[#AAB4C5] ml-2">
                 {lang === 'bn' ? 'সক্রিয় ভিজিটর অনলাইন' : 'active session(s)'}
               </span>
             </p>
@@ -665,19 +665,19 @@ export function AdminLiveVisitorsPanel({ lang, onError }: AdminLiveVisitorsPanel
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-bold cursor-pointer">
+          <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-bold cursor-pointer text-[#06142F] dark:text-white">
             <input
               type="checkbox"
               checked={autoRefresh}
               onChange={(e) => setAutoRefresh(e.target.checked)}
-              className="accent-[#FF8500] w-4 h-4"
+              className="accent-[#FF9000] w-4 h-4"
             />
             <span>Auto-refresh (15s)</span>
           </label>
           <button
             type="button"
             onClick={() => void loadLive()}
-            className="px-3.5 py-2 rounded-xl dh-orange-gradient text-white font-bold inline-flex items-center gap-1.5"
+            className="px-3.5 py-2 rounded-xl dh-accent-gradient text-white font-bold inline-flex items-center gap-1.5"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh Now
@@ -686,18 +686,18 @@ export function AdminLiveVisitorsPanel({ lang, onError }: AdminLiveVisitorsPanel
       </div>
 
       {/* Active Sessions Table (Non-PII) */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 overflow-hidden">
-        <div className="p-4 border-b border-[#E6ECFA] dark:border-slate-800 flex items-center justify-between">
-          <h3 className="text-sm font-extrabold text-[#172033] dark:text-slate-100 flex items-center gap-2">
-            <Users className="w-4 h-4 text-[#FF8500]" />
+      <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] overflow-hidden">
+        <div className="p-4 border-b border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between">
+          <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white flex items-center gap-2">
+            <Users className="w-4 h-4 text-[#FF9000]" />
             Active Visitor Sessions ({live?.activeSessions.length ?? 0})
           </h3>
-          <span className="text-[11px] text-[#777777]">Privacy-safe anonymous session tracking</span>
+          <span className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">Privacy-safe anonymous session tracking</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#E6ECFA] dark:border-slate-800 bg-[#F8FAFF] dark:bg-slate-800/60 text-[#777777] dark:text-slate-400 uppercase text-[10px]">
+              <tr className="border-b border-[#D5E0F2] dark:border-[#263752] bg-[#F5F8FD] dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5] uppercase text-[10px]">
                 <th className="py-2.5 px-4 font-bold">Session</th>
                 <th className="py-2.5 px-4 font-bold">Current Page</th>
                 <th className="py-2.5 px-4 font-bold">Last Event</th>
@@ -706,46 +706,46 @@ export function AdminLiveVisitorsPanel({ lang, onError }: AdminLiveVisitorsPanel
                 <th className="py-2.5 px-4 font-bold text-right">Last Seen</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E6ECFA] dark:divide-slate-800">
+            <tbody className="divide-y divide-[#D5E0F2] dark:divide-[#263752]">
               {(live?.activeSessions || []).length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-[#777777]">
+                  <td colSpan={6} className="py-10 text-center text-[#52627A] dark:text-[#AAB4C5]">
                     No active visitor sessions within the last 5 minutes.
                   </td>
                 </tr>
               ) : (
                 (live?.activeSessions || []).map((s) => (
-                  <tr key={s.sessionId} className="hover:bg-[#F8FAFF] dark:hover:bg-slate-800/40">
+                  <tr key={s.sessionId} className="hover:bg-[#F5F8FD] dark:hover:bg-[#0B1933]/60">
                     <td className="py-2.5 px-4 font-mono-num">
-                      <p className="font-bold text-[#172033] dark:text-slate-100">
+                      <p className="font-bold text-[#06142F] dark:text-white">
                         {s.isMember ? 'Member' : 'Guest'} · {s.visitorId.slice(0, 10)}
                       </p>
-                      <p className="text-[10px] text-[#777777]">
+                      <p className="text-[10px] text-[#52627A] dark:text-[#AAB4C5]">
                         {s.isReturning ? `Returning (${s.visitCount} visits)` : 'New visitor'}
                       </p>
                     </td>
-                    <td className="py-2.5 px-4 font-mono-num font-bold text-[#FF8500] max-w-[200px] truncate">
+                    <td className="py-2.5 px-4 font-mono-num font-bold text-[#FF9000] max-w-[200px] truncate">
                       {s.currentPage || '/'}
                     </td>
                     <td className="py-2.5 px-4">
-                      <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 font-mono-num font-bold text-[10px]">
+                      <span className="px-2 py-0.5 rounded-md bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num font-bold text-[10px]">
                         {s.lastEventType}
                       </span>
                       {s.lastContentId ? (
-                        <p className="text-[10px] text-[#777777] font-mono-num mt-0.5">{s.lastContentId}</p>
+                        <p className="text-[10px] text-[#52627A] dark:text-[#AAB4C5] font-mono-num mt-0.5">{s.lastContentId}</p>
                       ) : null}
                     </td>
                     <td className="py-2.5 px-4">
                       <p className="font-bold capitalize">{s.deviceType}</p>
-                      <p className="text-[10px] text-[#777777]">
+                      <p className="text-[10px] text-[#52627A] dark:text-[#AAB4C5]">
                         {s.browser} · {s.os}
                       </p>
                     </td>
                     <td className="py-2.5 px-4 text-[11px]">
                       <p className="font-bold">{s.referrerHost || 'direct'}</p>
-                      <p className="text-[10px] text-[#777777]">{s.country || 'Unknown'}</p>
+                      <p className="text-[10px] text-[#52627A] dark:text-[#AAB4C5]">{s.country || 'Unknown'}</p>
                     </td>
-                    <td className="py-2.5 px-4 text-right font-mono-num text-[#777777] whitespace-nowrap">
+                    <td className="py-2.5 px-4 text-right font-mono-num text-[#52627A] dark:text-[#AAB4C5] whitespace-nowrap">
                       {formatDateShort(s.lastSeenAt, lang)}
                     </td>
                   </tr>
@@ -757,31 +757,31 @@ export function AdminLiveVisitorsPanel({ lang, onError }: AdminLiveVisitorsPanel
       </div>
 
       {/* Live Event Stream */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 space-y-3">
-        <h3 className="text-sm font-extrabold text-[#172033] dark:text-slate-100 flex items-center gap-2">
-          <Activity className="w-4 h-4 text-[#FF8500]" />
+      <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 space-y-3">
+        <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white flex items-center gap-2">
+          <Activity className="w-4 h-4 text-[#FF9000]" />
           Recent Live Activity Feed
         </h3>
         {(live?.recentEvents || []).length === 0 ? (
-          <p className="text-[#777777] py-4 text-center">No recent events recorded.</p>
+          <p className="text-[#52627A] dark:text-[#AAB4C5] py-4 text-center">No recent events recorded.</p>
         ) : (
-          <div className="divide-y divide-[#E6ECFA] dark:divide-slate-800">
+          <div className="divide-y divide-[#D5E0F2] dark:divide-[#263752]">
             {(live?.recentEvents || []).slice(0, 30).map((ev) => (
               <div key={ev.id} className="py-2 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="px-2 py-0.5 rounded-md bg-[#FFF3E5] dark:bg-orange-950/50 text-[#FF8500] font-mono-num font-bold text-[10px] shrink-0">
+                  <span className="px-2 py-0.5 rounded-md bg-[#FFF7EE] dark:bg-[#FF9000]/15 text-[#FF9000] font-mono-num font-bold text-[10px] shrink-0">
                     {ev.eventType}
                   </span>
-                  <span className="font-mono-num font-bold text-[#172033] dark:text-slate-100 truncate">
+                  <span className="font-mono-num font-bold text-[#06142F] dark:text-white truncate">
                     {ev.pagePath || '/'}
                   </span>
                   {ev.contentId ? (
-                    <span className="text-[11px] font-mono-num text-[#777777] truncate">
+                    <span className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5] truncate">
                       ({ev.contentType || 'item'}: {ev.contentId})
                     </span>
                   ) : null}
                 </div>
-                <div className="flex items-center gap-2 text-[10px] font-mono-num text-[#777777] shrink-0">
+                <div className="flex items-center gap-2 text-[10px] font-mono-num text-[#52627A] dark:text-[#AAB4C5] shrink-0">
                   <span className="capitalize">{ev.deviceType}</span>
                   <span>·</span>
                   <span>{ev.browser}</span>
@@ -1026,23 +1026,23 @@ export function AdminContentStatsPanel({
           return (
             <div
               key={card.label}
-              className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 space-y-1"
+              className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 space-y-1"
             >
-              <p className="text-[11px] font-semibold text-[#777777] flex items-center gap-1.5">
-                <Icon className="w-3.5 h-3.5 text-[#FF8500]" />
+              <p className="text-[11px] font-semibold text-[#52627A] dark:text-[#AAB4C5] flex items-center gap-1.5">
+                <Icon className="w-3.5 h-3.5 text-[#FF9000]" />
                 {card.label}
               </p>
-              <p className="font-extrabold text-[#172033] dark:text-slate-100 truncate">
+              <p className="font-extrabold text-[#06142F] dark:text-white truncate">
                 {card.item?.title || '—'}
               </p>
-              <p className="text-[11px] font-mono-num font-bold text-[#FF8500]">{card.metric}</p>
+              <p className="text-[11px] font-mono-num font-bold text-[#FF9000]">{card.metric}</p>
             </div>
           );
         })}
       </div>
 
       {/* Filters */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
@@ -1061,8 +1061,8 @@ export function AdminContentStatsPanel({
               }}
               className={`px-3 py-1.5 rounded-xl font-bold ${
                 typeFilter === id
-                  ? 'bg-[#FF8500] text-white'
-                  : 'bg-[#F3F6FF] dark:bg-slate-800 text-[#172033] dark:text-slate-300'
+                  ? 'bg-[#FF9000] text-white'
+                  : 'bg-[#F5F8FD] dark:bg-[#0B1933] text-[#06142F] dark:text-[#AAB4C5] border border-[#D5E0F2] dark:border-[#263752]'
               }`}
             >
               {lbl}
@@ -1072,19 +1072,19 @@ export function AdminContentStatsPanel({
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-[#52627A] dark:text-[#AAB4C5] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Filter content..."
-              className="pl-8 pr-3 py-1.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+              className="pl-8 pr-3 py-1.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             />
           </div>
           <select
             value={catFilter}
             onChange={(e) => setCatFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-bold"
+            className="px-3 py-1.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-bold text-[#06142F] dark:text-white"
           >
             <option value="all">All Categories</option>
             {categoriesList.map((c) => (
@@ -1096,20 +1096,20 @@ export function AdminContentStatsPanel({
           <button
             type="button"
             onClick={() => void load()}
-            className="px-3 py-1.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-bold inline-flex items-center gap-1"
+            className="px-3 py-1.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-bold inline-flex items-center gap-1 text-[#06142F] dark:text-white"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-[#FF8500] ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-[#FF9000] ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </button>
         </div>
       </div>
 
       {/* Sortable Content Table */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 overflow-hidden">
+      <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#E6ECFA] dark:border-slate-800 bg-[#F8FAFF] dark:bg-slate-800/60 text-[#777777] dark:text-slate-400 uppercase text-[10px]">
+              <tr className="border-b border-[#D5E0F2] dark:border-[#263752] bg-[#F5F8FD] dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5] uppercase text-[10px]">
                 <th className="py-3 px-4 font-bold">Content Item</th>
                 <th className="py-3 px-3 font-bold">Type</th>
                 {(
@@ -1128,14 +1128,14 @@ export function AdminContentStatsPanel({
                     <button
                       type="button"
                       onClick={() => toggleSort(col)}
-                      className="inline-flex items-center gap-1 hover:text-[#FF8500] font-bold uppercase"
+                      className="inline-flex items-center gap-1 hover:text-[#FF9000] font-bold uppercase"
                     >
                       {label}
                       {sortCol === col ? (
                         sortAsc ? (
-                          <ArrowUp className="w-3 h-3 text-[#FF8500]" />
+                          <ArrowUp className="w-3 h-3 text-[#FF9000]" />
                         ) : (
-                          <ArrowDown className="w-3 h-3 text-[#FF8500]" />
+                          <ArrowDown className="w-3 h-3 text-[#FF9000]" />
                         )
                       ) : (
                         <ArrowUpDown className="w-3 h-3 opacity-40" />
@@ -1145,7 +1145,7 @@ export function AdminContentStatsPanel({
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E6ECFA] dark:divide-slate-800">
+            <tbody className="divide-y divide-[#D5E0F2] dark:divide-[#263752]">
               {filtered.slice(0, 120).map((r) => {
                 const isExp = expandedId === r.uid;
                 return (
@@ -1153,20 +1153,20 @@ export function AdminContentStatsPanel({
                     <tr
                       key={r.uid}
                       onClick={() => setExpandedId(isExp ? null : r.uid)}
-                      className="hover:bg-[#F8FAFF] dark:hover:bg-slate-800/40 cursor-pointer"
+                      className="hover:bg-[#F5F8FD] dark:hover:bg-[#0B1933]/60 cursor-pointer"
                     >
                       <td className="py-2.5 px-4 max-w-[230px]">
-                        <p className="font-bold text-[#172033] dark:text-slate-100 truncate">{r.title}</p>
-                        <p className="text-[10px] text-[#777777] truncate">{r.category}</p>
+                        <p className="font-bold text-[#06142F] dark:text-white truncate">{r.title}</p>
+                        <p className="text-[10px] text-[#52627A] dark:text-[#AAB4C5] truncate">{r.category}</p>
                       </td>
                       <td className="py-2.5 px-3">
                         <span
                           className={`px-2 py-0.5 rounded-md font-bold uppercase text-[10px] ${
                             r.contentType === 'app'
-                              ? 'bg-sky-50 dark:bg-sky-950/50 text-sky-600'
+                              ? 'bg-[#F5F8FD] dark:bg-[#0B1933] text-[#06142F] dark:text-[#AAB4C5] border border-[#D5E0F2] dark:border-[#263752]'
                               : r.contentType === 'game'
-                                ? 'bg-violet-50 dark:bg-violet-950/50 text-violet-600'
-                                : 'bg-[#FFF3E5] dark:bg-orange-950/50 text-[#FF8500]'
+                                ? 'bg-[#FFF7EE] dark:bg-[#FFAA24]/15 text-[#FF9000] dark:text-[#FFAA24]'
+                                : 'bg-[#FFF7EE] dark:bg-[#FF9000]/15 text-[#FF9000]'
                           }`}
                         >
                           {r.contentType}
@@ -1178,10 +1178,10 @@ export function AdminContentStatsPanel({
                       <td className="py-2.5 px-3 text-right font-mono-num tabular-nums">
                         {r.uniqueViews.toLocaleString()}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono-num tabular-nums text-[#FF8500] font-bold">
+                      <td className="py-2.5 px-3 text-right font-mono-num tabular-nums text-[#FF9000] font-bold">
                         {r.viewsToday}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono-num tabular-nums text-[#777777]">
+                      <td className="py-2.5 px-3 text-right font-mono-num tabular-nums text-[#52627A] dark:text-[#AAB4C5]">
                         {r.viewsYesterday}
                       </td>
                       <td className="py-2.5 px-3 text-right font-mono-num tabular-nums">{r.views7d}</td>
@@ -1195,11 +1195,11 @@ export function AdminContentStatsPanel({
                       </td>
                     </tr>
                     {isExp && (
-                      <tr key={`${r.uid}-detail`} className="bg-[#F8FAFF] dark:bg-slate-800/30">
+                      <tr key={`${r.uid}-detail`} className="bg-[#F5F8FD] dark:bg-[#0B1933]/50">
                         <td colSpan={10} className="px-4 py-3">
                           <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono-num">
                             <span className="inline-flex items-center gap-1">
-                              <Eye className="w-3.5 h-3.5 text-[#FF8500]" />
+                              <Eye className="w-3.5 h-3.5 text-[#FF9000]" />
                               30d Views: <strong>{r.views30d}</strong>
                             </span>
                             <span className="inline-flex items-center gap-1">
@@ -1207,7 +1207,7 @@ export function AdminContentStatsPanel({
                               Play Clicks: <strong>{r.playClicks}</strong>
                             </span>
                             <span className="inline-flex items-center gap-1">
-                              <ExternalLink className="w-3.5 h-3.5 text-sky-600" />
+                              <ExternalLink className="w-3.5 h-3.5 text-[#FFAA24]" />
                               External Clicks: <strong>{r.externalClicks}</strong>
                             </span>
                             <span className="inline-flex items-center gap-1">
@@ -1215,10 +1215,10 @@ export function AdminContentStatsPanel({
                               Favorites: <strong>{r.favoritesCount}</strong>
                             </span>
                             <span className="inline-flex items-center gap-1">
-                              <ShoppingBag className="w-3.5 h-3.5 text-[#FF8500]" />
+                              <ShoppingBag className="w-3.5 h-3.5 text-[#FF9000]" />
                               Orders: <strong>{r.ordersCount}</strong>
                             </span>
-                            <span className="inline-flex items-center gap-1 text-[#777777]">
+                            <span className="inline-flex items-center gap-1 text-[#52627A] dark:text-[#AAB4C5]">
                               <Sparkles className="w-3.5 h-3.5" />
                               Last Viewed: {r.lastViewedAt ? formatDateShort(r.lastViewedAt, lang) : 'Never'}
                             </span>

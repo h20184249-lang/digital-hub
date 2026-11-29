@@ -277,9 +277,9 @@ export function AdminUsersPanel({
   return (
     <div className="space-y-5">
       {/* Header & Search Controls */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#52627A] dark:text-[#AAB4C5] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
@@ -289,7 +289,7 @@ export function AdminUsersPanel({
                 ? 'নাম, ইমেইল, ফোন বা ইউজার আইডি দিয়ে খুঁজুন...'
                 : 'Search by name, email, phone, or Unique User ID...'
             }
-            className="w-full pl-10 pr-3.5 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-xs text-[#172033] dark:text-slate-100 focus:outline-none focus:border-[#FF8500]"
+            className="w-full pl-10 pr-3.5 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
           />
         </div>
 
@@ -297,7 +297,7 @@ export function AdminUsersPanel({
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as 'all' | 'active' | 'suspended')}
-            className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-xs font-semibold text-[#172033] dark:text-slate-200"
+            className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs font-semibold text-[#06142F] dark:text-white"
           >
             <option value="all">{lang === 'bn' ? 'সব স্ট্যাটাস' : 'All Statuses'}</option>
             <option value="active">{lang === 'bn' ? 'সক্রিয়' : 'Active'}</option>
@@ -307,7 +307,7 @@ export function AdminUsersPanel({
           <select
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value as 'all' | 'user' | 'admin' | 'super_admin')}
-            className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-xs font-semibold text-[#172033] dark:text-slate-200"
+            className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs font-semibold text-[#06142F] dark:text-white"
           >
             <option value="all">{lang === 'bn' ? 'সব রোল' : 'All Roles'}</option>
             <option value="user">User</option>
@@ -315,7 +315,7 @@ export function AdminUsersPanel({
             <option value="super_admin">Super Admin</option>
           </select>
 
-          <span className="text-xs font-mono-num font-bold text-[#777777] dark:text-slate-400 px-2">
+          <span className="text-xs font-mono-num font-bold text-[#52627A] dark:text-[#AAB4C5] px-2">
             {filteredUsers.length} / {users.length}
           </span>
         </div>
@@ -323,26 +323,26 @@ export function AdminUsersPanel({
 
       {/* Super Admin Protection Banner */}
       {superAdminEmail && (
-        <div className="rounded-2xl bg-slate-900 dark:bg-slate-800/80 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="rounded-2xl bg-[#0B1933] dark:bg-[#192943] border border-[#263752] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#FF8500] shrink-0" />
+            <ShieldCheck className="w-4 h-4 text-[#FF9000] shrink-0" />
             <span>
               {lang === 'bn' ? 'পার্মানেন্ট সুপার অ্যাডমিন সুরক্ষিত:' : 'Permanent Super Admin protected server-side:'}{' '}
-              <strong className="font-mono-num text-[#FF9B19]">{superAdminEmail}</strong>
+              <strong className="font-mono-num text-[#FFAA24]">{superAdminEmail}</strong>
             </span>
           </div>
-          <span className="text-[11px] text-slate-300">
+          <span className="text-[11px] text-[#AAB4C5]">
             {lang === 'bn' ? 'সাসপেন্ড, ব্লক বা ডিমোট করা অসম্ভব' : 'Immune to suspend, block, or demotion'}
           </span>
         </div>
       )}
 
       {/* Users Table */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 overflow-hidden">
+      <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#E6ECFA] dark:border-slate-800 bg-[#F8FAFF] dark:bg-slate-800/60 text-[#777777] dark:text-slate-400 uppercase text-[10px] tracking-wider">
+              <tr className="border-b border-[#D5E0F2] dark:border-[#263752] bg-[#F5F8FD] dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5] uppercase text-[10px] tracking-wider">
                 <th className="py-3 px-4 font-bold">{lang === 'bn' ? 'ইউজার' : 'User'}</th>
                 <th className="py-3 px-4 font-bold">{lang === 'bn' ? 'ইউজার আইডি' : 'Unique ID'}</th>
                 <th className="py-3 px-4 font-bold">{lang === 'bn' ? 'ব্যালেন্স' : 'Balance'}</th>
@@ -351,10 +351,10 @@ export function AdminUsersPanel({
                 <th className="py-3 px-4 font-bold text-right">{lang === 'bn' ? 'অ্যাকশন' : 'Actions'}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E6ECFA] dark:divide-slate-800">
+            <tbody className="divide-y divide-[#D5E0F2] dark:divide-[#263752]">
               {filteredUsers.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-[#777777] dark:text-slate-400">
+                  <td colSpan={6} className="py-10 text-center text-[#52627A] dark:text-[#AAB4C5]">
                     {lang === 'bn' ? 'কোনো ইউজার পাওয়া যায়নি।' : 'No matching users found.'}
                   </td>
                 </tr>
@@ -365,13 +365,13 @@ export function AdminUsersPanel({
                   return (
                     <tr
                       key={u.uid}
-                      className="hover:bg-[#F8FAFF] dark:hover:bg-slate-800/40 transition-colors"
+                      className="hover:bg-[#F5F8FD] dark:hover:bg-[#0B1933]/60 transition-colors"
                     >
                       <td className="py-3 px-4">
-                        <p className="font-bold text-[#172033] dark:text-slate-100">
+                        <p className="font-bold text-[#06142F] dark:text-white">
                           {u.displayName || 'Unnamed User'}
                         </p>
-                        <p className="text-[11px] text-[#777777] dark:text-slate-400 font-mono-num">
+                        <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] font-mono-num">
                           {[u.email, u.phone].filter(Boolean).join(' · ')}
                         </p>
                       </td>
@@ -379,14 +379,14 @@ export function AdminUsersPanel({
                         <button
                           type="button"
                           onClick={() => handleCopyUid(u.uid)}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-mono-num font-semibold text-[#172033] dark:text-slate-200 hover:text-[#FF8500]"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] text-[11px] font-mono-num font-semibold text-[#06142F] dark:text-white hover:text-[#FF9000]"
                         >
                           <span>{u.uid}</span>
                           <Copy className="w-3 h-3" />
                           {copiedId === u.uid && <span className="text-emerald-600 text-[10px]">✓</span>}
                         </button>
                       </td>
-                      <td className="py-3 px-4 font-mono-num font-extrabold text-[#172033] dark:text-slate-100">
+                      <td className="py-3 px-4 font-mono-num font-extrabold text-[#06142F] dark:text-white">
                         ৳{(w?.availableBalanceBdt || 0).toLocaleString()}
                       </td>
                       <td className="py-3 px-4">
@@ -394,10 +394,10 @@ export function AdminUsersPanel({
                           <span
                             className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase ${
                               isSuper
-                                ? 'bg-[#172033] dark:bg-[#FF8500] text-white'
+                                ? 'bg-[#06142F] dark:bg-[#FF9000] text-white'
                                 : u.role === 'admin'
-                                  ? 'bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300'
-                                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                                  ? 'bg-[#FFF7EE] dark:bg-[#FF9000]/15 text-[#FF9000]'
+                                  : 'bg-[#F5F8FD] dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5]'
                             }`}
                           >
                             {isSuper ? 'Super Admin' : u.role || 'User'}
@@ -413,7 +413,7 @@ export function AdminUsersPanel({
                           </span>
                         </div>
                       </td>
-                      <td className="py-3 px-4 text-[#777777] dark:text-slate-400">
+                      <td className="py-3 px-4 text-[#52627A] dark:text-[#AAB4C5]">
                         {formatDateShort(u.createdAt, lang)}
                       </td>
                       <td className="py-3 px-4">
@@ -421,15 +421,15 @@ export function AdminUsersPanel({
                           <button
                             type="button"
                             onClick={() => void loadUserDetail(u.uid)}
-                            className="px-2.5 py-1.5 rounded-lg bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-[#172033] dark:text-slate-200 font-bold inline-flex items-center gap-1 hover:border-[#FF8500]"
+                            className="px-2.5 py-1.5 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white font-bold inline-flex items-center gap-1 hover:border-[#FF9000]"
                           >
-                            <Eye className="w-3.5 h-3.5 text-[#FF8500]" />
+                            <Eye className="w-3.5 h-3.5 text-[#FF9000]" />
                             {lang === 'bn' ? 'প্রোফাইল' : 'Inspect'}
                           </button>
                           {isSuper ? (
                             <span
                               title="Permanent Super Admin cannot be suspended"
-                              className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400 font-bold inline-flex items-center gap-1 cursor-not-allowed"
+                              className="px-2.5 py-1.5 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5] font-bold inline-flex items-center gap-1 cursor-not-allowed"
                             >
                               <Shield className="w-3.5 h-3.5" />
                               {lang === 'bn' ? 'সুরক্ষিত' : 'Protected'}
@@ -470,14 +470,14 @@ export function AdminUsersPanel({
 
       {/* Full User Profile Detail Modal / Drawer */}
       {selectedUid && (
-        <div className="fixed inset-0 z-[80] flex justify-end bg-slate-950/60 backdrop-blur-xs">
-          <div className="w-full max-w-3xl bg-white dark:bg-slate-900 h-full overflow-y-auto border-l border-[#E6ECFA] dark:border-slate-800 shadow-2xl flex flex-col">
-            <div className="sticky top-0 z-10 bg-white dark:bg-slate-900 border-b border-[#E6ECFA] dark:border-slate-800 px-5 py-4 flex items-center justify-between gap-3">
+        <div className="fixed inset-0 z-[80] flex justify-end bg-[#06142F]/75 backdrop-blur-xs">
+          <div className="w-full max-w-3xl bg-white dark:bg-[#192943] h-full overflow-y-auto border-l border-[#D5E0F2] dark:border-[#263752] shadow-2xl flex flex-col">
+            <div className="sticky top-0 z-10 bg-white dark:bg-[#192943] border-b border-[#D5E0F2] dark:border-[#263752] px-5 py-4 flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <h3 className="text-base font-extrabold text-[#172033] dark:text-slate-100 truncate">
+                <h3 className="text-base font-extrabold text-[#06142F] dark:text-white truncate">
                   {detail?.profile.displayName || selectedUid}
                 </h3>
-                <p className="text-xs font-mono-num text-[#777777] dark:text-slate-400 truncate">
+                <p className="text-xs font-mono-num text-[#52627A] dark:text-[#AAB4C5] truncate">
                   ID: {selectedUid} {detail?.profile.email ? `· ${detail.profile.email}` : ''}{' '}
                   {detail?.profile.phone ? `· ${detail.profile.phone}` : ''}
                 </p>
@@ -486,7 +486,7 @@ export function AdminUsersPanel({
                 <button
                   type="button"
                   onClick={() => void loadUserDetail(selectedUid)}
-                  className="p-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 text-[#172033] dark:text-slate-200 hover:text-[#FF8500]"
+                  className="p-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] text-[#06142F] dark:text-white hover:text-[#FF9000]"
                   title="Refresh"
                 >
                   <RefreshCw className={`w-4 h-4 ${detailLoading ? 'animate-spin' : ''}`} />
@@ -497,7 +497,7 @@ export function AdminUsersPanel({
                     setSelectedUid('');
                     setDetail(null);
                   }}
-                  className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
+                  className="p-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5]"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -505,7 +505,7 @@ export function AdminUsersPanel({
             </div>
 
             {detailLoading || !detail ? (
-              <div className="p-10 text-center text-xs text-[#777777] dark:text-slate-400">
+              <div className="p-10 text-center text-xs text-[#52627A] dark:text-[#AAB4C5]">
                 {lang === 'bn' ? 'ইউজারের তথ্য লোড হচ্ছে...' : 'Loading complete user record...'}
               </div>
             ) : (
@@ -513,22 +513,22 @@ export function AdminUsersPanel({
                 {/* Summary KPI Strip */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   {[
-                    { label: 'Available Balance', val: `৳${detail.wallet.availableBalanceBdt.toLocaleString()}`, tone: 'text-[#FF8500]' },
+                    { label: 'Available Balance', val: `৳${detail.wallet.availableBalanceBdt.toLocaleString()}`, tone: 'text-[#FF9000]' },
                     { label: 'Total Earnings', val: `৳${detail.summary.totalEarningsBdt.toLocaleString()}`, tone: 'text-emerald-600 dark:text-emerald-400' },
-                    { label: 'Total Withdrawn', val: `৳${detail.summary.totalWithdrawnBdt.toLocaleString()}`, tone: 'text-[#172033] dark:text-slate-100' },
+                    { label: 'Total Withdrawn', val: `৳${detail.summary.totalWithdrawnBdt.toLocaleString()}`, tone: 'text-[#06142F] dark:text-white' },
                     { label: 'Pending Withdrawal', val: `৳${detail.summary.pendingWithdrawalBdt.toLocaleString()}`, tone: 'text-amber-600 dark:text-amber-400' },
-                    { label: 'Referral Earnings', val: `৳${detail.summary.referralEarningsBdt.toLocaleString()}`, tone: 'text-[#FF8500]' },
+                    { label: 'Referral Earnings', val: `৳${detail.summary.referralEarningsBdt.toLocaleString()}`, tone: 'text-[#FF9000]' },
                     {
                       label: 'Orders / Referrals',
                       val: `${detail.summary.orderCount} / ${detail.summary.referralCount}`,
-                      tone: 'text-[#172033] dark:text-slate-100',
+                      tone: 'text-[#06142F] dark:text-white',
                     },
                   ].map((item) => (
                     <div
                       key={item.label}
-                      className="p-3 rounded-xl bg-[#F8FAFF] dark:bg-slate-800/70 border border-[#E6ECFA] dark:border-slate-700"
+                      className="p-3 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752]"
                     >
-                      <p className="text-[10px] font-semibold text-[#777777] dark:text-slate-400 uppercase">
+                      <p className="text-[10px] font-semibold text-[#52627A] dark:text-[#AAB4C5] uppercase">
                         {item.label}
                       </p>
                       <p className={`text-lg font-extrabold font-mono-num mt-0.5 ${item.tone}`}>{item.val}</p>
@@ -537,7 +537,7 @@ export function AdminUsersPanel({
                 </div>
 
                 {/* Drawer Tabs */}
-                <div className="flex flex-wrap gap-1.5 border-b border-[#E6ECFA] dark:border-slate-800 pb-3">
+                <div className="flex flex-wrap gap-1.5 border-b border-[#D5E0F2] dark:border-[#263752] pb-3">
                   {(
                     [
                       ['overview', lang === 'bn' ? 'তথ্য ও ব্যালেন্স' : 'Profile & Balance'],
@@ -553,8 +553,8 @@ export function AdminUsersPanel({
                       onClick={() => setDetailTab(id)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
                         detailTab === id
-                          ? 'bg-[#FF8500] text-white'
-                          : 'bg-[#F3F6FF] dark:bg-slate-800 text-[#172033] dark:text-slate-200'
+                          ? 'bg-[#FF9000] text-white'
+                          : 'bg-[#F5F8FD] dark:bg-[#0B1933] text-[#06142F] dark:text-white'
                       }`}
                     >
                       {label}
@@ -565,27 +565,27 @@ export function AdminUsersPanel({
                 {detailTab === 'overview' && (
                   <div className="space-y-5">
                     {/* Metadata */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs p-4 rounded-2xl bg-[#F8FAFF] dark:bg-slate-800/60 border border-[#E6ECFA] dark:border-slate-700">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs p-4 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752]">
                       <div>
-                        <span className="text-[#777777] dark:text-slate-400">Joined: </span>
-                        <strong className="text-[#172033] dark:text-slate-100">
+                        <span className="text-[#52627A] dark:text-[#AAB4C5]">Joined: </span>
+                        <strong className="text-[#06142F] dark:text-white">
                           {formatDateShort(detail.profile.createdAt, lang)}
                         </strong>
                       </div>
                       <div>
-                        <span className="text-[#777777] dark:text-slate-400">Last Login: </span>
-                        <strong className="font-mono-num text-[#172033] dark:text-slate-100">
+                        <span className="text-[#52627A] dark:text-[#AAB4C5]">Last Login: </span>
+                        <strong className="font-mono-num text-[#06142F] dark:text-white">
                           {detail.profile.lastLoginAt ? formatDateShort(detail.profile.lastLoginAt, lang) : 'N/A'}
                           {detail.profile.lastLoginIp ? ` (${detail.profile.lastLoginIp})` : ''}
                         </strong>
                       </div>
                       <div>
-                        <span className="text-[#777777] dark:text-slate-400">Referral Code: </span>
-                        <strong className="font-mono-num text-[#FF8500]">{detail.profile.referralCode}</strong>
+                        <span className="text-[#52627A] dark:text-[#AAB4C5]">Referral Code: </span>
+                        <strong className="font-mono-num text-[#FF9000]">{detail.profile.referralCode}</strong>
                       </div>
                       <div>
-                        <span className="text-[#777777] dark:text-slate-400">Auth Method: </span>
-                        <strong className="uppercase text-[#172033] dark:text-slate-100">
+                        <span className="text-[#52627A] dark:text-[#AAB4C5]">Auth Method: </span>
+                        <strong className="uppercase text-[#06142F] dark:text-white">
                           {detail.profile.authMethod || 'phone'}
                         </strong>
                       </div>
@@ -594,37 +594,37 @@ export function AdminUsersPanel({
                     {/* Edit Permitted User Info & Admin Notes */}
                     <form
                       onSubmit={handleSaveProfile}
-                      className="p-4 rounded-2xl border border-[#E6ECFA] dark:border-slate-800 space-y-3"
+                      className="p-4 rounded-2xl border border-[#D5E0F2] dark:border-[#263752] space-y-3"
                     >
-                      <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#172033] dark:text-slate-200">
+                      <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#06142F] dark:text-white">
                         {lang === 'bn' ? 'প্রোফাইল এডিট ও অ্যাডমিন নোট' : 'Edit Permitted Info & Admin Notes'}
                       </h4>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-[11px] font-bold text-[#777777] dark:text-slate-400 mb-1">
+                          <label className="block text-[11px] font-bold text-[#52627A] dark:text-[#AAB4C5] mb-1">
                             Display Name
                           </label>
                           <input
                             type="text"
                             value={editName}
                             onChange={(e) => setEditName(e.target.value)}
-                            className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-xs text-[#172033] dark:text-slate-100"
+                            className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white"
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-bold text-[#777777] dark:text-slate-400 mb-1">
+                          <label className="block text-[11px] font-bold text-[#52627A] dark:text-[#AAB4C5] mb-1">
                             Phone Number
                           </label>
                           <input
                             type="text"
                             value={editPhone}
                             onChange={(e) => setEditPhone(e.target.value)}
-                            className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-xs font-mono-num text-[#172033] dark:text-slate-100"
+                            className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs font-mono-num text-[#06142F] dark:text-white"
                           />
                         </div>
                       </div>
                       <div>
-                        <label className="block text-[11px] font-bold text-[#777777] dark:text-slate-400 mb-1">
+                        <label className="block text-[11px] font-bold text-[#52627A] dark:text-[#AAB4C5] mb-1">
                           Internal Admin Notes (Private)
                         </label>
                         <textarea
@@ -632,7 +632,7 @@ export function AdminUsersPanel({
                           value={editNotes}
                           onChange={(e) => setEditNotes(e.target.value)}
                           placeholder="Internal verification notes, risk remarks, or support context..."
-                          className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-xs text-[#172033] dark:text-slate-100"
+                          className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white"
                         />
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -640,17 +640,17 @@ export function AdminUsersPanel({
                           <select
                             value={editLang}
                             onChange={(e) => setEditLang(e.target.value as 'bn' | 'en')}
-                            className="px-3 py-1.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-xs"
+                            className="px-3 py-1.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white"
                           >
                             <option value="bn">Language: বাংলা (bn)</option>
                             <option value="en">Language: English (en)</option>
                           </select>
-                          <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-xs font-bold cursor-pointer">
+                          <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold cursor-pointer">
                             <input
                               type="checkbox"
                               checked={editVerified}
                               onChange={(e) => setEditVerified(e.target.checked)}
-                              className="accent-[#FF8500] w-3.5 h-3.5"
+                              className="accent-[#FF9000] w-3.5 h-3.5"
                             />
                             <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
                             <span>{lang === 'bn' ? 'ভেরিফায়েড ব্যাজ' : 'Verified Account Badge'}</span>
@@ -659,7 +659,7 @@ export function AdminUsersPanel({
                         <button
                           type="submit"
                           disabled={savingProfile}
-                          className="px-4 py-2 rounded-xl bg-[#172033] dark:bg-[#FF8500] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
+                          className="px-4 py-2 rounded-xl bg-[#06142F] dark:bg-[#FF9000] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
                         >
                           <Save className="w-3.5 h-3.5" />
                           {savingProfile ? 'Saving...' : lang === 'bn' ? 'সংরক্ষণ করুন' : 'Save Changes'}
@@ -670,14 +670,14 @@ export function AdminUsersPanel({
                     {/* Quick Wallet Balance Adjuster */}
                     <form
                       onSubmit={handleAdjustBalanceSubmit}
-                      className="p-4 rounded-2xl border border-[#E6ECFA] dark:border-slate-800 space-y-3"
+                      className="p-4 rounded-2xl border border-[#D5E0F2] dark:border-[#263752] space-y-3"
                     >
                       <div className="flex items-center justify-between">
-                        <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#172033] dark:text-slate-200 flex items-center gap-1.5">
-                          <Wallet className="w-4 h-4 text-[#FF8500]" />
+                        <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#06142F] dark:text-white flex items-center gap-1.5">
+                          <Wallet className="w-4 h-4 text-[#FF9000]" />
                           {lang === 'bn' ? 'ব্যালেন্স অ্যাড / ডিডাক্ট / সেট করুন' : 'Adjust Wallet Balance'}
                         </h4>
-                        <span className="text-xs font-mono-num font-bold text-[#FF8500]">
+                        <span className="text-xs font-mono-num font-bold text-[#FF9000]">
                           ৳{detail.wallet.availableBalanceBdt} → ৳{previewNextBalance()}
                         </span>
                       </div>
@@ -685,7 +685,7 @@ export function AdminUsersPanel({
                         <select
                           value={adjMode}
                           onChange={(e) => setAdjMode(e.target.value as 'add' | 'deduct' | 'set')}
-                          className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-xs font-bold"
+                          className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold text-[#06142F] dark:text-white"
                         >
                           <option value="add">+ Add Balance</option>
                           <option value="deduct">- Deduct Balance</option>
@@ -697,21 +697,21 @@ export function AdminUsersPanel({
                           value={adjAmount}
                           onChange={(e) => setAdjAmount(e.target.value)}
                           placeholder="Amount (BDT)"
-                          className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-xs font-mono-num"
+                          className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs font-mono-num text-[#06142F] dark:text-white"
                         />
                         <input
                           type="text"
                           value={adjReason}
                           onChange={(e) => setAdjReason(e.target.value)}
                           placeholder="Mandatory reason (min 3 chars)"
-                          className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-xs"
+                          className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white"
                         />
                       </div>
                       <div className="flex justify-end">
                         <button
                           type="submit"
                           disabled={adjBusy}
-                          className="px-4 py-2 rounded-xl dh-orange-gradient text-white text-xs font-bold disabled:opacity-50"
+                          className="px-4 py-2 rounded-xl dh-accent-gradient text-white text-xs font-bold disabled:opacity-50"
                         >
                           {adjBusy ? 'Updating...' : 'Apply Audited Balance Change'}
                         </button>
@@ -723,26 +723,26 @@ export function AdminUsersPanel({
                 {detailTab === 'transactions' && (
                   <div className="space-y-2">
                     {detail.walletTxs.length === 0 ? (
-                      <p className="text-xs text-[#777777] py-6 text-center">No wallet transactions.</p>
+                      <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] py-6 text-center">No wallet transactions.</p>
                     ) : (
                       detail.walletTxs.map((tx) => (
                         <div
                           key={tx.id}
-                          className="p-3 rounded-xl bg-[#F8FAFF] dark:bg-slate-800/60 border border-[#E6ECFA] dark:border-slate-700 flex items-center justify-between gap-2 text-xs"
+                          className="p-3 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between gap-2 text-xs"
                         >
                           <div className="min-w-0">
-                            <p className="font-bold text-[#172033] dark:text-slate-100 truncate">
+                            <p className="font-bold text-[#06142F] dark:text-white truncate">
                               {tx.note || tx.type}
                             </p>
-                            <p className="text-[11px] font-mono-num text-[#777777] dark:text-slate-400">
+                            <p className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
                               {tx.transactionId} · {tx.method} · {formatDateShort(tx.createdAt, lang)}
                             </p>
                           </div>
                           <div className="text-right shrink-0">
-                            <p className="font-mono-num font-extrabold text-[#172033] dark:text-slate-100">
+                            <p className="font-mono-num font-extrabold text-[#06142F] dark:text-white">
                               ৳{tx.amountBdt}
                             </p>
-                            <span className="text-[10px] font-bold text-[#777777]">{tx.status}</span>
+                            <span className="text-[10px] font-bold text-[#52627A] dark:text-[#AAB4C5]">{tx.status}</span>
                           </div>
                         </div>
                       ))
@@ -753,24 +753,24 @@ export function AdminUsersPanel({
                 {detailTab === 'withdrawals' && (
                   <div className="space-y-2">
                     {detail.withdrawals.length === 0 ? (
-                      <p className="text-xs text-[#777777] py-6 text-center">No withdrawals.</p>
+                      <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] py-6 text-center">No withdrawals.</p>
                     ) : (
                       detail.withdrawals.map((w) => (
                         <div
                           key={w.id}
-                          className="p-3 rounded-xl bg-[#F8FAFF] dark:bg-slate-800/60 border border-[#E6ECFA] dark:border-slate-700 flex items-center justify-between gap-2 text-xs"
+                          className="p-3 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between gap-2 text-xs"
                         >
                           <div>
-                            <p className="font-bold text-[#172033] dark:text-slate-100">
+                            <p className="font-bold text-[#06142F] dark:text-white">
                               {(w.methodName || w.method).toUpperCase()} · {w.accountNumber}
                             </p>
-                            <p className="text-[11px] font-mono-num text-[#777777] dark:text-slate-400">
+                            <p className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
                               {formatDateShort(w.createdAt, lang)}
                               {w.payoutReference ? ` · Ref: ${w.payoutReference}` : ''}
                             </p>
                           </div>
                           <div className="text-right">
-                            <p className="font-mono-num font-extrabold text-[#FF8500]">৳{w.amountBdt}</p>
+                            <p className="font-mono-num font-extrabold text-[#FF9000]">৳{w.amountBdt}</p>
                             <span className="text-[10px] font-bold">{w.status}</span>
                           </div>
                         </div>
@@ -782,18 +782,18 @@ export function AdminUsersPanel({
                 {detailTab === 'referrals' && (
                   <div className="space-y-2">
                     {detail.referrals.length === 0 ? (
-                      <p className="text-xs text-[#777777] py-6 text-center">No referrals yet.</p>
+                      <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] py-6 text-center">No referrals yet.</p>
                     ) : (
                       detail.referrals.map((r) => (
                         <div
                           key={r.id}
-                          className="p-3 rounded-xl bg-[#F8FAFF] dark:bg-slate-800/60 border border-[#E6ECFA] dark:border-slate-700 flex items-center justify-between gap-2 text-xs"
+                          className="p-3 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between gap-2 text-xs"
                         >
                           <div>
-                            <p className="font-bold text-[#172033] dark:text-slate-100">
+                            <p className="font-bold text-[#06142F] dark:text-white">
                               {r.referredEmail || r.referredUserId}
                             </p>
-                            <p className="text-[11px] font-mono-num text-[#777777] dark:text-slate-400">
+                            <p className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
                               Code: {r.referralCode} · {formatDateShort(r.createdAt, lang)}
                             </p>
                           </div>
@@ -810,19 +810,19 @@ export function AdminUsersPanel({
                 {detailTab === 'sessions' && (
                   <div className="space-y-2">
                     {detail.sessions.length === 0 ? (
-                      <p className="text-xs text-[#777777] py-6 text-center">No active sessions.</p>
+                      <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] py-6 text-center">No active sessions.</p>
                     ) : (
                       detail.sessions.map((s) => (
                         <div
                           key={s.id}
-                          className="p-3 rounded-xl bg-[#F8FAFF] dark:bg-slate-800/60 border border-[#E6ECFA] dark:border-slate-700 flex items-center justify-between gap-2 text-xs"
+                          className="p-3 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between gap-2 text-xs"
                         >
                           <div className="min-w-0">
-                            <p className="font-mono-num font-bold text-[#172033] dark:text-slate-100 flex items-center gap-1.5">
-                              <KeyRound className="w-3.5 h-3.5 text-[#FF8500]" />
+                            <p className="font-mono-num font-bold text-[#06142F] dark:text-white flex items-center gap-1.5">
+                              <KeyRound className="w-3.5 h-3.5 text-[#FF9000]" />
                               {s.ipAddress || 'Unknown IP'}
                             </p>
-                            <p className="text-[11px] text-[#777777] dark:text-slate-400 truncate">
+                            <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] truncate">
                               {s.userAgent || 'Browser Session'}
                             </p>
                           </div>

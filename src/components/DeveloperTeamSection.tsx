@@ -214,13 +214,13 @@ export function DeveloperTeamSection({ lang }: { lang: Language }) {
   return (
     <section
       aria-labelledby="dh-developer-team-heading"
-      className="rounded-3xl bg-[#0B111E] border border-slate-800/90 p-5 sm:p-6 lg:p-7 space-y-5 shadow-lg text-slate-100"
+      className="rounded-3xl bg-[#0B1933] border border-[#263752] p-5 sm:p-6 lg:p-7 space-y-5 shadow-lg text-[#FFFFFF]"
     >
       {/* Header Strip */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-800/90">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#263752]">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded-xl bg-slate-800/90 border border-slate-700 flex items-center justify-center text-amber-400 shrink-0">
+            <span className="w-8 h-8 rounded-xl bg-[#192943] border border-[#263752] flex items-center justify-center text-[#FF9000] shrink-0">
               <Code2 className="w-4 h-4" />
             </span>
             <h2
@@ -230,7 +230,7 @@ export function DeveloperTeamSection({ lang }: { lang: Language }) {
               {lang === 'bn' ? 'অফিশিয়াল ডেভেলপার টিম' : 'Developer Team'}
             </h2>
           </div>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#AAB4C5]">
             {lang === 'bn'
               ? 'ডিজিটাল হাব বিডি-এর ভেরিফায়েড ইঞ্জিনিয়ারিং টিম — র‍্যাংক অনুযায়ী তালিকাভুক্ত'
               : 'Verified software engineering & platform leadership team ranked by tier.'}
@@ -238,7 +238,7 @@ export function DeveloperTeamSection({ lang }: { lang: Language }) {
         </div>
 
         {/* Clean Unboxed Rank Hierarchy Legend */}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] font-semibold text-slate-300">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] font-semibold text-[#AAB4C5]">
           {DEVELOPER_RANK_ORDER.map((rKey, idx) => {
             const meta = DEVELOPER_RANK_META[rKey];
             const Icon = meta.Icon;
@@ -247,7 +247,7 @@ export function DeveloperTeamSection({ lang }: { lang: Language }) {
                 <Icon className={`w-3.5 h-3.5 ${meta.titleTextClass}`} />
                 <span>{lang === 'bn' ? meta.labelBn : meta.labelEn}</span>
                 {idx < DEVELOPER_RANK_ORDER.length - 1 && (
-                  <span className="text-slate-600 pl-1" aria-hidden="true">
+                  <span className="text-[#263752] pl-1" aria-hidden="true">
                     ·
                   </span>
                 )}
@@ -263,22 +263,22 @@ export function DeveloperTeamSection({ lang }: { lang: Language }) {
           {[1, 2, 3].map((n) => (
             <div
               key={n}
-              className="h-44 rounded-2xl bg-slate-900/80 border border-slate-800 animate-pulse p-5"
+              className="h-44 rounded-2xl bg-[#192943] border border-[#263752] animate-pulse p-5"
             />
           ))}
         </div>
       ) : developers.length === 0 ? (
         /* Empty State when no active developers are published in Admin */
-        <div className="rounded-2xl bg-slate-900/60 border border-slate-800/80 py-10 px-4 text-center space-y-2">
-          <div className="w-11 h-11 rounded-2xl bg-slate-800/90 border border-slate-700 mx-auto flex items-center justify-center text-slate-400">
+        <div className="rounded-2xl bg-[#192943]/80 border border-[#263752] py-10 px-4 text-center space-y-2">
+          <div className="w-11 h-11 rounded-2xl bg-[#06142F] border border-[#263752] mx-auto flex items-center justify-center text-[#AAB4C5]">
             <Users className="w-5 h-5" />
           </div>
-          <p className="text-sm font-bold text-slate-200">
+          <p className="text-sm font-bold text-[#FFFFFF]">
             {lang === 'bn'
               ? 'এখনো কোনো ডেভেলপার প্রোফাইল প্রকাশিত হয়নি'
               : 'No Developer Profiles Published Yet'}
           </p>
-          <p className="text-xs text-slate-400 max-w-md mx-auto">
+          <p className="text-xs text-[#AAB4C5] max-w-md mx-auto">
             {lang === 'bn'
               ? 'অ্যাডমিন প্যানেলের ডেভেলপার ম্যানেজমেন্ট থেকে প্রোফাইল যোগ করলে এখানে র‍্যাংক ও ব্যাজসহ দেখাবে।'
               : 'Developer team members added and activated by administrators will appear here sorted by rank.'}
@@ -294,9 +294,9 @@ export function DeveloperTeamSection({ lang }: { lang: Language }) {
       )}
 
       {/* Subtle Footer Trust Note */}
-      <div className="pt-1 flex items-center justify-between gap-2 flex-wrap text-[11px] text-slate-500">
+      <div className="pt-1 flex items-center justify-between gap-2 flex-wrap text-[11px] text-[#AAB4C5]">
         <span className="inline-flex items-center gap-1.5">
-          <Shield className="w-3.5 h-3.5 text-slate-400" />
+          <Shield className="w-3.5 h-3.5 text-[#AAB4C5]" />
           <span>
             {lang === 'bn'
               ? 'সকল র‍্যাংক ও ভেরিফিকেশন ব্যাজ সরাসরি ডিজিটাল হাব অ্যাডমিন দ্বারা পরিচালিত।'
@@ -304,7 +304,7 @@ export function DeveloperTeamSection({ lang }: { lang: Language }) {
           </span>
         </span>
         {!loading && developers.length > 0 && (
-          <span className="font-mono-num tabular-nums text-slate-400 font-semibold">
+          <span className="font-mono-num tabular-nums text-[#AAB4C5] font-semibold">
             {lang === 'bn' ? `মোট ${developers.length} জন` : `${developers.length} Member${developers.length === 1 ? '' : 's'}`}
           </span>
         )}

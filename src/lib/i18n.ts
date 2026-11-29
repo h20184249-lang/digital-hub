@@ -107,6 +107,15 @@ export const TRANSLATIONS = {
     promoCreditsLabel: 'প্রমোশনাল ক্রেডিট',
     adminAccessDenied: 'প্রবেশাধিকার সংরক্ষিত — শুধুমাত্র অনুমোদিত সুপার অ্যাডমিন প্রবেশ করতে পারবেন।',
     footerRights: 'DIGITAL HUB · সর্বস্বত্ব সংরক্ষিত',
+    selectCountry: 'দেশ নির্বাচন',
+    countryAndCurrency: 'দেশ ও মুদ্রা',
+    languageLabel: 'ভাষা',
+    currencyLabel: 'মুদ্রা',
+    searchCountryPlaceholder: 'দেশের নাম, কোড (+880, US) বা মুদ্রা খুঁজুন...',
+    detectedLocation: 'শনাক্তকৃত অবস্থান',
+    useDetected: 'এটি ব্যবহার করুন',
+    noCountryMethodsNotice: 'নির্বাচিত দেশে স্থানীয় ম্যানুয়াল পেমেন্ট মাধ্যম সক্রিয় নেই। ওয়ালেট ব্যালেন্স বা সাপোর্টের মাধ্যমে অর্ডার করতে পারেন।',
+    notAvailableInCountry: 'এই সার্ভিসটি আপনার নির্বাচিত দেশে উপলব্ধ নয়।',
   },
   en: {
     brand: 'DIGITAL HUB',
@@ -214,9 +223,19 @@ export const TRANSLATIONS = {
     promoCreditsLabel: 'Promotional Credits',
     adminAccessDenied: 'Restricted Access — Strictly locked to authorized Super Admin accounts.',
     footerRights: 'DIGITAL HUB · All Rights Reserved',
+    selectCountry: 'Select Country',
+    countryAndCurrency: 'Country & Currency',
+    languageLabel: 'Language',
+    currencyLabel: 'Currency',
+    searchCountryPlaceholder: 'Search country, code (+1, GB), or currency...',
+    detectedLocation: 'Detected location',
+    useDetected: 'Switch',
+    noCountryMethodsNotice: 'No local manual payment method is currently configured for your selected country. Use Wallet Balance or contact Support.',
+    notAvailableInCountry: 'This product is not available in your selected country.',
   },
 } as const;
 
 export function t(lang: Language, key: keyof typeof TRANSLATIONS.bn): string {
-  return TRANSLATIONS[lang][key] || TRANSLATIONS.en[key];
+  const dict = lang === 'bn' ? TRANSLATIONS.bn : TRANSLATIONS.en;
+  return dict[key] || TRANSLATIONS.en[key];
 }

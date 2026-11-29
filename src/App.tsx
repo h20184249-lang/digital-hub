@@ -218,12 +218,12 @@ export default function App() {
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethodConfig[]>([]);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     try {
-      const saved = localStorage.getItem('dh_theme');
+      const saved = localStorage.getItem('dh_theme_v2');
       if (saved === 'dark' || saved === 'light') return saved;
     } catch {
       // Non-fatal
     }
-    return 'light';
+    return 'dark';
   });
 
   const [orders, setOrders] = useState<Order[]>([]);
@@ -474,7 +474,7 @@ export default function App() {
 
   useEffect(() => {
     try {
-      const hasUserPref = localStorage.getItem('dh_theme');
+      const hasUserPref = localStorage.getItem('dh_theme_v2');
       if (!hasUserPref && (settings.defaultTheme === 'dark' || settings.defaultTheme === 'light')) {
         setTheme(settings.defaultTheme);
       }
@@ -489,9 +489,14 @@ export default function App() {
 
   useEffect(() => {
     const color = settings.accentColor;
-    if (color && /^#[0-9a-fA-F]{6}$/.test(color)) {
+    const isLegacyCyan =
+      !color || ['#0EA5E9', '#22D3EE', '#0284C7'].includes(color.toUpperCase());
+    if (!isLegacyCyan && /^#[0-9a-fA-F]{6}$/.test(color)) {
       document.documentElement.style.setProperty('--dh-orange', color);
       document.documentElement.style.setProperty('--dh-orange-light', color);
+    } else {
+      document.documentElement.style.setProperty('--dh-orange', '#FF9000');
+      document.documentElement.style.setProperty('--dh-orange-light', '#FFAA24');
     }
   }, [settings.accentColor]);
 
@@ -499,7 +504,7 @@ export default function App() {
     setTheme((prev) => {
       const next = prev === 'dark' ? 'light' : 'dark';
       try {
-        localStorage.setItem('dh_theme', next);
+        localStorage.setItem('dh_theme_v2', next);
       } catch {
         // Non-fatal
       }
@@ -923,7 +928,7 @@ export default function App() {
   const isMaintenanceBlocked = Boolean(settings.maintenanceMode && !isAdmin);
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-clip flex flex-col bg-[#F3F6FF] dark:bg-slate-950 text-[#172033] dark:text-slate-100 pb-20 lg:pb-0 transition-colors">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip flex flex-col bg-[#F5F8FD] dark:bg-[#06142F] text-[#06142F] dark:text-[#FFFFFF] pb-20 lg:pb-0 transition-colors">
       {!isMaintenanceBlocked && route !== 'admin' && (
         <Navbar
           route={route}
@@ -1000,14 +1005,14 @@ export default function App() {
       )}
 
       {swUpdateAvailable && (
-        <div className="fixed bottom-20 lg:bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-[#172033] text-white text-xs font-bold shadow-2xl border border-[#FF8500] flex items-center gap-3">
+        <div className="fixed bottom-20 lg:bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-[#0B1933] text-white text-xs font-bold shadow-2xl border border-[#FF9000] flex items-center gap-3">
           <span>
             {lang === 'bn' ? 'নতুন ভার্সন আপডেট এসেছে' : 'New version available'}
           </span>
           <button
             type="button"
             onClick={() => void applySwUpdate()}
-            className="px-3 py-1 rounded-xl bg-[#FF8500] text-white font-extrabold inline-flex items-center gap-1 cursor-pointer hover:opacity-90"
+            className="px-3 py-1 rounded-xl bg-[#FF9000] text-white font-extrabold inline-flex items-center gap-1 cursor-pointer hover:bg-[#FFAA24]"
           >
             <RefreshCw className="w-3 h-3" />
             <span>{lang === 'bn' ? 'রিলোড করুন' : 'Reload'}</span>
@@ -1016,8 +1021,8 @@ export default function App() {
       )}
 
       {toast && (
-        <div className="fixed top-20 right-3 sm:right-4 z-50 max-w-[calc(100vw-1.5rem)] sm:max-w-md px-4 py-2.5 rounded-2xl bg-[#172033] text-white text-xs font-bold shadow-xl border border-[#FF8500] flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-[#FF8500] shrink-0" />
+        <div className="fixed top-20 right-3 sm:right-4 z-50 max-w-[calc(100vw-1.5rem)] sm:max-w-md px-4 py-2.5 rounded-2xl bg-[#0B1933] text-white text-xs font-bold shadow-xl border border-[#FF9000] flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-[#FF9000] shrink-0" />
           <span className="break-words">{toast}</span>
         </div>
       )}
@@ -1026,16 +1031,16 @@ export default function App() {
         <Suspense
           fallback={
             <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6 animate-pulse">
-              <div className="h-44 sm:h-60 rounded-3xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800" />
+              <div className="h-44 sm:h-60 rounded-3xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752]" />
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
                 {Array.from({ length: 4 }).map((_, idx) => (
                   <div
                     key={idx}
-                    className="h-56 rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-3 space-y-3"
+                    className="h-56 rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-3 space-y-3"
                   >
-                    <div className="h-28 rounded-xl bg-[#F3F6FF] dark:bg-slate-800" />
-                    <div className="h-3.5 w-3/4 rounded bg-[#F3F6FF] dark:bg-slate-800" />
-                    <div className="h-3 w-1/2 rounded bg-[#F3F6FF] dark:bg-slate-800" />
+                    <div className="h-28 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933]" />
+                    <div className="h-3.5 w-3/4 rounded bg-[#F5F8FD] dark:bg-[#0B1933]" />
+                    <div className="h-3 w-1/2 rounded bg-[#F5F8FD] dark:bg-[#0B1933]" />
                   </div>
                 ))}
               </div>
@@ -1044,18 +1049,18 @@ export default function App() {
         >
         {isMaintenanceBlocked ? (
           <div className="min-h-[82vh] flex items-center justify-center px-4 py-12">
-            <div className="max-w-lg w-full rounded-3xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 shadow-lg p-7 sm:p-9 text-center space-y-5">
+            <div className="max-w-lg w-full rounded-3xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] shadow-lg p-7 sm:p-9 text-center space-y-5">
               <div className="flex justify-center">
                 <DigitalHubLogo siteName={settings.siteName} logoUrl={settings.logoUrl} />
               </div>
-              <div className="w-14 h-14 rounded-2xl bg-[#FFF3E5] dark:bg-orange-950/50 text-[#FF8500] flex items-center justify-center mx-auto">
+              <div className="w-14 h-14 rounded-2xl bg-[#FFF7EE] dark:bg-[#FF9000]/15 text-[#FF9000] flex items-center justify-center mx-auto">
                 <Wrench className="w-7 h-7" />
               </div>
               <div className="space-y-2">
-                <h1 className="text-2xl font-extrabold text-[#172033] dark:text-slate-100">
+                <h1 className="text-2xl font-extrabold text-[#06142F] dark:text-white">
                   {lang === 'bn' ? 'সিস্টেম রক্ষণাবেক্ষণ চলছে' : 'Scheduled Maintenance in Progress'}
                 </h1>
-                <p className="text-sm text-[#777777] dark:text-slate-400 leading-relaxed">
+                <p className="text-sm text-[#52627A] dark:text-[#AAB4C5] leading-relaxed">
                   {lang === 'bn'
                     ? `${settings.siteName || 'DIGITAL HUB'} বর্তমানে আপগ্রেড ও নিরাপত্তার কাজে সাময়িকভাবে বন্ধ আছে। খুব শীঘ্রই আমরা ফিরে আসছি।`
                     : `${settings.siteName || 'DIGITAL HUB'} is temporarily offline for scheduled maintenance and upgrades. Please check back shortly.`}
@@ -1065,7 +1070,7 @@ export default function App() {
                 {settings.contactEmail && (
                   <a
                     href={`mailto:${settings.contactEmail}`}
-                    className="px-3.5 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 text-[#172033] dark:text-slate-200 font-semibold"
+                    className="px-3.5 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] text-[#06142F] dark:text-white border border-transparent dark:border-[#263752] font-semibold"
                   >
                     {settings.contactEmail}
                   </a>
@@ -1091,14 +1096,14 @@ export default function App() {
                   </a>
                 )}
               </div>
-              <div className="pt-3 border-t border-[#E6ECFA] dark:border-slate-800 flex items-center justify-center gap-3">
+              <div className="pt-3 border-t border-[#D5E0F2] dark:border-[#263752] flex items-center justify-center gap-3">
                 <button
                   type="button"
                   onClick={() => {
                     setAuthInitialMode('login');
                     setAuthModalOpen(true);
                   }}
-                  className="px-4 py-2 rounded-xl bg-[#172033] dark:bg-[#FF8500] text-white text-xs font-bold inline-flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-xl bg-[#06142F] dark:bg-[#FF9000] text-white text-xs font-bold inline-flex items-center gap-1.5"
                 >
                   <Lock className="w-3.5 h-3.5" />
                   {lang === 'bn' ? 'অ্যাডমিন লগইন' : 'Admin Sign In'}
@@ -1152,17 +1157,17 @@ export default function App() {
 
                           <div className="flex items-center justify-between gap-3">
                             <form onSubmit={handleHomeSearchSubmit} className="relative w-full sm:max-w-md">
-                              <Search className="w-4 h-4 text-[#777777] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                              <Search className="w-4 h-4 text-[#52627A] dark:text-[#AAB4C5] absolute left-3.5 top-1/2 -translate-y-1/2" />
                               <input
                                 type="text"
                                 value={homeSearch}
                                 onChange={(e) => setHomeSearch(e.target.value)}
                                 placeholder={t(lang, 'searchPlaceholder')}
-                                className="w-full pl-10 pr-24 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-700 text-xs sm:text-sm shadow-xs focus:outline-none focus:border-[#FF8500]"
+                                className="w-full pl-10 pr-24 py-2.5 rounded-2xl bg-white dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs sm:text-sm text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5] shadow-xs focus:outline-none focus:border-[#FF9000]"
                               />
                               <button
                                 type="submit"
-                                className="absolute right-1.5 top-1/2 -translate-y-1/2 px-3.5 py-1.5 rounded-xl dh-orange-gradient text-white text-xs font-bold"
+                                className="absolute right-1.5 top-1/2 -translate-y-1/2 px-3.5 py-1.5 rounded-xl dh-accent-gradient text-white text-xs font-bold"
                               >
                                 {lang === 'bn' ? 'খুঁজুন' : 'Search'}
                               </button>
@@ -1195,9 +1200,9 @@ export default function App() {
                                 key={btn.route}
                                 type="button"
                                 onClick={() => setRoute(btn.route)}
-                                className="dh-orange-gradient text-white rounded-2xl px-2.5 py-3 flex items-center gap-2 shadow-sm hover:opacity-95 transition-opacity text-left"
+                                className="dh-accent-gradient text-white rounded-2xl px-2.5 py-3 flex items-center gap-2 shadow-sm hover:opacity-95 transition-opacity text-left"
                               >
-                                <span className="w-8 h-8 rounded-full bg-white text-[#FF8500] flex items-center justify-center shrink-0 shadow-xs">
+                                <span className="w-8 h-8 rounded-full bg-white text-[#FF9000] flex items-center justify-center shrink-0 shadow-xs">
                                   <Icon className="w-4 h-4" />
                                 </span>
                                 <span className="text-[11px] font-bold leading-tight line-clamp-2">
@@ -1214,15 +1219,15 @@ export default function App() {
                         <section key="browse_23" className="dh-card rounded-3xl p-4 sm:p-5 space-y-3">
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
-                              <LayoutGrid className="w-4 h-4 text-[#FF8500]" />
-                              <h2 className="text-sm sm:text-base font-extrabold text-[#172033]">
+                              <LayoutGrid className="w-4 h-4 text-[#FF9000]" />
+                              <h2 className="text-sm sm:text-base font-extrabold text-[#06142F] dark:text-white">
                                 {lang === 'bn' ? 'সকল ২৩টি সার্ভিস ক্যাটাগরি' : 'Browse All 23 Catalog Categories'}
                               </h2>
                             </div>
                             <button
                               type="button"
                               onClick={() => openCatalogSection('')}
-                              className="text-xs font-bold text-[#FF8500] hover:underline flex items-center gap-0.5"
+                              className="text-xs font-bold text-[#FF9000] hover:underline flex items-center gap-0.5"
                             >
                               <span>{t(lang, 'viewAll')}</span>
                               <ChevronRight className="w-3.5 h-3.5" />
@@ -1242,15 +1247,15 @@ export default function App() {
                                   key={cSec.id}
                                   type="button"
                                   onClick={() => openCatalogSection(cSec.id)}
-                                  className="flex items-center gap-2 p-2 rounded-2xl bg-[#F3F6FF] hover:bg-[#FFF3E5] border border-[#E6ECFA] hover:border-[#FF8500]/50 transition-colors text-left group"
+                                  className="flex items-center gap-2 p-2 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] hover:bg-[#FFF7EE] dark:hover:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] hover:border-[#FF9000]/60 transition-colors text-left group"
                                 >
                                   <ServiceBrandLogo brandKey={cSec.brandKey} size={32} />
                                   <div className="min-w-0 flex-1">
-                                    <p className="text-[11px] font-bold text-[#172033] group-hover:text-[#FF8500] leading-tight line-clamp-2">
+                                    <p className="text-[11px] font-bold text-[#06142F] dark:text-white group-hover:text-[#FF9000] leading-tight line-clamp-2">
                                       {lang === 'bn' ? cSec.shortBn : cSec.shortEn}
                                     </p>
                                     {pkgTotal > 0 && (
-                                      <p className="text-[10px] font-mono-num text-[#777777]">
+                                      <p className="text-[10px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
                                         {pkgTotal} {lang === 'bn' ? 'প্যাক' : 'packs'}
                                       </p>
                                     )}
@@ -1351,15 +1356,15 @@ export default function App() {
                         <section key="gaming_topups" className="space-y-3">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                              <Gamepad2 className="w-5 h-5 text-[#FF8500]" />
-                              <h2 className="text-lg sm:text-xl font-extrabold text-[#172033] tracking-tight">
+                              <Gamepad2 className="w-5 h-5 text-[#FF9000]" />
+                              <h2 className="text-lg sm:text-xl font-extrabold text-[#06142F] dark:text-white tracking-tight">
                                 {t(lang, 'gamingTopUpsTitle')}
                               </h2>
                             </div>
                             <button
                               type="button"
                               onClick={() => setRoute('gaming-store')}
-                              className="px-3.5 py-1.5 rounded-full dh-orange-gradient text-white text-xs font-bold flex items-center gap-1"
+                              className="px-3.5 py-1.5 rounded-full dh-accent-gradient text-white text-xs font-bold flex items-center gap-1"
                             >
                               <span>{t(lang, 'viewAll')}</span>
                               <ChevronRight className="w-3.5 h-3.5" />
@@ -1385,15 +1390,15 @@ export default function App() {
                         <section key="flash_sale" className="space-y-3">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                              <Zap className="w-5 h-5 text-[#FF8500] fill-[#FF8500]" />
-                              <h2 className="text-lg sm:text-xl font-extrabold text-[#172033] tracking-tight">
+                              <Zap className="w-5 h-5 text-[#FF9000] fill-[#FF9000]" />
+                              <h2 className="text-lg sm:text-xl font-extrabold text-[#06142F] dark:text-white tracking-tight">
                                 {t(lang, 'flashSale')}
                               </h2>
                             </div>
                             <button
                               type="button"
                               onClick={() => setRoute('offers')}
-                              className="px-3.5 py-1.5 rounded-full dh-orange-gradient text-white text-xs font-bold flex items-center gap-1"
+                              className="px-3.5 py-1.5 rounded-full dh-accent-gradient text-white text-xs font-bold flex items-center gap-1"
                             >
                               <span>{t(lang, 'viewAll')}</span>
                               <ChevronRight className="w-3.5 h-3.5" />
@@ -1422,15 +1427,15 @@ export default function App() {
                           <section className="space-y-3">
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-2">
-                                <Flame className="w-5 h-5 text-[#FF8500] fill-[#FF8500]" />
-                                <h2 className="text-lg sm:text-xl font-extrabold text-[#172033] tracking-tight">
+                                <Flame className="w-5 h-5 text-[#FF9000] fill-[#FF9000]" />
+                                <h2 className="text-lg sm:text-xl font-extrabold text-[#06142F] dark:text-white tracking-tight">
                                   {t(lang, 'hotProducts')}
                                 </h2>
                               </div>
                               <button
                                 type="button"
                                 onClick={() => setRoute('services')}
-                                className="px-3.5 py-1.5 rounded-full dh-orange-gradient text-white text-xs font-bold flex items-center gap-1"
+                                className="px-3.5 py-1.5 rounded-full dh-accent-gradient text-white text-xs font-bold flex items-center gap-1"
                               >
                                 <span>{t(lang, 'viewAll')}</span>
                                 <ChevronRight className="w-3.5 h-3.5" />
@@ -1481,15 +1486,15 @@ export default function App() {
                         <section key="streaming_ai" className="space-y-3">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                              <Tv className="w-5 h-5 text-[#FF8500]" />
-                              <h2 className="text-lg sm:text-xl font-extrabold text-[#172033]">
+                              <Tv className="w-5 h-5 text-[#FF9000]" />
+                              <h2 className="text-lg sm:text-xl font-extrabold text-[#06142F] dark:text-white">
                                 {t(lang, 'streamingGiftTitle')}
                               </h2>
                             </div>
                             <button
                               type="button"
                               onClick={() => setRoute('streaming-store')}
-                              className="text-xs font-bold text-[#FF8500] hover:underline"
+                              className="text-xs font-bold text-[#FF9000] hover:underline"
                             >
                               {t(lang, 'viewAll')} →
                             </button>
@@ -1514,15 +1519,15 @@ export default function App() {
                         <section key="trending_services" className="space-y-3">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                              <TrendingUp className="w-5 h-5 text-[#FF8500]" />
-                              <h2 className="text-lg sm:text-xl font-extrabold text-[#172033]">
+                              <TrendingUp className="w-5 h-5 text-[#FF9000]" />
+                              <h2 className="text-lg sm:text-xl font-extrabold text-[#06142F] dark:text-white">
                                 {t(lang, 'trendingServices')}
                               </h2>
                             </div>
                             <button
                               type="button"
                               onClick={() => setRoute('services')}
-                              className="text-xs font-bold text-[#FF8500] hover:underline"
+                              className="text-xs font-bold text-[#FF9000] hover:underline"
                             >
                               {t(lang, 'viewAll')} →
                             </button>
@@ -1547,15 +1552,15 @@ export default function App() {
                         <section key="best_sellers" className="space-y-3">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                              <Award className="w-5 h-5 text-[#FF8500]" />
-                              <h2 className="text-lg sm:text-xl font-extrabold text-[#172033]">
+                              <Award className="w-5 h-5 text-[#FF9000]" />
+                              <h2 className="text-lg sm:text-xl font-extrabold text-[#06142F] dark:text-white">
                                 {t(lang, 'bestSellers')} & {t(lang, 'newArrivals')}
                               </h2>
                             </div>
                             <button
                               type="button"
                               onClick={() => setRoute('digital-products')}
-                              className="text-xs font-bold text-[#FF8500] hover:underline"
+                              className="text-xs font-bold text-[#FF9000] hover:underline"
                             >
                               {t(lang, 'viewAll')} →
                             </button>
@@ -1592,19 +1597,19 @@ export default function App() {
                       return (
                         <div key="spotlight" className="space-y-6">
                           <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div className="dh-card rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-3 sm:gap-4 bg-gradient-to-br from-white to-[#FFF7EE] dark:from-slate-900 dark:to-slate-800/90 overflow-hidden">
+                            <div className="dh-card rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-3 sm:gap-4 bg-gradient-to-br from-white to-[#FFF7EE] dark:from-[#192943] dark:to-[#0B1933] overflow-hidden">
                               <div className="space-y-1.5 min-w-0 flex-1">
-                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#FF8500] uppercase">
+                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#FF9000] uppercase">
                                   <Gift className="w-3.5 h-3.5 shrink-0" />
                                   Gift Cards & Vouchers
                                 </span>
-                                <h3 className="text-sm sm:text-lg font-extrabold text-[#172033] dark:text-slate-100 leading-snug">
+                                <h3 className="text-sm sm:text-lg font-extrabold text-[#06142F] dark:text-white leading-snug">
                                   {lang === 'bn' ? 'Steam, UniPin, PlayStation ও Google Play' : 'Steam, UniPin, PSN & Google Play Codes'}
                                 </h3>
                                 <button
                                   type="button"
                                   onClick={() => setRoute('gift-cards')}
-                                  className="px-3.5 sm:px-4 py-1.5 rounded-xl dh-orange-gradient text-white text-xs font-bold mt-1"
+                                  className="px-3.5 sm:px-4 py-1.5 rounded-xl dh-accent-gradient text-white text-xs font-bold mt-1"
                                 >
                                   {t(lang, 'navGiftCards')} →
                                 </button>
@@ -1616,9 +1621,9 @@ export default function App() {
                               />
                             </div>
 
-                            <div className="dh-card rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-3 sm:gap-4 bg-gradient-to-br from-[#172033] to-[#23314d] text-white border-none overflow-hidden">
+                            <div className="dh-card rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-3 sm:gap-4 bg-gradient-to-br from-[#0B1933] to-[#192943] text-white border border-[#263752] overflow-hidden">
                               <div className="space-y-1.5 min-w-0 flex-1">
-                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#FF9B19] uppercase">
+                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#FFAA24] uppercase">
                                   <Sparkles className="w-3.5 h-3.5 shrink-0" />
                                   VIP Community
                                 </span>
@@ -1628,7 +1633,7 @@ export default function App() {
                                 <button
                                   type="button"
                                   onClick={() => setRoute('vip-groups')}
-                                  className="px-3.5 sm:px-4 py-1.5 rounded-xl bg-[#FF8500] text-white text-xs font-bold mt-1"
+                                  className="px-3.5 sm:px-4 py-1.5 rounded-xl dh-accent-gradient text-white text-xs font-bold mt-1"
                                 >
                                   {t(lang, 'navVip')} →
                                 </button>
@@ -1669,18 +1674,18 @@ export default function App() {
                     case 'reviews':
                       return reviews.length > 0 ? (
                         <section key="reviews" className="dh-card rounded-3xl p-5 sm:p-6 space-y-4">
-                          <h2 className="text-lg font-extrabold text-[#172033]">{t(lang, 'customerReviews')}</h2>
+                          <h2 className="text-lg font-extrabold text-[#06142F] dark:text-white">{t(lang, 'customerReviews')}</h2>
                           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                             {reviews.slice(0, sec.limit || 6).map((rev) => (
-                              <div key={rev.id} className="p-4 rounded-2xl bg-[#F3F6FF] border border-[#E6ECFA] space-y-1.5">
+                              <div key={rev.id} className="p-4 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] space-y-1.5">
                                 <div className="flex items-center justify-between">
-                                  <span className="text-xs font-bold text-[#172033]">{rev.authorName}</span>
-                                  <span className="inline-flex items-center gap-0.5 text-xs font-bold text-[#FF8500]">
+                                  <span className="text-xs font-bold text-[#06142F] dark:text-white">{rev.authorName}</span>
+                                  <span className="inline-flex items-center gap-0.5 text-xs font-bold text-[#FF9000]">
                                     <Star className="w-3.5 h-3.5 fill-current" />
                                     {rev.rating}/5
                                   </span>
                                 </div>
-                                <p className="text-xs text-[#777777]">{rev.comment}</p>
+                                <p className="text-xs text-[#52627A] dark:text-[#AAB4C5]">{rev.comment}</p>
                               </div>
                             ))}
                           </div>
@@ -1692,7 +1697,7 @@ export default function App() {
                         <div key="why_faq" className="space-y-6">
                           <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                             <div className="dh-card rounded-3xl p-5 sm:p-6 space-y-4">
-                              <h2 className="text-lg font-extrabold text-[#172033]">{t(lang, 'whyChooseUs')}</h2>
+                              <h2 className="text-lg font-extrabold text-[#06142F] dark:text-white">{t(lang, 'whyChooseUs')}</h2>
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                                 {[
                                   {
@@ -1714,10 +1719,10 @@ export default function App() {
                                 ].map((item) => {
                                   const Icon = item.icon;
                                   return (
-                                    <div key={item.title} className="p-3.5 rounded-2xl bg-[#F3F6FF] border border-[#E6ECFA] space-y-1">
-                                      <Icon className="w-5 h-5 text-[#FF8500]" />
-                                      <p className="font-bold text-[#172033]">{item.title}</p>
-                                      <p className="text-[#777777]">{item.desc}</p>
+                                    <div key={item.title} className="p-3.5 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] space-y-1">
+                                      <Icon className="w-5 h-5 text-[#FF9000]" />
+                                      <p className="font-bold text-[#06142F] dark:text-white">{item.title}</p>
+                                      <p className="text-[#52627A] dark:text-[#AAB4C5]">{item.desc}</p>
                                     </div>
                                   );
                                 })}
@@ -1726,27 +1731,27 @@ export default function App() {
 
                             <div className="dh-card rounded-3xl p-5 sm:p-6 space-y-3">
                               <div className="flex items-center gap-2">
-                                <HelpCircle className="w-5 h-5 text-[#FF8500]" />
-                                <h2 className="text-lg font-extrabold text-[#172033]">{t(lang, 'faqTitle')}</h2>
+                                <HelpCircle className="w-5 h-5 text-[#FF9000]" />
+                                <h2 className="text-lg font-extrabold text-[#06142F] dark:text-white">{t(lang, 'faqTitle')}</h2>
                               </div>
                               <div className="space-y-2 text-xs">
-                                <div className="p-3 rounded-2xl bg-[#F3F6FF]">
-                                  <p className="font-bold text-[#172033]">
+                                <div className="p-3 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752]">
+                                  <p className="font-bold text-[#06142F] dark:text-white">
                                     {lang === 'bn'
                                       ? 'পেমেন্ট করার কতক্ষণ পর অর্ডার কনফার্ম হয়?'
                                       : 'How long does payment verification take?'}
                                   </p>
-                                  <p className="text-[#777777] mt-0.5">
+                                  <p className="text-[#52627A] dark:text-[#AAB4C5] mt-0.5">
                                     {lang === 'bn'
                                       ? 'TxID জমা দেওয়ার পর অ্যাডমিন প্রকৃত লেনদেন যাচাই করে অনুমোদন দেন।'
                                       : 'After submitting your TxID, the owner verifies the actual transaction and approves it.'}
                                   </p>
                                 </div>
-                                <div className="p-3 rounded-2xl bg-[#F3F6FF]">
-                                  <p className="font-bold text-[#172033]">
+                                <div className="p-3 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752]">
+                                  <p className="font-bold text-[#06142F] dark:text-white">
                                     {lang === 'bn' ? 'ওয়ালেট ব্যালেন্স কীভাবে যোগ করবো?' : 'How does Add Money work?'}
                                   </p>
-                                  <p className="text-[#777777] mt-0.5">
+                                  <p className="text-[#52627A] dark:text-[#AAB4C5] mt-0.5">
                                     {lang === 'bn'
                                       ? 'নিচের "+" বাটনে ক্লিক করে Send Money তথ্য ও TxID জমা দিন।'
                                       : 'Tap the "+" Add Money button, send money to our personal number, and submit your TxID.'}
@@ -1772,17 +1777,17 @@ export default function App() {
 
               {/* Latest Updates: Recent Announcements & Newest Digital Services */}
               {(announcements.length > 0 || products.some((p) => p.active)) && (
-                <section className="dh-card rounded-3xl p-5 sm:p-6 space-y-4 dark:bg-slate-900 dark:border-slate-800">
+                <section className="dh-card rounded-3xl p-5 sm:p-6 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-xl bg-[#FFF7EE] dark:bg-orange-950/40 text-[#FF8500] flex items-center justify-center">
+                      <div className="w-8 h-8 rounded-xl bg-[#FFF7EE] dark:bg-[#FF9000]/15 text-[#FF9000] flex items-center justify-center">
                         <Megaphone className="w-4 h-4" />
                       </div>
                       <div>
-                        <h2 className="text-base sm:text-lg font-extrabold text-[#172033] dark:text-slate-100">
+                        <h2 className="text-base sm:text-lg font-extrabold text-[#06142F] dark:text-white">
                           {lang === 'bn' ? 'সর্বশেষ আপডেট ও নতুন সার্ভিস' : 'Latest Updates & Releases'}
                         </h2>
-                        <p className="text-[11px] text-[#777777] dark:text-slate-400">
+                        <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
                           {lang === 'bn'
                             ? 'প্ল্যাটফর্ম ঘোষণা এবং নতুন যুক্ত হওয়া ডিজিটাল সার্ভিস'
                             : 'Recent platform announcements and newly added digital services'}
@@ -1792,7 +1797,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setRoute('services')}
-                      className="text-xs font-extrabold text-[#FF8500] hover:underline inline-flex items-center gap-1"
+                      className="text-xs font-extrabold text-[#FF9000] hover:underline inline-flex items-center gap-1"
                     >
                       <span>{t(lang, 'viewAll')}</span>
                       <ChevronRight className="w-3.5 h-3.5" />
@@ -1805,20 +1810,20 @@ export default function App() {
                         {announcements.slice(0, 3).map((ann) => (
                           <div
                             key={ann.id}
-                            className="p-3.5 rounded-2xl bg-[#FFF7EE] dark:bg-slate-800/80 border border-[#FF8500]/25 space-y-1"
+                            className="p-3.5 rounded-2xl bg-[#FFF7EE] dark:bg-[#0B1933] border border-[#FF9000]/30 space-y-1"
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="px-2 py-0.5 rounded-md bg-[#172033] dark:bg-[#FF8500] text-white text-[10px] font-bold uppercase">
+                              <span className="px-2 py-0.5 rounded-md bg-[#06142F] dark:bg-[#FF9000] text-white text-[10px] font-bold uppercase">
                                 {ann.type}
                               </span>
-                              <span className="text-[11px] font-mono-num text-[#777777] dark:text-slate-400">
+                              <span className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
                                 {formatDateShort(ann.createdAt, lang)}
                               </span>
                             </div>
-                            <p className="text-xs font-extrabold text-[#172033] dark:text-slate-100 line-clamp-1">
+                            <p className="text-xs font-extrabold text-[#06142F] dark:text-white line-clamp-1">
                               {lang === 'bn' ? ann.titleBn : ann.titleEn}
                             </p>
-                            <p className="text-[11px] text-[#64748B] dark:text-slate-400 line-clamp-2">
+                            <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] line-clamp-2">
                               {lang === 'bn' ? ann.messageBn : ann.messageEn}
                             </p>
                           </div>
@@ -1841,7 +1846,7 @@ export default function App() {
                             key={item.id}
                             type="button"
                             onClick={() => openProductDetail(item)}
-                            className="text-left p-3 rounded-2xl bg-[#F8FAFF] dark:bg-slate-800/80 border border-[#E6ECFA] dark:border-slate-700 hover:border-[#FF8500] transition-colors flex items-center gap-3 group"
+                            className="text-left p-3 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] hover:border-[#FF9000] transition-colors flex items-center gap-3 group"
                           >
                             <ServiceBrandLogo
                               brandKey={item.brandKey}
@@ -1849,13 +1854,13 @@ export default function App() {
                               customLogoUrl={item.imageUrl}
                             />
                             <div className="min-w-0 flex-1">
-                              <p className="text-xs font-extrabold text-[#172033] dark:text-slate-100 truncate group-hover:text-[#FF8500] transition-colors">
+                              <p className="text-xs font-extrabold text-[#06142F] dark:text-white truncate group-hover:text-[#FF9000] transition-colors">
                                 {lang === 'bn' ? item.titleBn : item.titleEn}
                               </p>
-                              <p className="text-[11px] text-[#777777] dark:text-slate-400 truncate">
+                              <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] truncate">
                                 {lang === 'bn' ? item.descriptionBn : item.descriptionEn}
                               </p>
-                              <p className="text-xs font-extrabold font-mono-num text-[#FF8500] mt-0.5">
+                              <p className="text-xs font-extrabold font-mono-num text-[#FF9000] mt-0.5">
                                 ৳{item.priceBdt}
                               </p>
                             </div>
@@ -1955,13 +1960,13 @@ export default function App() {
         {route === 'product-detail' && !detailProduct && (
           <div className="max-w-3xl mx-auto px-4 py-12">
             <div className="dh-card rounded-3xl p-8 text-center space-y-4">
-              <p className="text-base font-bold text-[#172033]">
+              <p className="text-base font-bold text-[#06142F] dark:text-white">
                 {lang === 'bn' ? 'সার্ভিসটি পাওয়া যায়নি।' : 'Service not found.'}
               </p>
               <button
                 type="button"
                 onClick={() => setRoute('services')}
-                className="px-5 py-2.5 rounded-xl dh-orange-gradient text-white text-xs font-bold"
+                className="px-5 py-2.5 rounded-xl dh-accent-gradient text-white text-xs font-bold"
               >
                 {t(lang, 'backToStore')}
               </button>
@@ -2171,20 +2176,20 @@ export default function App() {
       )}
 
       {!isMaintenanceBlocked && route !== 'admin' && (
-      <footer className="bg-white dark:bg-slate-900 border-t border-[#E6ECFA] dark:border-slate-800 mt-8">
+      <footer className="bg-white dark:bg-[#0B1933] border-t border-[#D5E0F2] dark:border-[#263752] mt-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-2 md:grid-cols-4 gap-6 text-xs">
           <div className="col-span-2 md:col-span-1 space-y-2">
             <p className="font-display font-extrabold text-base">
-              <span className="text-[#172033] dark:text-slate-100">{settings.siteName || 'DIGITAL HUB'}</span>
+              <span className="text-[#06142F] dark:text-white">{settings.siteName || 'DIGITAL HUB'}</span>
             </p>
-            <p className="text-[#777777] dark:text-slate-400">{lang === 'bn' ? settings.taglineBn : settings.taglineEn}</p>
-            <p className="text-[11px] font-mono-num text-[#777777] dark:text-slate-400 break-words">
+            <p className="text-[#52627A] dark:text-[#AAB4C5]">{lang === 'bn' ? settings.taglineBn : settings.taglineEn}</p>
+            <p className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5] break-words">
               bKash: {settings.bkashNumber} · Nagad: {settings.nagadNumber} · Rocket: {settings.rocketNumber}
             </p>
           </div>
 
           <div className="space-y-1.5">
-            <p className="font-bold text-[#172033] mb-2">{t(lang, 'navServices')}</p>
+            <p className="font-bold text-[#06142F] dark:text-white mb-2">{t(lang, 'navServices')}</p>
             {(
               [
                 ['gaming-store', t(lang, 'navGaming')],
@@ -2199,7 +2204,7 @@ export default function App() {
                 key={r}
                 type="button"
                 onClick={() => setRoute(r)}
-                className="block text-[#777777] hover:text-[#FF8500]"
+                className="block text-[#52627A] dark:text-[#AAB4C5] hover:text-[#FF9000] transition-colors"
               >
                 {label}
               </button>
@@ -2207,7 +2212,7 @@ export default function App() {
           </div>
 
           <div className="space-y-1.5">
-            <p className="font-bold text-[#172033] mb-2">{lang === 'bn' ? 'মার্কেটপ্লেস' : 'Marketplace'}</p>
+            <p className="font-bold text-[#06142F] dark:text-white mb-2">{lang === 'bn' ? 'মার্কেটপ্লেস' : 'Marketplace'}</p>
             {(
               [
                 ['mobile-apps', lang === 'bn' ? 'মোবাইল অ্যাপ স্টোর' : 'Mobile App Store'],
@@ -2225,7 +2230,7 @@ export default function App() {
                 key={r}
                 type="button"
                 onClick={() => setRoute(r)}
-                className="block text-[#777777] hover:text-[#FF8500]"
+                className="block text-[#52627A] dark:text-[#AAB4C5] hover:text-[#FF9000] transition-colors"
               >
                 {label}
               </button>
@@ -2233,7 +2238,7 @@ export default function App() {
           </div>
 
           <div className="space-y-1.5">
-            <p className="font-bold text-[#172033] mb-2">{lang === 'bn' ? 'নীতিমালা ও সহায়তা' : 'Policies & Support'}</p>
+            <p className="font-bold text-[#06142F] dark:text-white mb-2">{lang === 'bn' ? 'নীতিমালা ও সহায়তা' : 'Policies & Support'}</p>
             {(
               [
                 ['about', lang === 'bn' ? 'আমাদের সম্পর্কে' : 'About Us'],
@@ -2248,12 +2253,12 @@ export default function App() {
                 key={r}
                 type="button"
                 onClick={() => setRoute(r)}
-                className="block text-[#777777] hover:text-[#FF8500]"
+                className="block text-[#52627A] dark:text-[#AAB4C5] hover:text-[#FF9000] transition-colors"
               >
                 {label}
               </button>
             ))}
-            <div className="pt-2 border-t border-[#E6ECFA] space-y-1">
+            <div className="pt-2 border-t border-[#D5E0F2] dark:border-[#263752] space-y-1">
               <a
                 href={settings.telegramLink || 'https://t.me/zenvoofficial'}
                 target="_blank"
@@ -2274,14 +2279,14 @@ export default function App() {
                 href={settings.telegramChannelLink || 'https://t.me/ZENVOOfficialTelegramChannel'}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block text-[#FF8500] font-semibold hover:underline"
+                className="block text-[#FF9000] font-semibold hover:underline"
               >
                 {t(lang, 'telegramChannelLabel')}
               </a>
             </div>
           </div>
         </div>
-        <div className="border-t border-[#E6ECFA] dark:border-slate-800 py-3 px-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-[#777777] dark:text-slate-400">
+        <div className="border-t border-[#D5E0F2] dark:border-[#263752] py-3 px-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
           <span>© {new Date().getFullYear()} {t(lang, 'footerRights')}</span>
           <button
             type="button"
@@ -2294,7 +2299,7 @@ export default function App() {
                 // Non-fatal
               }
             }}
-            className="underline hover:text-[#FF8500] cursor-pointer"
+            className="underline hover:text-[#FF9000] cursor-pointer"
           >
             {analyticsOptOut
               ? lang === 'bn'

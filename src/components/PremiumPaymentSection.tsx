@@ -1,9 +1,12 @@
 import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  Building2,
   Check,
   CheckCircle2,
   Copy,
+  CreditCard,
+  Globe2,
   ImageIcon,
   ShieldCheck,
   Sparkles,
@@ -26,20 +29,59 @@ import {
   submitAddMoneyDeposit,
   validateTransactionIdServer,
 } from '../lib/firestoreService';
+import { useGlobalPreferences } from '../lib/currencyContext';
 import { t } from '../lib/i18n';
+
+export function isPaymentMethodAllowedInCountry(
+  pm: Pick<PaymentMethodConfig, 'code' | 'supportedCountries'> | undefined,
+  countryCode: string,
+  fallbackCountries: string[] = ['BD']
+): boolean {
+  const cc = (countryCode || 'BD').trim().toUpperCase();
+  const list =
+    pm?.supportedCountries && pm.supportedCountries.length > 0
+      ? pm.supportedCountries
+      : fallbackCountries;
+  const upper = list.map((c) => String(c || '').trim().toUpperCase());
+  return upper.includes('ALL') || upper.includes('*') || upper.includes(cc);
+}
 
 export function getEnabledPaymentMethods(
   settings: SiteSettings,
-  paymentMethods?: PaymentMethodConfig[]
+  paymentMethods?: PaymentMethodConfig[],
+  countryCode = 'BD'
 ): PaymentMethod[] {
-  const base = (['bkash', 'nagad', 'rocket'] as PaymentMethod[]).filter((m) =>
-    m === 'bkash'
-      ? settings.bkashEnabled !== false
-      : m === 'nagad'
-        ? settings.nagadEnabled !== false
-        : settings.rocketEnabled !== false
-  );
-  if (!paymentMethods || paymentMethods.length === 0) return base;
+  const cc = (countryCode || 'BD').trim().toUpperCase();
+
+  if (!paymentMethods || paymentMethods.length === 0) {
+    if (cc !== 'BD') return [];
+    return (['bkash', 'nagad', 'rocket'] as PaymentMethod[]).filter((m) =>
+      m === 'bkash'
+        ? settings.bkashEnabled !== false
+        : m === 'nagad'
+          ? settings.nagadEnabled !== false
+          : settings.rocketEnabled !== false
+    );
+  }
+
+  const byCode = new Map(paymentMethods.map((pm) => [pm.code.toLowerCase(), pm]));
+  const result: PaymentMethod[] = [];
+
+  for (const m of ['bkash', 'nagad', 'rocket'] as const) {
+    const pm = byCode.get(m);
+    const settingsEnabled =
+      m === 'bkash'
+        ? settings.bkashEnabled !== false
+        : m === 'nagad'
+          ? settings.nagadEnabled !== false
+          : settings.rocketEnabled !== false;
+    const pmEnabled = pm ? pm.enabled && pm.supportsDeposit : settingsEnabled;
+    if (!settingsEnabled || !pmEnabled) continue;
+    if (isPaymentMethodAllowedInCountry(pm, cc, ['BD'])) {
+      result.push(m);
+    }
+  }
+
   const extras = paymentMethods
     .filter(
       (pm) =>
@@ -48,10 +90,13 @@ export function getEnabledPaymentMethods(
         pm.code !== 'bkash' &&
         pm.code !== 'nagad' &&
         pm.code !== 'rocket' &&
-        pm.accountNumber.trim().length > 0
+        pm.accountNumber.trim().length > 0 &&
+        isPaymentMethodAllowedInCountry(pm, cc, pm.code === 'bank_transfer' ? ['BD', 'ALL'] : ['ALL'])
     )
+    .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0))
     .map((pm) => pm.code as PaymentMethod);
-  return [...base, ...extras];
+
+  return [...result, ...extras];
 }
 
 export function getPaymentMethodDetails(
@@ -94,6 +139,8 @@ export function getPaymentMethodDetails(
         ? settings.nagadNoteEn
         : settings.rocketNoteEn);
   const logoUrl = resolvePaymentLogoUrl(method, settings);
+  const currencyCode = pmRow?.currencyCode || 'BDT';
+  const supportedCountries = pmRow?.supportedCountries || (method === 'bank_transfer' ? ['BD', 'ALL'] : ['BD']);
 
   return {
     brand,
@@ -102,12 +149,16 @@ export function getPaymentMethodDetails(
     noteBn,
     noteEn,
     logoUrl,
+    currencyCode,
+    supportedCountries,
+    pmRow,
   };
 }
 
 interface PaymentCardsGridProps {
   settings: SiteSettings;
   paymentMethods?: PaymentMethodConfig[];
+  countryCode?: string;
   lang: Language;
   selectedMethod: CheckoutPaymentMethod;
   onSelect: (method: PaymentMethod) => void;
@@ -117,20 +168,22 @@ interface PaymentCardsGridProps {
 export function PaymentMethodCardsGrid({
   settings,
   paymentMethods,
+  countryCode,
   lang,
   selectedMethod,
   onSelect,
   compact = false,
 }: PaymentCardsGridProps) {
   const [failedUrls, setFailedUrls] = useState<Record<string, boolean>>({});
-  const enabledMethods = getEnabledPaymentMethods(settings, paymentMethods);
+  const globalPrefs = useGlobalPreferences();
+  const activeCountry = (countryCode || globalPrefs.countryCode || 'BD').toUpperCase();
+  const enabledMethods = getEnabledPaymentMethods(settings, paymentMethods, activeCountry);
 
   if (enabledMethods.length === 0) {
     return (
-      <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-800 text-center">
-        {lang === 'bn'
-          ? 'বর্তমানে কোনো মোবাইল পেমেন্ট মাধ্যম সক্রিয় নেই।'
-          : 'No mobile payment methods are currently enabled.'}
+      <div className="p-4 rounded-xl bg-[#FFF7EE] dark:bg-[#192943] border border-[#FF9000]/35 dark:border-[#263752] text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-2.5">
+        <Globe2 className="w-4 h-4 text-[#FF9000] shrink-0" />
+        <span>{t(lang, 'noCountryMethodsNotice')}</span>
       </div>
     );
   }
@@ -138,13 +191,24 @@ export function PaymentMethodCardsGrid({
   return (
     <div
       className={`grid gap-2.5 sm:gap-3 ${
-        compact ? 'grid-cols-3' : 'grid-cols-1 sm:grid-cols-3'
+        compact
+          ? enabledMethods.length === 1
+            ? 'grid-cols-1'
+            : enabledMethods.length === 2
+              ? 'grid-cols-2'
+              : 'grid-cols-3'
+          : 'grid-cols-1 sm:grid-cols-3'
       }`}
     >
       {enabledMethods.map((m) => {
-        const { brand, number, accountType, logoUrl } = getPaymentMethodDetails(m, settings, paymentMethods);
+        const { brand, number, accountType, logoUrl, pmRow } = getPaymentMethodDetails(
+          m,
+          settings,
+          paymentMethods
+        );
         const isSelected = selectedMethod === m;
         const effectiveSrc = failedUrls[logoUrl] ? brand.defaultLogoPath : logoUrl;
+        const isPresetMobile = m === 'bkash' || m === 'nagad' || m === 'rocket';
 
         return (
           <button
@@ -153,73 +217,81 @@ export function PaymentMethodCardsGrid({
             onClick={() => onSelect(m)}
             aria-pressed={isSelected}
             style={{
-              borderColor: isSelected ? brand.primaryColor : undefined,
+              borderColor: isSelected ? '#FF9000' : undefined,
               boxShadow: isSelected
-                ? `0 10px 25px -6px ${brand.borderColor}`
-                : '0 4px 14px rgba(23, 32, 51, 0.05)',
+                ? '0 8px 24px -6px rgba(255, 144, 0, 0.32)'
+                : undefined,
             }}
-            className={`group relative rounded-2xl border-2 text-left transition-all duration-200 overflow-hidden cursor-pointer ${
+            className={`group relative rounded-xl border text-left transition-all duration-200 overflow-hidden cursor-pointer ${
               compact ? 'p-2.5' : 'p-4'
             } ${
               isSelected
-                ? 'scale-[1.01] bg-white'
-                : 'border-[#E6ECFA] bg-white hover:-translate-y-0.5 hover:border-[#CBD5E1]'
+                ? 'bg-[#FFF7EE]/70 dark:bg-[#0B1933] border-[#FF9000] ring-1 ring-[#FF9000]/40'
+                : 'border-slate-200 dark:border-[#263752] bg-white dark:bg-[#192943] hover:border-[#FF9000]/60'
             }`}
           >
-            {/* Top Brand Accent Bar */}
             <div
-              className="absolute inset-x-0 top-0 h-1.5 transition-opacity"
-              style={{ background: brand.gradient, opacity: isSelected ? 1 : 0.72 }}
+              className="absolute inset-x-0 top-0 h-1 transition-opacity"
+              style={{
+                background: isSelected
+                  ? 'linear-gradient(90deg, #FF9000 0%, #FFAA24 100%)'
+                  : brand.gradient,
+                opacity: isSelected ? 1 : 0.65,
+              }}
             />
 
-            {/* Selected Checkmark Pill */}
             {isSelected && (
-              <span
-                className="absolute top-2.5 right-2.5 w-5 h-5 rounded-full text-white flex items-center justify-center shadow-xs animate-[fadeIn_160ms_ease-out]"
-                style={{ background: brand.gradient }}
-              >
+              <span className="absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-[#FF9000] text-white flex items-center justify-center shadow-xs">
                 <Check className="w-3 h-3 stroke-[3]" />
               </span>
             )}
 
             <div className={`flex flex-col ${compact ? 'items-center text-center gap-1.5 pt-1' : 'gap-2.5 pt-1'}`}>
-              <div
-                className={`rounded-xl bg-white border border-[#E6ECFA] flex items-center justify-center overflow-hidden shadow-2xs ${
-                  compact ? 'h-9 w-full px-1.5' : 'h-12 w-fit px-3'
-                }`}
-              >
-                <img
-                  src={effectiveSrc}
-                  alt={brand.nameEn}
-                  referrerPolicy="no-referrer"
-                  onError={() => {
-                    if (effectiveSrc !== brand.defaultLogoPath) {
-                      setFailedUrls((prev) => ({ ...prev, [logoUrl]: true }));
-                    }
-                  }}
-                  className={`${compact ? 'h-7 max-w-[74px]' : 'h-9 max-w-[116px]'} w-auto object-contain`}
-                />
-              </div>
+              {isPresetMobile ? (
+                <div
+                  className={`rounded-lg bg-white border border-slate-200 dark:border-[#263752] flex items-center justify-center overflow-hidden ${
+                    compact ? 'h-9 w-full px-1.5' : 'h-11 w-fit px-3'
+                  }`}
+                >
+                  <img
+                    src={effectiveSrc}
+                    alt={brand.nameEn}
+                    referrerPolicy="no-referrer"
+                    onError={() => {
+                      if (effectiveSrc !== brand.defaultLogoPath) {
+                        setFailedUrls((prev) => ({ ...prev, [logoUrl]: true }));
+                      }
+                    }}
+                    className={`${compact ? 'h-6 max-w-[72px]' : 'h-8 max-w-[110px]'} w-auto object-contain`}
+                  />
+                </div>
+              ) : (
+                <div
+                  className={`rounded-lg bg-slate-100 dark:bg-[#06142F] border border-slate-200 dark:border-[#263752] text-[#FF9000] flex items-center justify-center ${
+                    compact ? 'h-9 w-full px-2' : 'h-11 w-11'
+                  }`}
+                >
+                  {pmRow?.type === 'bank_transfer' ? (
+                    <Building2 className="w-5 h-5" />
+                  ) : (
+                    <CreditCard className="w-5 h-5" />
+                  )}
+                </div>
+              )}
 
               <div className="min-w-0">
                 <div className={`flex items-center gap-1.5 ${compact ? 'justify-center' : ''}`}>
-                  <span
-                    className={`font-extrabold tracking-tight ${compact ? 'text-xs' : 'text-sm'}`}
-                    style={{ color: brand.primaryColor }}
-                  >
-                    {brand.nameEn}
+                  <span className={`font-bold tracking-tight text-slate-900 dark:text-slate-100 ${compact ? 'text-xs' : 'text-sm'}`}>
+                    {pmRow?.name || brand.nameEn}
                   </span>
                   {!compact && (
-                    <span
-                      className="px-2 py-0.5 rounded-full text-[10px] font-bold"
-                      style={{ backgroundColor: brand.softBg, color: brand.primaryColor }}
-                    >
-                      {accountType}
+                    <span className="text-[10px] font-semibold text-[#FF9000]">
+                      · {accountType}
                     </span>
                   )}
                 </div>
-                {!compact && (
-                  <p className="text-xs font-mono-num font-bold text-[#172033] mt-1 truncate">
+                {!compact && number && (
+                  <p className="text-xs font-mono-num font-bold text-slate-600 dark:text-slate-300 mt-1 truncate">
                     {number}
                   </p>
                 )}
@@ -252,68 +324,75 @@ export function SelectedPaymentInstructionCard({
   onCopy,
 }: SelectedPaymentInstructionCardProps) {
   const [failedUrl, setFailedUrl] = useState('');
-  const { brand, number, accountType, noteBn, noteEn, logoUrl } = getPaymentMethodDetails(
+  const { formatBdt, currencyCode } = useGlobalPreferences();
+  const { brand, number, accountType, noteBn, noteEn, logoUrl, pmRow } = getPaymentMethodDetails(
     method,
     settings,
     paymentMethods
   );
   const effectiveSrc = failedUrl === logoUrl ? brand.defaultLogoPath : logoUrl;
   const note = lang === 'bn' ? noteBn : noteEn;
+  const isPresetMobile = method === 'bkash' || method === 'nagad' || method === 'rocket';
 
   return (
-    <div
-      className="rounded-2xl border p-4 transition-all duration-200 shadow-sm"
-      style={{
-        background: `linear-gradient(135deg, ${brand.softBg} 0%, #FFFFFF 100%)`,
-        borderColor: brand.borderColor,
-      }}
-    >
+    <div className="rounded-xl border border-slate-200 dark:border-[#263752] bg-slate-50 dark:bg-[#192943] p-4 transition-all duration-200">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="h-12 px-2.5 rounded-xl bg-white border border-[#E6ECFA] shadow-xs flex items-center justify-center shrink-0">
-            <img
-              src={effectiveSrc}
-              alt={brand.nameEn}
-              referrerPolicy="no-referrer"
-              onError={() => {
-                if (effectiveSrc !== brand.defaultLogoPath) {
-                  setFailedUrl(effectiveSrc);
-                }
-              }}
-              className="h-9 w-auto max-w-[96px] object-contain"
-            />
-          </div>
+          {isPresetMobile ? (
+            <div className="h-11 px-2.5 rounded-xl bg-white border border-slate-200 dark:border-[#263752] flex items-center justify-center shrink-0">
+              <img
+                src={effectiveSrc}
+                alt={brand.nameEn}
+                referrerPolicy="no-referrer"
+                onError={() => {
+                  if (effectiveSrc !== brand.defaultLogoPath) {
+                    setFailedUrl(effectiveSrc);
+                  }
+                }}
+                className="h-8 w-auto max-w-[90px] object-contain"
+              />
+            </div>
+          ) : (
+            <div className="h-11 w-11 rounded-xl bg-[#FF9000]/10 border border-[#FF9000]/30 text-[#FF9000] flex items-center justify-center shrink-0">
+              {pmRow?.type === 'bank_transfer' ? <Building2 className="w-5 h-5" /> : <CreditCard className="w-5 h-5" />}
+            </div>
+          )}
+
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-sm font-extrabold" style={{ color: brand.primaryColor }}>
-                {brand.nameEn} ({accountType})
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                {pmRow?.name || brand.nameEn} ({accountType})
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-white border border-[#E6ECFA] text-[10px] font-extrabold font-mono-num text-[#172033]">
-                {lang === 'bn' ? 'পরিমাণ:' : 'Pay:'} ৳{amountBdt}
+              <span className="px-2 py-0.5 rounded-md bg-[#FF9000]/15 border border-[#FF9000]/30 text-[11px] font-bold font-mono-num text-[#FF9000] dark:text-[#FFAA24]">
+                {lang === 'bn' ? 'পরিমাণ:' : 'Pay:'} {formatBdt(amountBdt)}
+                {currencyCode !== 'BDT' ? ` (৳${amountBdt})` : ''}
               </span>
             </div>
-            <p className="text-[11px] text-[#777777] mt-0.5">
+            <p className="text-[11px] text-slate-500 dark:text-[#AAB4C5] mt-0.5">
               {t(lang, 'sendMoneyTo')}:
             </p>
-            <p className="text-lg sm:text-xl font-mono-num font-extrabold text-[#172033] tracking-wide">
-              {number}
+            <p className="text-base sm:text-lg font-mono-num font-extrabold text-slate-900 dark:text-white tracking-wide break-all">
+              {number || (lang === 'bn' ? 'সাপোর্ট থেকে নম্বর নিন' : 'Contact support for account details')}
             </p>
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={onCopy}
-          style={{ background: copied ? '#16A34A' : brand.gradient }}
-          className="px-4 py-2 rounded-xl text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm hover:opacity-95 transition-all shrink-0 self-start sm:self-center cursor-pointer"
-        >
-          {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-          <span>{copied ? t(lang, 'copied') : t(lang, 'copyNumber')}</span>
-        </button>
+        {number && (
+          <button
+            type="button"
+            onClick={onCopy}
+            className={`px-3.5 py-2 rounded-lg text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shrink-0 self-start sm:self-center cursor-pointer ${
+              copied ? 'bg-emerald-600' : 'dh-accent-gradient hover:opacity-95'
+            }`}
+          >
+            {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+            <span>{copied ? t(lang, 'copied') : t(lang, 'copyNumber')}</span>
+          </button>
+        )}
       </div>
 
       {note && (
-        <p className="mt-2.5 pt-2.5 border-t border-black/5 text-[11px] font-medium text-[#4B5563]">
+        <p className="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-[#263752] text-[11px] font-medium text-slate-600 dark:text-slate-300">
           {note}
         </p>
       )}
@@ -336,8 +415,8 @@ export function ReceiptScreenshotUploadBox({
 }: ReceiptUploadBoxProps) {
   return (
     <div className="space-y-2">
-      <label className="flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl border border-dashed border-[#FF8500]/55 bg-[#FFF7EE] hover:bg-[#FFF1E0] text-xs font-semibold text-[#172033] cursor-pointer transition-colors">
-        <Upload className="w-4 h-4 text-[#FF8500] shrink-0" />
+      <label className="flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl border border-dashed border-[#FF9000]/50 bg-[#FFF7EE]/60 dark:bg-[#0B1933] hover:bg-[#FFF7EE] dark:hover:bg-[#192943] text-xs font-semibold text-slate-800 dark:text-slate-200 cursor-pointer transition-colors">
+        <Upload className="w-4 h-4 text-[#FF9000] shrink-0" />
         <span>
           {receiptDataUrl
             ? lang === 'bn'
@@ -349,19 +428,19 @@ export function ReceiptScreenshotUploadBox({
       </label>
 
       {receiptDataUrl && (
-        <div className="p-2.5 rounded-xl bg-white border border-[#E6ECFA] flex items-center justify-between gap-3">
+        <div className="p-2.5 rounded-xl bg-white dark:bg-[#192943] border border-slate-200 dark:border-[#263752] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <img
               src={receiptDataUrl}
               alt="Payment Screenshot Preview"
-              className="w-12 h-12 rounded-lg object-cover border border-[#E6ECFA] shrink-0"
+              className="w-12 h-12 rounded-lg object-cover border border-slate-200 dark:border-[#263752] shrink-0"
             />
             <div className="min-w-0">
-              <p className="text-xs font-bold text-[#16A34A] flex items-center gap-1">
+              <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                 <ImageIcon className="w-3.5 h-3.5 shrink-0" />
                 <span>{lang === 'bn' ? 'স্ক্রিনশট সংযুক্ত হয়েছে' : 'Payment screenshot attached'}</span>
               </p>
-              <p className="text-[10px] text-[#777777]">
+              <p className="text-[10px] text-slate-500 dark:text-[#AAB4C5]">
                 {lang === 'bn' ? 'অ্যাডমিন যাচাইয়ের জন্য প্রস্তুত' : 'Ready for admin verification'}
               </p>
             </div>
@@ -369,7 +448,7 @@ export function ReceiptScreenshotUploadBox({
           <button
             type="button"
             onClick={onClear}
-            className="p-1.5 rounded-lg bg-red-50 text-[#DC2626] hover:bg-red-100 shrink-0"
+            className="p-1.5 rounded-lg bg-red-50 dark:bg-red-500/15 text-red-600 dark:text-red-400 hover:bg-red-100 shrink-0"
             title="Remove screenshot"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -382,6 +461,7 @@ export function ReceiptScreenshotUploadBox({
 
 interface HomepagePaymentSectionProps {
   settings: SiteSettings;
+  paymentMethods?: PaymentMethodConfig[];
   lang: Language;
   user: AuthUser | null;
   profile: UserProfile | null;
@@ -391,13 +471,18 @@ interface HomepagePaymentSectionProps {
 
 export function HomepagePaymentSection({
   settings,
+  paymentMethods,
   lang,
   user,
   profile,
   onOpenAuth,
   onNavigateAddMoney,
 }: HomepagePaymentSectionProps) {
-  const enabledMethods = useMemo(() => getEnabledPaymentMethods(settings), [settings]);
+  const { countryCode, countryInfo, currencyCode, formatBdt } = useGlobalPreferences();
+  const enabledMethods = useMemo(
+    () => getEnabledPaymentMethods(settings, paymentMethods, countryCode),
+    [settings, paymentMethods, countryCode]
+  );
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethod>(enabledMethods[0] || 'bkash');
   const [amount, setAmount] = useState('500');
   const [senderNumber, setSenderNumber] = useState(profile?.phone || '');
@@ -421,7 +506,7 @@ export function HomepagePaymentSection({
     }
   }, [profile?.phone, senderNumber]);
 
-  const activeDetails = getPaymentMethodDetails(selectedMethod, settings);
+  const activeDetails = getPaymentMethodDetails(selectedMethod, settings, paymentMethods);
   const numericAmount = Math.max(10, Math.round(Number(amount) || 0));
 
   const handleCopy = () => {
@@ -457,6 +542,10 @@ export function HomepagePaymentSection({
       setError(lang === 'bn' ? 'আপনার অ্যাকাউন্ট সাময়িকভাবে স্থগিত করা হয়েছে।' : 'Your account is suspended.');
       return;
     }
+    if (enabledMethods.length === 0) {
+      setError(t(lang, 'noCountryMethodsNotice'));
+      return;
+    }
 
     const amt = Math.round(Number(amount));
     if (!Number.isFinite(amt) || amt < 10) {
@@ -481,12 +570,14 @@ export function HomepagePaymentSection({
         senderNumber,
         transactionId: cleanTx,
         receiptDataUrl,
+        countryCode,
+        displayCurrency: currencyCode,
       });
 
       setSuccessMsg(
         lang === 'bn'
-          ? `পেমেন্ট অনুরোধ (${txDocId}) জমা হয়েছে! অ্যাডমিন যাচাইয়ের পর ওয়ালেটে ৳${amt} যোগ হবে।`
-          : `Payment submitted (${txDocId}) for Verification Pending. ৳${amt} credits after admin review.`
+          ? `পেমেন্ট অনুরোধ (${txDocId}) জমা হয়েছে! অ্যাডমিন যাচাইয়ের পর ওয়ালেটে ${formatBdt(amt)} যোগ হবে।`
+          : `Payment submitted (${txDocId}) for Verification Pending. ${formatBdt(amt)} credits after admin review.`
       );
       setTxId('');
       setReceiptDataUrl('');
@@ -498,38 +589,45 @@ export function HomepagePaymentSection({
   };
 
   return (
-    <section className="dh-card rounded-3xl p-5 sm:p-7 space-y-5 bg-gradient-to-br from-white via-white to-[#F7FAFF] shadow-md">
-      {/* Header */}
+    <section className="dh-card rounded-2xl p-5 sm:p-6 space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FFF3E5] text-[#FF8500] text-[10px] font-extrabold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-1.5 text-[#FF9000] dark:text-[#FFAA24] text-[11px] font-bold uppercase tracking-wider">
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span>{lang === 'bn' ? 'অফিশিয়াল বাংলাদেশি পেমেন্ট গেটওয়ে' : 'Official Bangladesh MFS Gateways'}</span>
+            <span>
+              {countryInfo.flag} {countryInfo.nameEn} ·{' '}
+              {lang === 'bn' ? 'যাচাইকৃত পেমেন্ট চ্যানেল' : 'Verified Payment Channels'}
+            </span>
           </div>
-          <h2 className="text-lg sm:text-xl font-extrabold text-[#172033]">
-            {lang === 'bn'
-              ? 'দ্রুত ও নিরাপদ পেমেন্ট মাধ্যম (bKash · Nagad · Rocket)'
-              : 'Premium Payment Channels (bKash · Nagad · Rocket)'}
+          <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100">
+            {countryCode === 'BD'
+              ? lang === 'bn'
+                ? 'দ্রুত ও নিরাপদ পেমেন্ট মাধ্যম (bKash · Nagad · Rocket)'
+                : 'Verified Local Payment Channels (bKash · Nagad · Rocket)'
+              : lang === 'bn'
+                ? `${countryInfo.nameBn}-এর জন্য অনুমোদিত পেমেন্ট মাধ্যম`
+                : `Available Payment Methods for ${countryInfo.nameEn}`}
           </h2>
-          <p className="text-xs text-[#777777]">
+          <p className="text-xs text-slate-500 dark:text-[#AAB4C5]">
             {lang === 'bn'
-              ? 'যেকোনো কার্ডে ক্লিক করে সরাসরি পেমেন্ট নম্বর, অ্যামাউন্ট, TxID ও স্ক্রিনশট জমা দিন।'
-              : 'Select any payment card below to view the official number, send money, and submit your TxID & screenshot.'}
+              ? 'যেকোনো সক্রিয় মাধ্যম নির্বাচন করে নির্ধারিত নম্বরে পাঠান এবং TxID ও স্ক্রিনশট জমা দিন।'
+              : 'Select an enabled payment channel below, send the exact amount, and submit your reference ID.'}
           </p>
         </div>
         <button
           type="button"
           onClick={onNavigateAddMoney}
-          className="px-4 py-2.5 rounded-xl dh-orange-gradient text-white text-xs font-extrabold shadow-sm hover:opacity-95 transition-opacity flex items-center gap-1.5 self-start sm:self-auto shrink-0 cursor-pointer"
+          className="px-4 py-2 rounded-xl dh-accent-gradient text-white text-xs font-bold shadow-xs hover:opacity-95 transition-opacity flex items-center gap-1.5 self-start sm:self-auto shrink-0 cursor-pointer"
         >
           <Wallet className="w-3.5 h-3.5" />
           <span>+ {t(lang, 'navAddMoney')}</span>
         </button>
       </div>
 
-      {/* 3 Separate Brand Payment Cards */}
       <PaymentMethodCardsGrid
         settings={settings}
+        paymentMethods={paymentMethods}
+        countryCode={countryCode}
         lang={lang}
         selectedMethod={selectedMethod}
         onSelect={(m) => {
@@ -539,15 +637,15 @@ export function HomepagePaymentSection({
         }}
       />
 
-      {/* Selected Payment Interactive Panel */}
       {enabledMethods.length > 0 && (
         <form
           onSubmit={handleQuickPaymentSubmit}
-          className="rounded-2xl border border-[#E6ECFA] bg-[#F8FAFF] p-4 sm:p-5 space-y-4 transition-all"
+          className="rounded-xl border border-slate-200 dark:border-[#263752] bg-slate-50/70 dark:bg-[#06142F]/70 p-4 sm:p-5 space-y-4 transition-all"
         >
           <SelectedPaymentInstructionCard
             method={selectedMethod}
             settings={settings}
+            paymentMethods={paymentMethods}
             amountBdt={numericAmount}
             lang={lang}
             copied={copied}
@@ -556,8 +654,8 @@ export function HomepagePaymentSection({
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
             <div>
-              <label className="block text-xs font-bold text-[#172033] mb-1">
-                {lang === 'bn' ? 'পরিশোধের পরিমাণ (BDT ৳) *' : 'Amount to Pay (BDT ৳) *'}
+              <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">
+                {lang === 'bn' ? 'পরিশোধের পরিমাণ (BDT ৳) *' : 'Amount (Base BDT ৳) *'}
               </label>
               <input
                 type="number"
@@ -565,7 +663,7 @@ export function HomepagePaymentSection({
                 required
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E6ECFA] text-sm font-extrabold font-mono-num focus:outline-none focus:border-[#FF8500]"
+                className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#192943] border border-slate-200 dark:border-[#263752] text-sm font-bold font-mono-num text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#FF9000]"
               />
               <div className="flex flex-wrap gap-1.5 mt-1.5">
                 {[100, 200, 500, 1000, 2000].map((preset) => (
@@ -573,20 +671,20 @@ export function HomepagePaymentSection({
                     key={preset}
                     type="button"
                     onClick={() => setAmount(String(preset))}
-                    className={`px-2 py-0.5 rounded-lg text-[10px] font-bold font-mono-num transition-colors cursor-pointer ${
+                    className={`px-2 py-0.5 rounded-md text-[10px] font-bold font-mono-num transition-colors cursor-pointer ${
                       Number(amount) === preset
-                        ? 'bg-[#172033] text-white'
-                        : 'bg-[#FFF3E5] text-[#FF8500] hover:bg-[#FFE4C4]'
+                        ? 'bg-[#FF9000] text-white'
+                        : 'bg-slate-200/70 dark:bg-[#0B1933] text-slate-700 dark:text-slate-300 hover:text-[#FF9000]'
                     }`}
                   >
-                    ৳{preset}
+                    {formatBdt(preset)}
                   </button>
                 ))}
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#172033] mb-1">
+              <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">
                 {t(lang, 'senderNumberLabel')}
               </label>
               <input
@@ -594,13 +692,13 @@ export function HomepagePaymentSection({
                 required
                 value={senderNumber}
                 onChange={(e) => setSenderNumber(e.target.value)}
-                placeholder="01XXXXXXXXX"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E6ECFA] text-sm font-mono-num focus:outline-none focus:border-[#FF8500]"
+                placeholder={countryInfo.dialCode === '+880' ? '01XXXXXXXXX' : `${countryInfo.dialCode}...`}
+                className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#192943] border border-slate-200 dark:border-[#263752] text-sm font-mono-num text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#FF9000]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#172033] mb-1">
+              <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">
                 {t(lang, 'txIdLabel')}
               </label>
               <input
@@ -609,7 +707,7 @@ export function HomepagePaymentSection({
                 value={txId}
                 onChange={(e) => setTxId(e.target.value.toUpperCase())}
                 placeholder="TXN9B72K..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E6ECFA] text-sm font-mono-num uppercase focus:outline-none focus:border-[#FF8500]"
+                className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#192943] border border-slate-200 dark:border-[#263752] text-sm font-mono-num uppercase text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#FF9000]"
               />
             </div>
           </div>
@@ -622,33 +720,32 @@ export function HomepagePaymentSection({
           />
 
           {error && (
-            <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-[#DC2626] text-xs font-semibold flex items-center gap-2">
+            <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/60 text-red-600 dark:text-red-300 text-xs font-semibold flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           {successMsg && (
-            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[#16A34A] text-xs font-semibold flex items-center gap-2">
+            <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-300 text-xs font-semibold flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>{successMsg}</span>
             </div>
           )}
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-            <p className="text-[11px] text-[#777777] flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#FF8500] shrink-0" />
+            <p className="text-[11px] text-slate-500 dark:text-[#AAB4C5] flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-[#FF9000] shrink-0" />
               <span>
                 {lang === 'bn'
                   ? 'প্রতিটি লেনদেন অ্যাডমিন যাচাই করার পর ওয়ালেট ব্যালেন্সে যোগ হয়।'
-                  : 'Payments enter Verification Pending & credit automatically upon owner approval.'}
+                  : 'Payments enter Verification Pending & credit upon admin approval.'}
               </span>
             </p>
             <button
               type="submit"
               disabled={submitting || profile?.status === 'suspended'}
-              style={{ background: activeDetails.brand.gradient }}
-              className="px-6 py-3 rounded-xl text-white font-extrabold text-xs sm:text-sm shadow-md hover:opacity-95 disabled:opacity-60 transition-all shrink-0 cursor-pointer"
+              className="px-5 py-2.5 rounded-xl dh-accent-gradient text-white font-bold text-xs sm:text-sm shadow-sm hover:opacity-95 disabled:opacity-60 transition-all shrink-0 cursor-pointer"
             >
               {submitting
                 ? '...'
@@ -656,7 +753,7 @@ export function HomepagePaymentSection({
                   ? lang === 'bn'
                     ? 'সাইন ইন করে পেমেন্ট জমা দিন'
                     : 'Sign In to Submit Payment'
-                  : `${t(lang, 'submitPayment')} (${activeDetails.brand.nameEn}) · ৳${numericAmount}`}
+                  : `${t(lang, 'submitPayment')} (${activeDetails.pmRow?.name || activeDetails.brand.nameEn}) · ${formatBdt(numericAmount)}`}
             </button>
           </div>
         </form>

@@ -304,12 +304,12 @@ export function AdminDevelopersPanel({
       <div className="dh-card rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <Code2 className="w-5 h-5 text-[#FF8500]" />
-            <h2 className="text-lg font-extrabold text-[#172033] dark:text-slate-100">
+            <Code2 className="w-5 h-5 text-[#FF9000]" />
+            <h2 className="text-lg font-extrabold text-[#06142F] dark:text-white">
               {lang === 'bn' ? 'ডেভেলপার টিম ও র‍্যাংক ম্যানেজমেন্ট' : 'Developer Team & Rank Management'}
             </h2>
           </div>
-          <p className="text-xs text-[#777777] dark:text-slate-400">
+          <p className="text-xs text-[#52627A] dark:text-[#AAB4C5]">
             {lang === 'bn'
               ? 'ইউজার প্রোফাইলের Developer Team সেকশনে দেখানোর জন্য র‍্যাংক, ব্যাজ, ছবি ও পরিচিতি ম্যানেজ করুন।'
               : 'Manage developer profiles, 4-tier rank badges (Gold → Silver → Blue → Verified), and verification seals shown in User Profile.'}
@@ -317,7 +317,7 @@ export function AdminDevelopersPanel({
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <span className="text-xs font-bold font-mono-num tabular-nums text-[#475569] dark:text-slate-300 px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700">
+          <span className="text-xs font-bold font-mono-num tabular-nums text-[#52627A] dark:text-[#AAB4C5] px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752]">
             {lang === 'bn'
               ? `সক্রিয়: ${activeCount} / মোট: ${developers.length}`
               : `Active: ${activeCount} / Total: ${developers.length}`}
@@ -325,7 +325,7 @@ export function AdminDevelopersPanel({
           <button
             type="button"
             onClick={handleResetNew}
-            className="px-4 py-2 rounded-xl dh-orange-gradient text-white text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            className="px-4 py-2 rounded-xl dh-accent-gradient text-white text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
             <Plus className="w-4 h-4" />
             <span>{lang === 'bn' ? 'নতুন ডেভেলপার' : 'Add Developer'}</span>
@@ -343,9 +343,9 @@ export function AdminDevelopersPanel({
           onSubmit={handleSave}
           className="xl:col-span-7 dh-card rounded-3xl p-5 sm:p-6 space-y-5"
         >
-          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E6ECFA] dark:border-slate-800">
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#D5E0F2] dark:border-[#263752]">
             <div>
-              <h3 className="text-base font-extrabold text-[#172033] dark:text-slate-100">
+              <h3 className="text-base font-extrabold text-[#06142F] dark:text-white">
                 {editingId
                   ? lang === 'bn'
                     ? 'ডেভেলপার প্রোফাইল এডিট করুন'
@@ -354,7 +354,7 @@ export function AdminDevelopersPanel({
                     ? 'নতুন ডেভেলপার যুক্ত করুন'
                     : 'Add New Developer'}
               </h3>
-              <p className="text-[11px] text-[#777777] dark:text-slate-400">
+              <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
                 {lang === 'bn'
                   ? 'লোগো, স্টিকার বা ঢাকা মুখের ছবি কোনো পরিবর্তন ছাড়াই হুবহু দেখানো হবে।'
                   : 'Uploaded profile photos, logos, or stickers are displayed verbatim with zero alteration.'}
@@ -364,7 +364,7 @@ export function AdminDevelopersPanel({
               <button
                 type="button"
                 onClick={handleResetNew}
-                className="px-3 py-1.5 rounded-lg bg-[#F3F6FF] dark:bg-slate-800 text-xs font-bold text-[#172033] dark:text-slate-300 inline-flex items-center gap-1"
+                className="px-3 py-1.5 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] text-xs font-bold text-[#06142F] dark:text-white inline-flex items-center gap-1"
               >
                 <X className="w-3.5 h-3.5" />
                 <span>{lang === 'bn' ? 'বাতিল' : 'Cancel Edit'}</span>
@@ -374,7 +374,7 @@ export function AdminDevelopersPanel({
 
           {/* Photo Upload + URL */}
           <div className="space-y-2.5">
-            <label className="block text-xs font-bold text-[#172033] dark:text-slate-200">
+            <label className="block text-xs font-bold text-[#06142F] dark:text-white">
               {lang === 'bn' ? 'প্রোফাইল ছবি বা লোগো' : 'Profile Photo / Logo'}
             </label>
             <div className="flex flex-wrap items-center gap-2.5">
@@ -389,12 +389,12 @@ export function AdminDevelopersPanel({
                 type="button"
                 disabled={uploadingPhoto}
                 onClick={() => fileInputRef.current?.click()}
-                className="px-4 py-2 rounded-xl bg-[#FFF7EE] dark:bg-orange-950/30 border border-[#FF8500]/50 text-xs font-bold text-[#172033] dark:text-orange-200 inline-flex items-center gap-1.5 disabled:opacity-60"
+                className="px-4 py-2 rounded-xl bg-[#FFF7EE] dark:bg-[#FF9000]/15 border border-[#FF9000]/50 text-xs font-bold text-[#06142F] dark:text-white inline-flex items-center gap-1.5 disabled:opacity-60"
               >
                 {uploadingPhoto ? (
-                  <RefreshCw className="w-4 h-4 animate-spin text-[#FF8500]" />
+                  <RefreshCw className="w-4 h-4 animate-spin text-[#FF9000]" />
                 ) : (
-                  <Upload className="w-4 h-4 text-[#FF8500]" />
+                  <Upload className="w-4 h-4 text-[#FF9000]" />
                 )}
                 <span>
                   {uploadingPhoto
@@ -430,17 +430,17 @@ export function AdminDevelopersPanel({
                   ? 'অথবা ছবির লিংক দিন (https://... বা /assets/...)'
                   : 'Or paste image URL (https://... or /api/media/...)'
               }
-              className="w-full px-3.5 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-xs"
+              className="w-full px-3.5 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white"
             />
           </div>
 
           {/* Rank Selector (Rank 1 -> Rank 4) */}
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <label className="text-xs font-bold text-[#172033] dark:text-slate-200">
+              <label className="text-xs font-bold text-[#06142F] dark:text-white">
                 {lang === 'bn' ? 'ডেভেলপার র‍্যাংক (নিম্ন থেকে উচ্চ)' : 'Developer Rank Tier (Rank 1 → Rank 4)'}
               </label>
-              <span className="text-[11px] text-[#777777] dark:text-slate-400">
+              <span className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
                 {lang === 'bn' ? 'র‍্যাংক বাছাই করলে থিম ও ব্যাজ স্বয়ংক্রিয় আপডেট হবে' : 'Auto-updates badge, border & frame'}
               </span>
             </div>
@@ -457,19 +457,19 @@ export function AdminDevelopersPanel({
                     onClick={() => handleSelectRank(rKey)}
                     className={`p-3 rounded-2xl border text-left transition-all flex flex-col gap-1.5 ${
                       selected
-                        ? 'bg-[#0B111E] border-[#FF8500] ring-2 ring-[#FF8500]/30 text-white shadow-md'
-                        : 'bg-[#F3F6FF] dark:bg-slate-800/70 border-[#E6ECFA] dark:border-slate-700 hover:border-slate-400 text-[#172033] dark:text-slate-200'
+                        ? 'bg-[#06142F] border-[#FF9000] ring-2 ring-[#FF9000]/30 text-white shadow-md'
+                        : 'bg-[#F5F8FD] dark:bg-[#0B1933] border-[#D5E0F2] dark:border-[#263752] hover:border-[#FF9000]/50 text-[#06142F] dark:text-white'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
                       <span
                         className={`w-7 h-7 rounded-lg flex items-center justify-center ${
-                          selected ? 'bg-slate-800' : 'bg-white dark:bg-slate-900'
+                          selected ? 'bg-[#192943]' : 'bg-white dark:bg-[#192943]'
                         }`}
                       >
                         <Icon
                           className={`w-4 h-4 ${
-                            selected ? meta.titleTextClass : 'text-slate-500 dark:text-slate-300'
+                            selected ? meta.titleTextClass : 'text-[#52627A] dark:text-[#AAB4C5]'
                           }`}
                         />
                       </span>
@@ -489,7 +489,7 @@ export function AdminDevelopersPanel({
           {/* Name & Official Position / Title */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[#172033] dark:text-slate-200 mb-1">
+              <label className="block text-xs font-bold text-[#06142F] dark:text-white mb-1">
                 {lang === 'bn' ? 'ডেভেলপারের নাম *' : 'Developer Name *'}
               </label>
               <input
@@ -499,12 +499,12 @@ export function AdminDevelopersPanel({
                 value={draft.name}
                 onChange={(e) => setDraft((prev) => ({ ...prev, name: e.target.value }))}
                 placeholder={lang === 'bn' ? 'যেমন: মো. তারিকুল ইসলাম' : 'e.g. Tariqul Islam'}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-sm text-[#06142F] dark:text-white"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#172033] dark:text-slate-200 mb-1">
+              <label className="block text-xs font-bold text-[#06142F] dark:text-white mb-1">
                 {lang === 'bn' ? 'পদবী / টাইটেল' : 'Official Title / Role'}
               </label>
               <input
@@ -513,7 +513,7 @@ export function AdminDevelopersPanel({
                 value={draft.title}
                 onChange={(e) => setDraft((prev) => ({ ...prev, title: e.target.value }))}
                 placeholder={DEVELOPER_RANK_META[draft.rank].defaultTitle}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-sm text-[#06142F] dark:text-white"
               />
             </div>
           </div>
@@ -521,10 +521,10 @@ export function AdminDevelopersPanel({
           {/* Short Bio */}
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="text-xs font-bold text-[#172033] dark:text-slate-200">
+              <label className="text-xs font-bold text-[#06142F] dark:text-white">
                 {lang === 'bn' ? 'সংক্ষিপ্ত পরিচিতি (Bio)' : 'Short Bio / Description'}
               </label>
-              <span className="text-[11px] font-mono-num text-[#777777] dark:text-slate-400">
+              <span className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
                 {draft.bio.length}/400
               </span>
             </div>
@@ -538,7 +538,7 @@ export function AdminDevelopersPanel({
                   ? 'যেমন: ফুল-স্ট্যাক ওয়েব ইঞ্জিনিয়ার, পেমেন্ট সিস্টেম ও সিকিউরিটি আর্কিটেক্ট...'
                   : 'e.g. Full-stack systems engineer specializing in security, cloud APIs, and marketplace architecture.'
               }
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-sm resize-none"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-sm text-[#06142F] dark:text-white resize-none"
             />
           </div>
 
@@ -549,12 +549,12 @@ export function AdminDevelopersPanel({
               onClick={() => setDraft((prev) => ({ ...prev, verified: !prev.verified }))}
               className={`p-3 rounded-2xl border flex items-center justify-between gap-2 text-left transition-colors ${
                 draft.verified
-                  ? 'bg-sky-50 dark:bg-sky-950/30 border-sky-300 dark:border-sky-700 text-[#0369A1] dark:text-sky-200'
-                  : 'bg-[#F3F6FF] dark:bg-slate-800 border-[#E6ECFA] dark:border-slate-700 text-[#475569] dark:text-slate-300'
+                  ? 'bg-[#FFF7EE] dark:bg-[#FF9000]/15 border-[#FF9000]/60 text-[#06142F] dark:text-[#FFAA24]'
+                  : 'bg-[#F5F8FD] dark:bg-[#0B1933] border-[#D5E0F2] dark:border-[#263752] text-[#52627A] dark:text-[#AAB4C5]'
               }`}
             >
               <span className="flex items-center gap-2 text-xs font-bold">
-                <BadgeCheck className={`w-4 h-4 ${draft.verified ? 'text-sky-500' : 'text-slate-400'}`} />
+                <BadgeCheck className={`w-4 h-4 ${draft.verified ? 'text-[#FF9000]' : 'text-[#52627A] dark:text-[#AAB4C5]'}`} />
                 <span>{lang === 'bn' ? 'ভেরিফায়েড ব্যাজ' : 'Verified Badge'}</span>
               </span>
               <span className="text-[11px] font-extrabold uppercase">
@@ -568,14 +568,14 @@ export function AdminDevelopersPanel({
               className={`p-3 rounded-2xl border flex items-center justify-between gap-2 text-left transition-colors ${
                 draft.active
                   ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-700 text-[#15803D] dark:text-emerald-200'
-                  : 'bg-[#F3F6FF] dark:bg-slate-800 border-[#E6ECFA] dark:border-slate-700 text-[#475569] dark:text-slate-300'
+                  : 'bg-[#F5F8FD] dark:bg-[#0B1933] border-[#D5E0F2] dark:border-[#263752] text-[#52627A] dark:text-[#AAB4C5]'
               }`}
             >
               <span className="flex items-center gap-2 text-xs font-bold">
                 {draft.active ? (
                   <Eye className="w-4 h-4 text-emerald-600" />
                 ) : (
-                  <EyeOff className="w-4 h-4 text-slate-400" />
+                  <EyeOff className="w-4 h-4 text-[#52627A] dark:text-[#AAB4C5]" />
                 )}
                 <span>{lang === 'bn' ? 'ইউজার প্রোফাইলে দৃশ্যমান' : 'Visible in Profile'}</span>
               </span>
@@ -586,8 +586,8 @@ export function AdminDevelopersPanel({
           </div>
 
           {/* Optional Social Links */}
-          <div className="space-y-2.5 pt-2 border-t border-[#E6ECFA] dark:border-slate-800">
-            <p className="text-xs font-bold text-[#172033] dark:text-slate-200">
+          <div className="space-y-2.5 pt-2 border-t border-[#D5E0F2] dark:border-[#263752]">
+            <p className="text-xs font-bold text-[#06142F] dark:text-white">
               {lang === 'bn' ? 'সোশ্যাল / পোর্টফোলিও লিংক (ঐচ্ছিক)' : 'Optional Social & Portfolio Links'}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -602,7 +602,7 @@ export function AdminDevelopersPanel({
                 ] as const
               ).map((item) => (
                 <div key={item.key}>
-                  <label className="block text-[11px] font-semibold text-[#777777] dark:text-slate-400 mb-1">
+                  <label className="block text-[11px] font-semibold text-[#52627A] dark:text-[#AAB4C5] mb-1">
                     {item.label}
                   </label>
                   <input
@@ -610,7 +610,7 @@ export function AdminDevelopersPanel({
                     value={draft.socialLinks?.[item.key] || ''}
                     onChange={(e) => updateSocialLink(item.key, e.target.value)}
                     placeholder={item.ph}
-                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-xs"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white"
                   />
                 </div>
               ))}
@@ -622,7 +622,7 @@ export function AdminDevelopersPanel({
             <button
               type="submit"
               disabled={saving}
-              className="px-6 py-2.5 rounded-xl dh-orange-gradient text-white text-sm font-bold inline-flex items-center gap-2 disabled:opacity-60"
+              className="px-6 py-2.5 rounded-xl dh-accent-gradient text-white text-sm font-bold inline-flex items-center gap-2 disabled:opacity-60"
             >
               <Save className="w-4 h-4" />
               <span>
@@ -643,10 +643,10 @@ export function AdminDevelopersPanel({
         </form>
 
         {/* Live Card Preview Panel */}
-        <div className="xl:col-span-5 rounded-3xl bg-[#0B111E] border border-slate-800 p-5 sm:p-6 space-y-4 sticky top-20">
-          <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-800">
+        <div className="xl:col-span-5 rounded-3xl bg-[#0B1933] border border-[#263752] p-5 sm:p-6 space-y-4 sticky top-20">
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#263752]">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-amber-400">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#FFAA24]">
                 {lang === 'bn' ? 'লাইভ কার্ড প্রিভিউ' : 'Live Card Preview'}
               </p>
               <h4 className="text-sm font-extrabold text-white">
@@ -655,14 +655,14 @@ export function AdminDevelopersPanel({
                   : 'Exact appearance inside User Profile'}
               </h4>
             </div>
-            <span className="text-[11px] font-mono-num text-slate-400">
+            <span className="text-[11px] font-mono-num text-[#AAB4C5]">
               {DEVELOPER_RANK_META[draft.rank].shortLabel}
             </span>
           </div>
 
           <DeveloperProfileCard developer={draft} lang={lang} preview />
 
-          <div className="text-[11px] text-slate-400 leading-relaxed pt-1">
+          <div className="text-[11px] text-[#AAB4C5] leading-relaxed pt-1">
             {lang === 'bn'
               ? 'সকল ডেভেলপার প্রোফাইল ইউজার প্রোফাইল পেজে স্বয়ংক্রিয়ভাবে Gold → Silver → Blue → Verified ক্রমানুসারে সাজানো হয়।'
               : 'Profiles automatically sort highest-to-lowest (Gold → Silver → Blue → Verified) and by your manual order within each rank.'}
@@ -673,8 +673,8 @@ export function AdminDevelopersPanel({
       {/* Developer Roster Grouped By Rank */}
       <div className="dh-card rounded-3xl p-5 sm:p-6 space-y-5">
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <h3 className="text-base font-extrabold text-[#172033] dark:text-slate-100 flex items-center gap-2">
-            <Users className="w-4 h-4 text-[#FF8500]" />
+          <h3 className="text-base font-extrabold text-[#06142F] dark:text-white flex items-center gap-2">
+            <Users className="w-4 h-4 text-[#FF9000]" />
             <span>
               {lang === 'bn'
                 ? 'কেন্দ্রীয় ডেভেলপার তালিকা (র‍্যাংক অনুযায়ী)'
@@ -684,18 +684,18 @@ export function AdminDevelopersPanel({
         </div>
 
         {loading ? (
-          <div className="py-10 text-center text-xs text-[#777777]">
+          <div className="py-10 text-center text-xs text-[#52627A] dark:text-[#AAB4C5]">
             {lang === 'bn' ? 'তালিকা লোড হচ্ছে...' : 'Loading developer roster...'}
           </div>
         ) : developers.length === 0 ? (
-          <div className="rounded-2xl bg-[#F3F6FF] dark:bg-slate-800/50 border border-[#E6ECFA] dark:border-slate-700 py-10 px-4 text-center space-y-2">
-            <Code2 className="w-7 h-7 text-[#FF8500] mx-auto" />
-            <p className="text-sm font-bold text-[#172033] dark:text-slate-100">
+          <div className="rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] py-10 px-4 text-center space-y-2">
+            <Code2 className="w-7 h-7 text-[#FF9000] mx-auto" />
+            <p className="text-sm font-bold text-[#06142F] dark:text-white">
               {lang === 'bn'
                 ? 'এখনো কোনো ডেভেলপার যুক্ত করা হয়নি'
                 : 'No Developers Added Yet'}
             </p>
-            <p className="text-xs text-[#777777] dark:text-slate-400 max-w-md mx-auto">
+            <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] max-w-md mx-auto">
               {lang === 'bn'
                 ? 'উপরের ফর্ম ব্যবহার করে আপনার প্রথম টিম মেম্বার যুক্ত করুন।'
                 : 'Use the form above to add your first developer with a Rank badge and profile card.'}
@@ -711,14 +711,14 @@ export function AdminDevelopersPanel({
 
               return (
                 <div key={rKey} className="space-y-2.5">
-                  <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-[#E6ECFA] dark:border-slate-800">
+                  <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-[#D5E0F2] dark:border-[#263752]">
                     <div className="flex items-center gap-2">
-                      <Icon className="w-4 h-4 text-[#FF8500]" />
-                      <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#172033] dark:text-slate-200">
+                      <Icon className="w-4 h-4 text-[#FF9000]" />
+                      <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#06142F] dark:text-white">
                         {lang === 'bn' ? meta.labelBn : meta.labelEn}
                       </h4>
                     </div>
-                    <span className="text-[11px] font-mono-num tabular-nums font-bold text-[#777777] dark:text-slate-400">
+                    <span className="text-[11px] font-mono-num tabular-nums font-bold text-[#52627A] dark:text-[#AAB4C5]">
                       {items.length}
                     </span>
                   </div>
@@ -731,8 +731,8 @@ export function AdminDevelopersPanel({
                           key={dev.id}
                           className={`p-3.5 rounded-2xl border flex flex-col lg:flex-row lg:items-center justify-between gap-3 transition-colors ${
                             dev.active
-                              ? 'bg-[#F8FAFF] dark:bg-slate-800/60 border-[#E6ECFA] dark:border-slate-700'
-                              : 'bg-slate-100/80 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 opacity-75'
+                              ? 'bg-[#F5F8FD] dark:bg-[#0B1933] border-[#D5E0F2] dark:border-[#263752]'
+                              : 'bg-[#F5F8FD]/70 dark:bg-[#0B1933]/60 border-[#D5E0F2] dark:border-[#263752] opacity-75'
                           }`}
                         >
                           {/* Identity */}
@@ -742,21 +742,21 @@ export function AdminDevelopersPanel({
                                 src={dev.photoUrl}
                                 alt={dev.name}
                                 referrerPolicy="no-referrer"
-                                className="w-11 h-11 rounded-xl object-cover bg-slate-900 border border-slate-700 shrink-0"
+                                className="w-11 h-11 rounded-xl object-cover bg-[#06142F] border border-[#263752] shrink-0"
                               />
                             ) : (
-                              <div className="w-11 h-11 rounded-xl bg-[#172033] text-white flex items-center justify-center font-extrabold text-xs shrink-0">
+                              <div className="w-11 h-11 rounded-xl bg-[#06142F] text-white flex items-center justify-center font-extrabold text-xs shrink-0">
                                 {dev.name.slice(0, 2).toUpperCase()}
                               </div>
                             )}
 
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5 flex-wrap">
-                                <p className="text-sm font-extrabold text-[#172033] dark:text-slate-100 truncate">
+                                <p className="text-sm font-extrabold text-[#06142F] dark:text-white truncate">
                                   {dev.name}
                                 </p>
                                 {dev.verified && (
-                                  <BadgeCheck className="w-4 h-4 text-sky-500 shrink-0" />
+                                  <BadgeCheck className="w-4 h-4 text-[#FF9000] shrink-0" />
                                 )}
                                 {!dev.active && (
                                   <span className="text-[10px] font-bold uppercase text-amber-600 dark:text-amber-400">
@@ -764,11 +764,11 @@ export function AdminDevelopersPanel({
                                   </span>
                                 )}
                               </div>
-                              <p className="text-xs font-semibold text-[#475569] dark:text-slate-300 truncate">
+                              <p className="text-xs font-semibold text-[#52627A] dark:text-[#AAB4C5] truncate">
                                 {dev.title}
                               </p>
                               {dev.bio && (
-                                <p className="text-[11px] text-[#777777] dark:text-slate-400 truncate max-w-xl">
+                                <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] truncate max-w-xl">
                                   {dev.bio}
                                 </p>
                               )}
@@ -778,13 +778,13 @@ export function AdminDevelopersPanel({
                           {/* Controls */}
                           <div className="flex flex-wrap items-center gap-2 shrink-0">
                             {/* Within-Rank Reorder */}
-                            <div className="inline-flex items-center rounded-xl border border-[#E6ECFA] dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden">
+                            <div className="inline-flex items-center rounded-xl border border-[#D5E0F2] dark:border-[#263752] bg-white dark:bg-[#192943] overflow-hidden">
                               <button
                                 type="button"
                                 disabled={idx === 0 || isBusy}
                                 onClick={() => handleMoveWithinRank(rKey, idx, -1)}
                                 title="Move Up"
-                                className="p-1.5 hover:bg-[#F3F6FF] dark:hover:bg-slate-800 disabled:opacity-35"
+                                className="p-1.5 hover:bg-[#F5F8FD] dark:hover:bg-[#0B1933] disabled:opacity-35"
                               >
                                 <ChevronUp className="w-3.5 h-3.5" />
                               </button>
@@ -793,7 +793,7 @@ export function AdminDevelopersPanel({
                                 disabled={idx === items.length - 1 || isBusy}
                                 onClick={() => handleMoveWithinRank(rKey, idx, 1)}
                                 title="Move Down"
-                                className="p-1.5 border-l border-[#E6ECFA] dark:border-slate-700 hover:bg-[#F3F6FF] dark:hover:bg-slate-800 disabled:opacity-35"
+                                className="p-1.5 border-l border-[#D5E0F2] dark:border-[#263752] hover:bg-[#F5F8FD] dark:hover:bg-[#0B1933] disabled:opacity-35"
                               >
                                 <ChevronDown className="w-3.5 h-3.5" />
                               </button>
@@ -809,7 +809,7 @@ export function AdminDevelopersPanel({
                                   rank: normalizeDeveloperRank(e.target.value),
                                 })
                               }
-                              className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-700 text-xs font-bold"
+                              className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold text-[#06142F] dark:text-white"
                             >
                               <option value="gold">Gold Rank</option>
                               <option value="silver">Silver Rank</option>
@@ -824,8 +824,8 @@ export function AdminDevelopersPanel({
                               onClick={() => handleQuickUpdate(dev, { verified: !dev.verified })}
                               className={`px-2.5 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1 ${
                                 dev.verified
-                                  ? 'bg-sky-50 dark:bg-sky-950/40 border-sky-300 dark:border-sky-700 text-[#0369A1] dark:text-sky-200'
-                                  : 'bg-white dark:bg-slate-900 border-[#E6ECFA] dark:border-slate-700 text-slate-500'
+                                  ? 'bg-[#FFF7EE] dark:bg-[#FF9000]/15 border-[#FF9000]/60 text-[#06142F] dark:text-[#FFAA24]'
+                                  : 'bg-white dark:bg-[#192943] border-[#D5E0F2] dark:border-[#263752] text-[#52627A] dark:text-[#AAB4C5]'
                               }`}
                             >
                               <BadgeCheck className="w-3.5 h-3.5" />
@@ -838,12 +838,12 @@ export function AdminDevelopersPanel({
                               disabled={isBusy}
                               onClick={() => handleQuickUpdate(dev, { active: !dev.active })}
                               title={dev.active ? 'Hide from profile' : 'Show in profile'}
-                              className="p-1.5 rounded-xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-[#FF8500]"
+                              className="p-1.5 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#52627A] dark:text-[#AAB4C5] hover:border-[#FF9000]"
                             >
                               {dev.active ? (
                                 <Eye className="w-4 h-4 text-emerald-600" />
                               ) : (
-                                <EyeOff className="w-4 h-4 text-slate-400" />
+                                <EyeOff className="w-4 h-4 text-[#52627A] dark:text-[#AAB4C5]" />
                               )}
                             </button>
 
@@ -851,9 +851,9 @@ export function AdminDevelopersPanel({
                             <button
                               type="button"
                               onClick={() => handleEditStart(dev)}
-                              className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-700 hover:border-[#FF8500] text-xs font-bold inline-flex items-center gap-1"
+                              className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] hover:border-[#FF9000] text-xs font-bold inline-flex items-center gap-1"
                             >
-                              <Edit3 className="w-3.5 h-3.5 text-[#FF8500]" />
+                              <Edit3 className="w-3.5 h-3.5 text-[#FF9000]" />
                               <span>{lang === 'bn' ? 'এডিট' : 'Edit'}</span>
                             </button>
 

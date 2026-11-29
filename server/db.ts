@@ -173,6 +173,9 @@ const SCHEMA_STATEMENTS: string[] = [
     referred_by TEXT NOT NULL DEFAULT '',
     promotional_credits REAL NOT NULL DEFAULT 0,
     language TEXT NOT NULL DEFAULT 'bn',
+    country_code TEXT NOT NULL DEFAULT 'BD',
+    preferred_currency TEXT NOT NULL DEFAULT 'BDT',
+    dial_code TEXT NOT NULL DEFAULT '+880',
     session_revoked_at INTEGER NOT NULL DEFAULT 0,
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL
@@ -407,11 +410,19 @@ const SCHEMA_STATEMENTS: string[] = [
     max_amount REAL NOT NULL DEFAULT 100000,
     supports_deposit INTEGER NOT NULL DEFAULT 1,
     supports_withdrawal INTEGER NOT NULL DEFAULT 1,
+    country_codes_json TEXT NOT NULL DEFAULT '["BD"]',
+    currency_code TEXT NOT NULL DEFAULT 'BDT',
     enabled INTEGER NOT NULL DEFAULT 1,
     sort_order INTEGER NOT NULL DEFAULT 0,
     updated_at INTEGER NOT NULL DEFAULT 0
   )`,
   `CREATE INDEX IF NOT EXISTS idx_payment_methods_sort ON payment_methods(sort_order ASC, name ASC)`,
+  `CREATE TABLE IF NOT EXISTS exchange_rates_cache (
+    base_currency TEXT PRIMARY KEY,
+    rates_json TEXT NOT NULL,
+    source TEXT NOT NULL DEFAULT 'fallback',
+    updated_at INTEGER NOT NULL
+  )`,
   `CREATE TABLE IF NOT EXISTS ad_stats (
     ad_id TEXT PRIMARY KEY,
     ad_format TEXT NOT NULL DEFAULT 'direct_link',
@@ -614,6 +625,8 @@ async function seedDefaultPaymentMethodsIfEmpty(db: AppDatabase): Promise<void> 
       maxAmount: 250000,
       supportsDeposit: 0,
       supportsWithdrawal: 1,
+      countryCodesJson: '["BD","ALL"]',
+      currencyCode: 'BDT',
       enabled: 1,
       sortOrder: 4,
     },
@@ -623,8 +636,8 @@ async function seedDefaultPaymentMethodsIfEmpty(db: AppDatabase): Promise<void> 
       `INSERT OR IGNORE INTO payment_methods (
         id, code, name, type, account_number, account_name,
         instructions_bn, instructions_en, requirements_bn, requirements_en,
-        min_amount, max_amount, supports_deposit, supports_withdrawal, enabled, sort_order, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        min_amount, max_amount, supports_deposit, supports_withdrawal, country_codes_json, currency_code, enabled, sort_order, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         pm.id,
         pm.code,
@@ -640,6 +653,8 @@ async function seedDefaultPaymentMethodsIfEmpty(db: AppDatabase): Promise<void> 
         pm.maxAmount,
         pm.supportsDeposit,
         pm.supportsWithdrawal,
+        (pm as { countryCodesJson?: string }).countryCodesJson || '["BD"]',
+        (pm as { currencyCode?: string }).currencyCode || 'BDT',
         pm.enabled,
         pm.sortOrder,
         now,
@@ -680,7 +695,29 @@ async function ensureSchema(db: AppDatabase): Promise<void> {
   if (!colNames.has('is_verified')) {
     await db.run(`ALTER TABLE users ADD COLUMN is_verified INTEGER NOT NULL DEFAULT 0`);
   }
+  if (!colNames.has('country_code')) {
+    await db.run(`ALTER TABLE users ADD COLUMN country_code TEXT NOT NULL DEFAULT 'BD'`);
+  }
+  if (!colNames.has('preferred_currency')) {
+    await db.run(`ALTER TABLE users ADD COLUMN preferred_currency TEXT NOT NULL DEFAULT 'BDT'`);
+  }
+  if (!colNames.has('dial_code')) {
+    await db.run(`ALTER TABLE users ADD COLUMN dial_code TEXT NOT NULL DEFAULT '+880'`);
+  }
   await db.run(`CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_normalized ON users(email_normalized)`);
+
+  // Non-destructive upgrade for payment_methods country filtering columns
+  const pmCols = await db.all<{ name: string }>('PRAGMA table_info(payment_methods)');
+  const pmColNames = new Set(pmCols.map((c) => c.name));
+  if (!pmColNames.has('country_codes_json')) {
+    await db.run(`ALTER TABLE payment_methods ADD COLUMN country_codes_json TEXT NOT NULL DEFAULT '["BD"]'`);
+    await db.run(
+      `UPDATE payment_methods SET country_codes_json = '["BD","ALL"]' WHERE code = 'bank_transfer'`
+    );
+  }
+  if (!pmColNames.has('currency_code')) {
+    await db.run(`ALTER TABLE payment_methods ADD COLUMN currency_code TEXT NOT NULL DEFAULT 'BDT'`);
+  }
 
   // Non-destructive upgrade for analytics_events columns on existing databases
   const analyticsCols = await db.all<{ name: string }>('PRAGMA table_info(analytics_events)');

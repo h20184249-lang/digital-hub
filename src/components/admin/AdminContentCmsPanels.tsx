@@ -61,7 +61,7 @@ const EMPTY_GAMES: GameItem[] = [];
 const EMPTY_CATEGORIES: Category[] = [];
 const EMPTY_TICKETS: SupportTicket[] = [];
 
-const ACCENT_PRESETS = ['#FF8500', '#2563EB', '#059669', '#DC2626', '#7C3AED'];
+const ACCENT_PRESETS = ['#FF9000', '#FFAA24', '#06142F', '#059669', '#DC2626'];
 
 // =========================================================================
 // 1. GAMES CMS PANEL
@@ -210,22 +210,22 @@ export function AdminGamesPanel({
   return (
     <div className="space-y-5 text-xs">
       {/* Header Toolbar */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
           <div className="relative flex-1 min-w-[180px] max-w-xs">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-[#52627A] dark:text-[#AAB4C5] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search games..."
-              className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+              className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             />
           </div>
           <select
             value={catFilter}
             onChange={(e) => setCatFilter(e.target.value as 'all' | GameCategoryId)}
-            className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-bold"
+            className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white font-bold"
           >
             <option value="all">All Categories ({games.length})</option>
             {GAME_CATEGORIES.map((c) => (
@@ -237,7 +237,7 @@ export function AdminGamesPanel({
           <select
             value={visFilter}
             onChange={(e) => setVisFilter(e.target.value as 'all' | 'visible' | 'hidden')}
-            className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-bold"
+            className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white font-bold"
           >
             <option value="all">All Visibility</option>
             <option value="visible">Visible</option>
@@ -248,7 +248,7 @@ export function AdminGamesPanel({
         <button
           type="button"
           onClick={() => setEditing({ isNew: true, draft: emptyGameDraft() })}
-          className="px-4 py-2 rounded-xl dh-orange-gradient text-white font-bold inline-flex items-center gap-1.5"
+          className="px-4 py-2 rounded-xl dh-accent-gradient text-white font-bold inline-flex items-center gap-1.5"
         >
           <Plus className="w-4 h-4" />
           Add New Game
@@ -256,11 +256,11 @@ export function AdminGamesPanel({
       </div>
 
       {/* Games Table */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 overflow-hidden">
+      <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#E6ECFA] dark:border-slate-800 bg-[#F8FAFF] dark:bg-slate-800/60 text-[#777777] dark:text-slate-400 uppercase text-[10px]">
+              <tr className="border-b border-[#D5E0F2] dark:border-[#263752] bg-[#F5F8FD] dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5] uppercase text-[10px]">
                 <th className="py-3 px-4 font-bold">Game</th>
                 <th className="py-3 px-3 font-bold">Category</th>
                 <th className="py-3 px-3 font-bold">Stats (Views / Plays / DL)</th>
@@ -268,10 +268,10 @@ export function AdminGamesPanel({
                 <th className="py-3 px-4 font-bold text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E6ECFA] dark:divide-slate-800">
+            <tbody className="divide-y divide-[#D5E0F2] dark:divide-[#263752]">
               {filteredGames.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-10 text-center text-[#777777]">
+                  <td colSpan={5} className="py-10 text-center text-[#52627A] dark:text-[#AAB4C5]">
                     No games match the current filter.
                   </td>
                 </tr>
@@ -280,36 +280,36 @@ export function AdminGamesPanel({
                   const st = gameMeta.statsByGame[g.id] || { views: 0, plays: 0, downloads: 0 };
                   const cat = getGameCategoryMeta(g.category);
                   return (
-                    <tr key={g.id} className="hover:bg-[#F8FAFF] dark:hover:bg-slate-800/40">
+                    <tr key={g.id} className="hover:bg-[#F5F8FD] dark:hover:bg-[#0B1933]/60">
                       <td className="py-2.5 px-4">
                         <div className="flex items-center gap-3">
                           <img
                             src={g.imageUrl || '/assets/products/prod_ff_bd_diamonds.jpg'}
                             alt={g.titleEn}
-                            className="w-10 h-10 rounded-xl object-cover border border-[#E6ECFA] dark:border-slate-700 shrink-0"
+                            className="w-10 h-10 rounded-xl object-cover border border-[#D5E0F2] dark:border-[#263752] shrink-0"
                           />
                           <div className="min-w-0">
-                            <p className="font-bold text-[#172033] dark:text-slate-100 truncate">
+                            <p className="font-bold text-[#06142F] dark:text-white truncate">
                               {lang === 'bn' ? g.titleBn : g.titleEn}
                             </p>
-                            <p className="text-[10px] text-[#777777] truncate">
+                            <p className="text-[10px] text-[#52627A] dark:text-[#AAB4C5] truncate">
                               {g.developer} · {g.version || '1.0'} · {g.sizeLabel || '—'}
                             </p>
                           </div>
                         </div>
                       </td>
-                      <td className="py-2.5 px-3 font-bold text-[#172033] dark:text-slate-300">
+                      <td className="py-2.5 px-3 font-bold text-[#06142F] dark:text-white">
                         {lang === 'bn' ? cat.labelBn : cat.labelEn}
                       </td>
                       <td className="py-2.5 px-3 font-mono-num tabular-nums">
                         <span className="font-bold">{st.views}</span> views ·{' '}
                         <span className="text-emerald-600 font-bold">{st.plays}</span> plays ·{' '}
-                        <span className="text-[#FF8500] font-bold">{st.downloads}</span> dl
+                        <span className="text-[#FF9000] font-bold">{st.downloads}</span> dl
                       </td>
                       <td className="py-2.5 px-3">
                         <div className="flex flex-wrap gap-1">
                           {g.visible === false ? (
-                            <span className="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 text-[10px] font-bold">
+                            <span className="px-2 py-0.5 rounded bg-[#F5F8FD] dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5] text-[10px] font-bold">
                               Hidden
                             </span>
                           ) : (
@@ -323,12 +323,12 @@ export function AdminGamesPanel({
                             </span>
                           )}
                           {g.popular && (
-                            <span className="px-1.5 py-0.5 rounded bg-orange-50 text-[#FF8500] text-[10px] font-bold">
+                            <span className="px-1.5 py-0.5 rounded bg-[#FFF7EE] dark:bg-[#FF9000]/15 text-[#FF9000] text-[10px] font-bold">
                               Popular
                             </span>
                           )}
                           {g.isNew && (
-                            <span className="px-1.5 py-0.5 rounded bg-sky-50 text-sky-600 text-[10px] font-bold">
+                            <span className="px-1.5 py-0.5 rounded bg-[#F5F8FD] dark:bg-[#0B1933] text-[#06142F] dark:text-[#FFAA24] text-[10px] font-bold">
                               New
                             </span>
                           )}
@@ -346,7 +346,7 @@ export function AdminGamesPanel({
                                 onError(err instanceof Error ? err.message : 'Visibility update failed.');
                               }
                             }}
-                            className="p-1.5 rounded-lg bg-[#F3F6FF] dark:bg-slate-800 text-[#172033] dark:text-slate-200"
+                            className="p-1.5 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] text-[#06142F] dark:text-white"
                             title={g.visible === false ? 'Show' : 'Hide'}
                           >
                             {g.visible === false ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
@@ -362,7 +362,7 @@ export function AdminGamesPanel({
                                 },
                               })
                             }
-                            className="p-1.5 rounded-lg bg-[#FFF3E5] dark:bg-orange-950/50 text-[#FF8500]"
+                            className="p-1.5 rounded-lg bg-[#FFF7EE] dark:bg-[#FF9000]/15 text-[#FF9000]"
                             title="Edit"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
@@ -388,17 +388,17 @@ export function AdminGamesPanel({
 
       {/* Add/Edit Game Modal */}
       {editing && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-[#E6ECFA] dark:border-slate-800 w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#E6ECFA] dark:border-slate-800 pb-3">
-              <h3 className="text-base font-extrabold text-[#172033] dark:text-slate-100 flex items-center gap-2">
-                <Gamepad2 className="w-4 h-4 text-[#FF8500]" />
+        <div className="fixed inset-0 z-50 bg-[#06142F]/75 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-[#192943] rounded-3xl border border-[#D5E0F2] dark:border-[#263752] w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#D5E0F2] dark:border-[#263752] pb-3">
+              <h3 className="text-base font-extrabold text-[#06142F] dark:text-white flex items-center gap-2">
+                <Gamepad2 className="w-4 h-4 text-[#FF9000]" />
                 {editing.isNew ? 'Add New Game' : `Edit Game: ${editing.draft.titleEn}`}
               </h3>
               <button
                 type="button"
                 onClick={() => setEditing(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="p-1.5 rounded-lg text-[#52627A] dark:text-[#AAB4C5] hover:bg-[#F5F8FD] dark:hover:bg-[#0B1933]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -415,7 +415,7 @@ export function AdminGamesPanel({
                     onChange={(e) =>
                       setEditing({ ...editing, draft: { ...editing.draft, titleEn: e.target.value } })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
                   />
                 </div>
                 <div>
@@ -426,7 +426,7 @@ export function AdminGamesPanel({
                     onChange={(e) =>
                       setEditing({ ...editing, draft: { ...editing.draft, titleBn: e.target.value } })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
                   />
                 </div>
                 <div>
@@ -439,7 +439,7 @@ export function AdminGamesPanel({
                         draft: { ...editing.draft, category: e.target.value as GameCategoryId },
                       })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-bold"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white font-bold"
                   >
                     {GAME_CATEGORIES.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -456,7 +456,7 @@ export function AdminGamesPanel({
                     onChange={(e) =>
                       setEditing({ ...editing, draft: { ...editing.draft, developer: e.target.value } })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
                   />
                 </div>
                 <div>
@@ -468,7 +468,7 @@ export function AdminGamesPanel({
                       setEditing({ ...editing, draft: { ...editing.draft, playUrl: e.target.value } })
                     }
                     placeholder="https://..."
-                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
                   />
                 </div>
                 <div>
@@ -480,7 +480,7 @@ export function AdminGamesPanel({
                       setEditing({ ...editing, draft: { ...editing.draft, downloadUrl: e.target.value } })
                     }
                     placeholder="https://..."
-                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
                   />
                 </div>
                 <div>
@@ -493,7 +493,7 @@ export function AdminGamesPanel({
                         setEditing({ ...editing, draft: { ...editing.draft, version: e.target.value } })
                       }
                       placeholder="v1.0.0"
-                      className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                      className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
                     />
                     <input
                       type="text"
@@ -502,7 +502,7 @@ export function AdminGamesPanel({
                         setEditing({ ...editing, draft: { ...editing.draft, sizeLabel: e.target.value } })
                       }
                       placeholder="120 MB"
-                      className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                      className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
                     />
                   </div>
                 </div>
@@ -516,7 +516,7 @@ export function AdminGamesPanel({
                         draft: { ...editing.draft, relatedProductId: e.target.value },
                       })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
                   >
                     <option value="">None</option>
                     {products.map((p) => (
@@ -537,9 +537,9 @@ export function AdminGamesPanel({
                     onChange={(e) =>
                       setEditing({ ...editing, draft: { ...editing.draft, imageUrl: e.target.value } })
                     }
-                    className="flex-1 px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                    className="flex-1 px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
                   />
-                  <label className="px-3 py-2 rounded-xl bg-[#172033] text-white font-bold inline-flex items-center gap-1 cursor-pointer shrink-0">
+                  <label className="px-3 py-2 rounded-xl bg-[#06142F] dark:bg-[#0B1933] border border-[#263752] text-white font-bold inline-flex items-center gap-1 cursor-pointer shrink-0">
                     <Upload className="w-3.5 h-3.5" />
                     {uploadingThumb ? '...' : 'Upload'}
                     <input type="file" accept="image/*" className="hidden" onChange={handleThumbUpload} />
@@ -556,7 +556,7 @@ export function AdminGamesPanel({
                     onChange={(e) =>
                       setEditing({ ...editing, draft: { ...editing.draft, shortDescEn: e.target.value } })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
                   />
                 </div>
                 <div>
@@ -567,7 +567,7 @@ export function AdminGamesPanel({
                     onChange={(e) =>
                       setEditing({ ...editing, draft: { ...editing.draft, shortDescBn: e.target.value } })
                     }
-                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
                   />
                 </div>
               </div>
@@ -581,7 +581,7 @@ export function AdminGamesPanel({
                     setEditing({ ...editing, draft: { ...editing.draft, screenshotsText: e.target.value } })
                   }
                   placeholder="/assets/products/..."
-                  className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+                  className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white font-mono-num"
                 />
               </div>
 
@@ -597,7 +597,7 @@ export function AdminGamesPanel({
                 ).map(([flag, lbl]) => (
                   <label
                     key={flag}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 font-bold cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] font-bold cursor-pointer"
                   >
                     <input
                       type="checkbox"
@@ -608,25 +608,25 @@ export function AdminGamesPanel({
                           draft: { ...editing.draft, [flag]: e.target.checked },
                         })
                       }
-                      className="accent-[#FF8500] w-3.5 h-3.5"
+                      className="accent-[#FF9000] w-3.5 h-3.5"
                     />
                     <span>{lbl}</span>
                   </label>
                 ))}
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-[#E6ECFA] dark:border-slate-800">
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#D5E0F2] dark:border-[#263752]">
                 <button
                   type="button"
                   onClick={() => setEditing(null)}
-                  className="px-4 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 font-bold"
+                  className="px-4 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] text-[#06142F] dark:text-white font-bold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2 rounded-xl dh-orange-gradient text-white font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
+                  className="px-5 py-2 rounded-xl dh-accent-gradient text-white font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
                 >
                   <Save className="w-3.5 h-3.5" />
                   {saving ? 'Saving...' : 'Save Game'}
@@ -757,8 +757,8 @@ export function AdminUnifiedCategoriesPanel({
             onClick={() => setTab(id)}
             className={`px-3.5 py-2 rounded-xl font-bold border ${
               tab === id
-                ? 'bg-[#FF8500] text-white border-[#FF8500]'
-                : 'bg-white dark:bg-slate-900 border-[#E6ECFA] dark:border-slate-800'
+                ? 'bg-[#FF9000] text-white border-[#FF9000]'
+                : 'bg-white dark:bg-[#192943] border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white'
             }`}
           >
             {lbl}
@@ -770,7 +770,7 @@ export function AdminUnifiedCategoriesPanel({
         <div className="space-y-4">
           <form
             onSubmit={handleCreateCategory}
-            className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 grid grid-cols-1 sm:grid-cols-4 gap-2"
+            className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 grid grid-cols-1 sm:grid-cols-4 gap-2"
           >
             <input
               type="text"
@@ -778,26 +778,26 @@ export function AdminUnifiedCategoriesPanel({
               value={nameEn}
               onChange={(e) => setNameEn(e.target.value)}
               placeholder="Category Name (EN) *"
-              className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+              className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             />
             <input
               type="text"
               value={nameBn}
               onChange={(e) => setNameBn(e.target.value)}
               placeholder="Category Name (BN)"
-              className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+              className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             />
             <input
               type="text"
               value={descEn}
               onChange={(e) => setDescEn(e.target.value)}
               placeholder="Short description..."
-              className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+              className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             />
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 rounded-xl dh-orange-gradient text-white font-bold inline-flex items-center justify-center gap-1.5"
+              className="px-4 py-2 rounded-xl dh-accent-gradient text-white font-bold inline-flex items-center justify-center gap-1.5"
             >
               <Plus className="w-3.5 h-3.5" />
               Add Category
@@ -810,14 +810,14 @@ export function AdminUnifiedCategoriesPanel({
               return (
                 <div
                   key={c.id}
-                  className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 flex items-center justify-between gap-2"
+                  className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 flex items-center justify-between gap-2"
                 >
                   <div className="min-w-0">
-                    <p className="font-extrabold text-[#172033] dark:text-slate-100 truncate">
-                      <FolderTree className="w-3.5 h-3.5 inline mr-1.5 text-[#FF8500]" />
+                    <p className="font-extrabold text-[#06142F] dark:text-white truncate">
+                      <FolderTree className="w-3.5 h-3.5 inline mr-1.5 text-[#FF9000]" />
                       {lang === 'bn' ? c.nameBn : c.nameEn}
                     </p>
-                    <p className="text-[11px] font-mono-num text-[#777777] mt-0.5">
+                    <p className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5] mt-0.5">
                       {count} item(s) · /{c.slug} · {c.active ? 'Active' : 'Hidden'}
                     </p>
                   </div>
@@ -828,7 +828,7 @@ export function AdminUnifiedCategoriesPanel({
                         await adminSaveCategory({ ...c, active: !c.active }, false);
                         onSuccess(`Category "${c.nameEn}" ${!c.active ? 'enabled' : 'hidden'}.`);
                       }}
-                      className="px-2.5 py-1 rounded-lg bg-[#F3F6FF] dark:bg-slate-800 font-bold"
+                      className="px-2.5 py-1 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] text-[#06142F] dark:text-white font-bold"
                     >
                       {c.active ? 'Hide' : 'Show'}
                     </button>
@@ -857,15 +857,15 @@ export function AdminUnifiedCategoriesPanel({
           {MOBILE_APP_CATEGORIES.map((cat) => (
             <div
               key={cat.id}
-              className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 flex items-center justify-between gap-2"
+              className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 flex items-center justify-between gap-2"
             >
               <div>
-                <p className="font-extrabold text-[#172033] dark:text-slate-100">
+                <p className="font-extrabold text-[#06142F] dark:text-white">
                   {lang === 'bn' ? cat.labelBn : cat.labelEn}
                 </p>
-                <p className="text-[11px] font-mono-num text-[#777777]">ID: {cat.id}</p>
+                <p className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">ID: {cat.id}</p>
               </div>
-              <span className="px-2.5 py-1 rounded-lg bg-[#FFF3E5] dark:bg-orange-950/40 text-[#FF8500] font-mono-num font-extrabold">
+              <span className="px-2.5 py-1 rounded-lg bg-[#FFF7EE] dark:bg-[#FF9000]/15 text-[#FF9000] font-mono-num font-extrabold">
                 {appCountsByCat.get(cat.id) || 0} apps
               </span>
             </div>
@@ -878,15 +878,15 @@ export function AdminUnifiedCategoriesPanel({
           {GAME_CATEGORIES.map((cat) => (
             <div
               key={cat.id}
-              className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 flex items-center justify-between gap-2"
+              className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 flex items-center justify-between gap-2"
             >
               <div>
-                <p className="font-extrabold text-[#172033] dark:text-slate-100">
+                <p className="font-extrabold text-[#06142F] dark:text-white">
                   {lang === 'bn' ? cat.labelBn : cat.labelEn}
                 </p>
-                <p className="text-[11px] font-mono-num text-[#777777]">ID: {cat.id}</p>
+                <p className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">ID: {cat.id}</p>
               </div>
-              <span className="px-2.5 py-1 rounded-lg bg-violet-50 dark:bg-violet-950/40 text-violet-600 dark:text-violet-300 font-mono-num font-extrabold">
+              <span className="px-2.5 py-1 rounded-lg bg-[#FFF7EE] dark:bg-[#FF9000]/15 text-[#FF9000] font-mono-num font-extrabold">
                 {gameCountsByCat.get(cat.id) || 0} games
               </span>
             </div>
@@ -922,7 +922,7 @@ export function AdminHomepageEditorPanel({
       .slice()
       .sort((a, b) => a.order - b.order)
   );
-  const [accentColor, setAccentColor] = useState(settings.accentColor || '#FF8500');
+  const [accentColor, setAccentColor] = useState(settings.accentColor || '#FF9000');
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -931,7 +931,7 @@ export function AdminHomepageEditorPanel({
         ? settings.homepageSections
         : DEFAULT_HOMEPAGE_SECTIONS;
     setSections(incoming.slice().sort((a, b) => a.order - b.order));
-    setAccentColor(settings.accentColor || '#FF8500');
+    setAccentColor(settings.accentColor || '#FF9000');
   }, [settings]);
 
   const moveSection = (idx: number, dir: -1 | 1) => {
@@ -967,13 +967,13 @@ export function AdminHomepageEditorPanel({
   return (
     <div className="space-y-5 text-xs">
       {/* Theme Accent Bar */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
-          <h3 className="text-sm font-extrabold text-[#172033] dark:text-slate-100 flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#FF8500]" />
+          <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-[#FF9000]" />
             Storefront Brand Accent Color
           </h3>
-          <p className="text-[#777777]">Controls gradients, buttons, and highlight tokens across Digital Hub BD.</p>
+          <p className="text-[#52627A] dark:text-[#AAB4C5]">Controls gradients, buttons, and highlight tokens across Digital Hub BD.</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -984,7 +984,7 @@ export function AdminHomepageEditorPanel({
               onClick={() => setAccentColor(hex)}
               className={`w-7 h-7 rounded-full border-2 ${
                 accentColor.toUpperCase() === hex.toUpperCase()
-                  ? 'border-[#172033] dark:border-white scale-110'
+                  ? 'border-[#06142F] dark:border-white scale-110'
                   : 'border-transparent'
               }`}
               style={{ backgroundColor: hex }}
@@ -1001,23 +1001,23 @@ export function AdminHomepageEditorPanel({
             type="text"
             value={accentColor}
             onChange={(e) => setAccentColor(e.target.value)}
-            className="w-24 px-2.5 py-1.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num uppercase"
+            className="w-24 px-2.5 py-1.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white font-mono-num uppercase"
           />
         </div>
       </div>
 
       {/* Section Ordering & Visibility */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 overflow-hidden">
-        <div className="p-4 border-b border-[#E6ECFA] dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-extrabold text-[#172033] dark:text-slate-100 flex items-center gap-2">
-            <LayoutGrid className="w-4 h-4 text-[#FF8500]" />
+      <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] overflow-hidden">
+        <div className="p-4 border-b border-[#D5E0F2] dark:border-[#263752] flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white flex items-center gap-2">
+            <LayoutGrid className="w-4 h-4 text-[#FF9000]" />
             Homepage Sections Order &amp; Visibility ({sections.filter((s) => s.visible).length}/{sections.length} visible)
           </h3>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setSections(DEFAULT_HOMEPAGE_SECTIONS.map((s) => ({ ...s })))}
-              className="px-3 py-1.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 font-bold inline-flex items-center gap-1"
+              className="px-3 py-1.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] text-[#06142F] dark:text-white font-bold inline-flex items-center gap-1"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset Defaults
@@ -1026,7 +1026,7 @@ export function AdminHomepageEditorPanel({
               type="button"
               disabled={saving}
               onClick={() => void handleSave()}
-              className="px-4 py-1.5 rounded-xl dh-orange-gradient text-white font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
+              className="px-4 py-1.5 rounded-xl dh-accent-gradient text-white font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
             >
               <Save className="w-3.5 h-3.5" />
               {saving ? 'Saving...' : 'Save Layout'}
@@ -1034,14 +1034,14 @@ export function AdminHomepageEditorPanel({
           </div>
         </div>
 
-        <div className="divide-y divide-[#E6ECFA] dark:divide-slate-800">
+        <div className="divide-y divide-[#D5E0F2] dark:divide-[#263752]">
           {sections.map((sec, idx) => (
             <div
               key={sec.id}
-              className="px-4 py-3 flex flex-wrap items-center justify-between gap-3 hover:bg-[#F8FAFF] dark:hover:bg-slate-800/40"
+              className="px-4 py-3 flex flex-wrap items-center justify-between gap-3 hover:bg-[#F5F8FD] dark:hover:bg-[#0B1933]/60"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <span className="w-6 h-6 rounded-lg bg-[#F3F6FF] dark:bg-slate-800 font-mono-num font-bold text-center leading-6 shrink-0">
+                <span className="w-6 h-6 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] font-mono-num font-bold text-center leading-6 shrink-0">
                   {idx + 1}
                 </span>
                 <label className="inline-flex items-center gap-2 cursor-pointer">
@@ -1053,18 +1053,18 @@ export function AdminHomepageEditorPanel({
                       next[idx] = { ...sec, visible: e.target.checked };
                       setSections(next);
                     }}
-                    className="accent-[#FF8500] w-4 h-4"
+                    className="accent-[#FF9000] w-4 h-4"
                   />
-                  <span className={`font-bold ${sec.visible ? 'text-[#172033] dark:text-slate-100' : 'text-slate-400 line-through'}`}>
+                  <span className={`font-bold ${sec.visible ? 'text-[#06142F] dark:text-white' : 'text-[#52627A] dark:text-[#AAB4C5] line-through'}`}>
                     {lang === 'bn' ? sec.labelBn : sec.labelEn}
                   </span>
                 </label>
-                <span className="text-[10px] font-mono-num text-[#777777]">({sec.id})</span>
+                <span className="text-[10px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">({sec.id})</span>
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
                 {typeof sec.limit === 'number' && (
-                  <label className="inline-flex items-center gap-1 text-[11px] font-bold text-[#777777]">
+                  <label className="inline-flex items-center gap-1 text-[11px] font-bold text-[#52627A] dark:text-[#AAB4C5]">
                     Limit:
                     <input
                       type="number"
@@ -1077,7 +1077,7 @@ export function AdminHomepageEditorPanel({
                         next[idx] = { ...sec, limit: val };
                         setSections(next);
                       }}
-                      className="w-14 px-2 py-1 rounded-lg bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num text-center"
+                      className="w-14 px-2 py-1 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white font-mono-num text-center"
                     />
                   </label>
                 )}
@@ -1085,7 +1085,7 @@ export function AdminHomepageEditorPanel({
                   type="button"
                   disabled={idx === 0}
                   onClick={() => moveSection(idx, -1)}
-                  className="p-1.5 rounded-lg bg-[#F3F6FF] dark:bg-slate-800 disabled:opacity-30"
+                  className="p-1.5 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] disabled:opacity-30"
                   title="Move up"
                 >
                   <ArrowUp className="w-3.5 h-3.5" />
@@ -1094,7 +1094,7 @@ export function AdminHomepageEditorPanel({
                   type="button"
                   disabled={idx === sections.length - 1}
                   onClick={() => moveSection(idx, 1)}
-                  className="p-1.5 rounded-lg bg-[#F3F6FF] dark:bg-slate-800 disabled:opacity-30"
+                  className="p-1.5 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] disabled:opacity-30"
                   title="Move down"
                 >
                   <ArrowDown className="w-3.5 h-3.5" />
@@ -1147,31 +1147,31 @@ export function AdminSupportCenterPanel({
   return (
     <div className="space-y-5 text-xs">
       {/* Broken Link Reports Alert Section */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 space-y-3">
-        <h3 className="text-sm font-extrabold text-[#172033] dark:text-slate-100 flex items-center gap-2">
+      <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 space-y-3">
+        <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white flex items-center gap-2">
           <Flag className="w-4 h-4 text-[#DC2626]" />
           Broken App Link Reports ({openReports.length} open / {reports.length} total)
         </h3>
         {reports.length === 0 ? (
-          <p className="text-[#777777] py-2">No broken link reports submitted.</p>
+          <p className="text-[#52627A] dark:text-[#AAB4C5] py-2">No broken link reports submitted.</p>
         ) : (
           <div className="space-y-2">
             {reports.slice(0, 15).map((r) => (
               <div
                 key={r.id}
-                className="p-3 rounded-xl bg-[#F8FAFF] dark:bg-slate-800/60 border border-[#E6ECFA] dark:border-slate-700 flex flex-wrap items-center justify-between gap-2"
+                className="p-3 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex flex-wrap items-center justify-between gap-2"
               >
                 <div>
-                  <p className="font-bold text-[#172033] dark:text-slate-100 flex items-center gap-1.5">
-                    <AlertTriangle className="w-3.5 h-3.5 text-[#FF8500]" />
+                  <p className="font-bold text-[#06142F] dark:text-white flex items-center gap-1.5">
+                    <AlertTriangle className="w-3.5 h-3.5 text-[#FF9000]" />
                     {r.appName} ({r.appId})
                   </p>
-                  <p className="text-[11px] text-[#777777]">
+                  <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
                     {r.reason} · {formatDateShort(r.createdAt, lang)}
                   </p>
                 </div>
                 {r.status === 'resolved' ? (
-                  <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold inline-flex items-center gap-1">
+                  <span className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 font-bold inline-flex items-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     Resolved
                   </span>
@@ -1207,8 +1207,8 @@ export function AdminSupportCenterPanel({
       {/* Customer Support Tickets */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-extrabold text-[#172033] dark:text-slate-100 flex items-center gap-2">
-            <LifeBuoy className="w-4 h-4 text-[#FF8500]" />
+          <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white flex items-center gap-2">
+            <LifeBuoy className="w-4 h-4 text-[#FF9000]" />
             Customer Support Tickets ({tickets.length})
           </h3>
           <div className="flex gap-1.5">
@@ -1225,8 +1225,8 @@ export function AdminSupportCenterPanel({
                 onClick={() => setStatusFilter(k)}
                 className={`px-3 py-1 rounded-xl font-bold ${
                   statusFilter === k
-                    ? 'bg-[#FF8500] text-white'
-                    : 'bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800'
+                    ? 'bg-[#FF9000] text-white'
+                    : 'bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white'
                 }`}
               >
                 {lbl}
@@ -1236,39 +1236,39 @@ export function AdminSupportCenterPanel({
         </div>
 
         {filteredTickets.length === 0 ? (
-          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-8 text-center text-[#777777]">
+          <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-8 text-center text-[#52627A] dark:text-[#AAB4C5]">
             No support tickets match the selected status.
           </div>
         ) : (
           filteredTickets.map((tk) => (
             <div
               key={tk.id}
-              className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 space-y-2.5"
+              className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 space-y-2.5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-bold text-[#172033] dark:text-slate-100 flex items-center gap-1.5">
-                    <MessageSquare className="w-3.5 h-3.5 text-[#FF8500]" />
+                  <p className="font-bold text-[#06142F] dark:text-white flex items-center gap-1.5">
+                    <MessageSquare className="w-3.5 h-3.5 text-[#FF9000]" />
                     {tk.subject}
                   </p>
                   {tk.category && (
-                    <span className="px-2 py-0.5 rounded-md bg-[#FFF3E5] dark:bg-orange-950/40 text-[#FF8500] font-bold uppercase text-[10px]">
+                    <span className="px-2 py-0.5 rounded-md bg-[#FFF7EE] dark:bg-[#FF9000]/15 text-[#FF9000] font-bold uppercase text-[10px]">
                       {tk.category}
                     </span>
                   )}
                   {tk.orderNumber && (
-                    <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 font-mono-num text-[10px]">
+                    <span className="px-2 py-0.5 rounded-md bg-[#F5F8FD] dark:bg-[#0B1933] font-mono-num text-[10px]">
                       #{tk.orderNumber}
                     </span>
                   )}
                 </div>
-                <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 font-bold uppercase text-[10px]">
+                <span className="px-2 py-0.5 rounded-md bg-[#F5F8FD] dark:bg-[#0B1933] font-bold uppercase text-[10px]">
                   {tk.status}
                 </span>
               </div>
 
-              <p className="text-[#777777] dark:text-slate-300">{tk.message}</p>
-              <p className="text-[10px] font-mono-num text-[#777777]">
+              <p className="text-[#52627A] dark:text-[#AAB4C5]">{tk.message}</p>
+              <p className="text-[10px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
                 From: {tk.userEmail || tk.userId} · {formatDateShort(tk.createdAt, lang)}
               </p>
 
@@ -1277,12 +1277,12 @@ export function AdminSupportCenterPanel({
                   href={tk.screenshotDataUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-block rounded-xl overflow-hidden border border-[#E6ECFA] dark:border-slate-700"
+                  className="inline-block rounded-xl overflow-hidden border border-[#D5E0F2] dark:border-[#263752]"
                 >
                   <img
                     src={tk.screenshotDataUrl}
                     alt="Ticket attachment"
-                    className="max-h-36 w-auto object-contain bg-slate-50 dark:bg-slate-950"
+                    className="max-h-36 w-auto object-contain bg-[#F5F8FD] dark:bg-[#0B1933]"
                   />
                 </a>
               )}
@@ -1293,7 +1293,7 @@ export function AdminSupportCenterPanel({
                   value={replies[tk.id] ?? tk.adminReply ?? ''}
                   onChange={(e) => setReplies({ ...replies, [tk.id]: e.target.value })}
                   placeholder="Write support reply..."
-                  className="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                  className="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
                 />
                 <button
                   type="button"

@@ -334,20 +334,20 @@ export function ServiceOrderFormFields({
   };
 
   return (
-    <div className="space-y-3 p-3.5 rounded-2xl bg-[#F3F6FF] border border-[#E6ECFA]">
+    <div className="space-y-3 p-3.5 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752]">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-extrabold text-[#172033]">
+        <p className="text-xs font-extrabold text-[#06142F] dark:text-white">
           {lang === 'bn' ? 'সার্ভিস ডেলিভারি ও অ্যাকাউন্ট তথ্য' : 'Service Delivery Information'}
         </p>
-        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#059669]">
+        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
           <Lock className="w-3 h-3" />
           {lang === 'bn' ? 'পাসওয়ার্ড প্রয়োজন নেই' : 'No Password Required'}
         </span>
       </div>
 
       {/* ZERO PASSWORD GUARANTEE */}
-      <div className="flex items-start gap-2 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900 leading-relaxed">
-        <ShieldCheck className="w-4 h-4 text-[#059669] shrink-0 mt-0.5" />
+      <div className="flex items-start gap-2 p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-800/60 text-[11px] text-emerald-900 dark:text-emerald-200 leading-relaxed">
+        <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
         <span>
           {lang === 'bn'
             ? 'নিরাপত্তা গ্যারান্টি: কোনো গেম বা সোশ্যাল মিডিয়া সার্ভিসের জন্যই আপনার ব্যক্তিগত পাসওয়ার্ড চাওয়া হয় না। শুধুমাত্র নিচের নির্দিষ্ট তথ্য দিন।'
@@ -359,7 +359,7 @@ export function ServiceOrderFormFields({
         <div className="space-y-2.5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label className="block text-[11px] font-bold text-[#172033] mb-1">
+              <label className="block text-[11px] font-bold text-[#06142F] dark:text-white mb-1">
                 {lang === 'bn' ? 'ফ্রি ফায়ার প্লেয়ার UID *' : 'Free Fire Player UID *'}
               </label>
               <input
@@ -368,17 +368,17 @@ export function ServiceOrderFormFields({
                 value={values.playerId}
                 onChange={(e) => setField('playerId', e.target.value)}
                 placeholder={lang === 'bn' ? 'যেমন: 2458910342' : 'e.g. 2458910342'}
-                className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#E6ECFA] text-xs font-mono-num focus:outline-none focus:border-[#FF8500]"
+                className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-xs font-mono-num text-[#06142F] dark:text-white placeholder:text-[#52627A]/70 focus:outline-none focus:border-[#FF9000]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#172033] mb-1">
+              <label className="block text-[11px] font-bold text-[#06142F] dark:text-white mb-1">
                 {lang === 'bn' ? 'গেম সার্ভার নির্বাচন *' : 'Select Server *'}
               </label>
               <select
                 value={values.server}
                 onChange={(e) => setField('server', e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#E6ECFA] text-xs font-bold text-[#172033] focus:outline-none focus:border-[#FF8500]"
+                className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
               >
                 <option value="BD Server (Bangladesh)">Bangladesh (BD Server)</option>
                 <option value="Indonesia">Indonesia (ID Server)</option>
@@ -390,7 +390,7 @@ export function ServiceOrderFormFields({
           </div>
           {isAirdrop && (
             <div>
-              <label className="block text-[11px] font-bold text-[#172033] mb-1">
+              <label className="block text-[11px] font-bold text-[#06142F] dark:text-white mb-1">
                 {lang === 'bn' ? 'WhatsApp যোগাযোগ নম্বর (দ্রুত এয়ারড্রপ আপডেটের জন্য)' : 'WhatsApp Number (For Airdrop Delivery Updates)'}
               </label>
               <input
@@ -398,7 +398,7 @@ export function ServiceOrderFormFields({
                 value={values.contactHandle}
                 onChange={(e) => setField('contactHandle', e.target.value)}
                 placeholder="017XXXXXXXX"
-                className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#E6ECFA] text-xs font-mono-num focus:outline-none focus:border-[#FF8500]"
+                className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-xs font-mono-num text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
               />
             </div>
           )}
@@ -409,7 +409,7 @@ export function ServiceOrderFormFields({
         <div className="space-y-2.5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label className="block text-[11px] font-bold text-[#172033] mb-1">
+              <label className="block text-[11px] font-bold text-[#06142F] dark:text-white mb-1">
                 {playerLabel}
               </label>
               <input
@@ -428,11 +428,11 @@ export function ServiceOrderFormFields({
                           ? 'সঠিক ID বা ইউজারনেম লিখুন'
                           : 'Enter exact ID or #Tag'
                 }
-                className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#E6ECFA] text-xs font-mono-num focus:outline-none focus:border-[#FF8500]"
+                className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-xs font-mono-num text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#172033] mb-1">
+              <label className="block text-[11px] font-bold text-[#06142F] dark:text-white mb-1">
                 {isEfootball
                   ? lang === 'bn'
                     ? 'ডিভাইস প্ল্যাটফর্ম *'
@@ -445,7 +445,7 @@ export function ServiceOrderFormFields({
                 <select
                   value={values.region}
                   onChange={(e) => setField('region', e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#E6ECFA] text-xs font-bold text-[#172033] focus:outline-none focus:border-[#FF8500]"
+                  className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
                 >
                   <option value="Android">Android (Google Play)</option>
                   <option value="iPhone / iOS">iPhone / iOS (App Store)</option>
@@ -454,7 +454,7 @@ export function ServiceOrderFormFields({
                 <select
                   value={values.region}
                   onChange={(e) => setField('region', e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#E6ECFA] text-xs font-bold text-[#172033] focus:outline-none focus:border-[#FF8500]"
+                  className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
                 >
                   <option value="Global">Global</option>
                   <option value="Asia">Asia / SEA</option>
@@ -468,7 +468,7 @@ export function ServiceOrderFormFields({
           </div>
           {(isEfootball || bk === 'dls') && (
             <div>
-              <label className="block text-[11px] font-bold text-[#172033] mb-1">
+              <label className="block text-[11px] font-bold text-[#06142F] dark:text-white mb-1">
                 {lang === 'bn' ? 'WhatsApp নম্বর (ঐচ্ছিক — দ্রুত কনফার্মেশনের জন্য)' : 'WhatsApp Number (Optional — Fast Delivery Contact)'}
               </label>
               <input
@@ -476,7 +476,7 @@ export function ServiceOrderFormFields({
                 value={values.contactHandle}
                 onChange={(e) => setField('contactHandle', e.target.value)}
                 placeholder="017XXXXXXXX"
-                className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#E6ECFA] text-xs font-mono-num focus:outline-none focus:border-[#FF8500]"
+                className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-xs font-mono-num text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
               />
             </div>
           )}
@@ -486,7 +486,7 @@ export function ServiceOrderFormFields({
       {formType === 'telegram' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label className="block text-[11px] font-bold text-[#172033] mb-1">
+            <label className="block text-[11px] font-bold text-[#06142F] dark:text-white mb-1">
               {isTelegramMembers
                 ? lang === 'bn'
                   ? 'টেলিগ্রাম চ্যানেল / গ্রুপ লিংক *'
@@ -501,14 +501,14 @@ export function ServiceOrderFormFields({
               value={values.telegramUsername}
               onChange={(e) => setField('telegramUsername', e.target.value)}
               placeholder={isTelegramMembers ? 'https://t.me/yourchannel or @channel' : '@your_telegram_username'}
-              className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#E6ECFA] text-xs font-semibold focus:outline-none focus:border-[#FF8500]"
+              className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-xs font-semibold text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-[#172033] mb-1">
+            <label className="block text-[11px] font-bold text-[#06142F] dark:text-white mb-1">
               {lang === 'bn' ? 'নির্বাচিত প্যাকেজ / মেয়াদ' : 'Selected Package / Duration'}
             </label>
-            <div className="px-3 py-2.5 rounded-xl bg-white border border-[#E6ECFA] text-xs font-bold text-[#FF8500] truncate">
+            <div className="px-3 py-2.5 rounded-xl bg-white dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold text-[#FF9000] truncate">
               {pkgName} × {quantity}
             </div>
           </div>
@@ -519,13 +519,13 @@ export function ServiceOrderFormFields({
         <div className="space-y-2.5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label className="block text-[11px] font-bold text-[#172033] mb-1">
+              <label className="block text-[11px] font-bold text-[#06142F] dark:text-white mb-1">
                 {lang === 'bn' ? 'গিফট কার্ড রিজিয়ন *' : 'Card Region *'}
               </label>
               <select
                 value={values.region}
                 onChange={(e) => setField('region', e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#E6ECFA] text-xs font-bold text-[#172033] focus:outline-none focus:border-[#FF8500]"
+                className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
               >
                 <option value="Global">Global Region</option>
                 <option value="USA (USD)">USA (USD)</option>
@@ -536,16 +536,16 @@ export function ServiceOrderFormFields({
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#172033] mb-1">
+              <label className="block text-[11px] font-bold text-[#06142F] dark:text-white mb-1">
                 {lang === 'bn' ? 'কার্ড ডিনমিনেশন' : 'Card Denomination'}
               </label>
-              <div className="px-3 py-2.5 rounded-xl bg-white border border-[#E6ECFA] text-xs font-bold text-[#FF8500] truncate">
+              <div className="px-3 py-2.5 rounded-xl bg-white dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold text-[#FF9000] truncate">
                 {pkgName} × {quantity}
               </div>
             </div>
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-[#172033] mb-1">
+            <label className="block text-[11px] font-bold text-[#06142F] dark:text-white mb-1">
               {lang === 'bn' ? 'ডেলিভারি ইমেইল (কোড পাওয়ার জন্য) *' : 'Delivery Email (To Receive Redeem Code) *'}
             </label>
             <input
@@ -554,7 +554,7 @@ export function ServiceOrderFormFields({
               value={values.deliveryEmail}
               onChange={(e) => setField('deliveryEmail', e.target.value)}
               placeholder="name@example.com"
-              className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#E6ECFA] text-xs focus:outline-none focus:border-[#FF8500]"
+              className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
             />
           </div>
         </div>
@@ -563,7 +563,7 @@ export function ServiceOrderFormFields({
       {formType === 'social' && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <div className="sm:col-span-2">
-            <label className="block text-[11px] font-bold text-[#172033] mb-1">
+            <label className="block text-[11px] font-bold text-[#06142F] dark:text-white mb-1">
               {socialTargetLabel}
             </label>
             <input
@@ -572,14 +572,14 @@ export function ServiceOrderFormFields({
               value={values.profileUrl}
               onChange={(e) => setField('profileUrl', e.target.value)}
               placeholder={socialPlaceholder}
-              className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#E6ECFA] text-xs focus:outline-none focus:border-[#FF8500]"
+              className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-[#172033] mb-1">
+            <label className="block text-[11px] font-bold text-[#06142F] dark:text-white mb-1">
               {lang === 'bn' ? 'পরিমাণ (Quantity)' : 'Selected Quantity'}
             </label>
-            <div className="px-3 py-2.5 rounded-xl bg-white border border-[#E6ECFA] text-xs font-bold text-[#FF8500] truncate">
+            <div className="px-3 py-2.5 rounded-xl bg-white dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold text-[#FF9000] truncate">
               {pkgName} × {quantity}
             </div>
           </div>
@@ -589,7 +589,7 @@ export function ServiceOrderFormFields({
       {formType === 'subscription' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label className="block text-[11px] font-bold text-[#172033] mb-1">
+            <label className="block text-[11px] font-bold text-[#06142F] dark:text-white mb-1">
               {subEmailLabel}
             </label>
             <input
@@ -598,11 +598,11 @@ export function ServiceOrderFormFields({
               value={values.deliveryEmail}
               onChange={(e) => setField('deliveryEmail', e.target.value)}
               placeholder="your.email@gmail.com"
-              className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#E6ECFA] text-xs focus:outline-none focus:border-[#FF8500]"
+              className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-[#172033] mb-1">
+            <label className="block text-[11px] font-bold text-[#06142F] dark:text-white mb-1">
               {lang === 'bn' ? 'WhatsApp নম্বর (দ্রুত ডেলিভারি) *' : 'WhatsApp Contact Number *'}
             </label>
             <input
@@ -611,7 +611,7 @@ export function ServiceOrderFormFields({
               value={values.contactHandle}
               onChange={(e) => setField('contactHandle', e.target.value)}
               placeholder={lang === 'bn' ? '017XXXXXXXX বা @username' : '017XXXXXXXX or @username'}
-              className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#E6ECFA] text-xs font-mono-num focus:outline-none focus:border-[#FF8500]"
+              className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-xs font-mono-num text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
             />
           </div>
         </div>
@@ -620,7 +620,7 @@ export function ServiceOrderFormFields({
       {formType === 'design' && (
         <div className="space-y-2.5">
           <div>
-            <label className="block text-[11px] font-bold text-[#172033] mb-1">
+            <label className="block text-[11px] font-bold text-[#06142F] dark:text-white mb-1">
               {lang === 'bn' ? 'প্রজেক্টের বিবরণ / ডোমেইন / নির্দেশনা *' : 'Project Requirements & Specifications *'}
             </label>
             <textarea
@@ -633,13 +633,13 @@ export function ServiceOrderFormFields({
                   ? 'ব্র্যান্ড নাম, কালার, সাইজ অথবা ডোমেইন নাম সম্পর্কে বিস্তারিত লিখুন...'
                   : 'Describe brand name, desired dimensions, domain name, style & deliverables...'
               }
-              className="w-full px-3 py-2 rounded-xl bg-white border border-[#E6ECFA] text-xs focus:outline-none focus:border-[#FF8500]"
+              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-start">
             <div>
-              <label className="block text-[11px] font-bold text-[#172033] mb-1">
+              <label className="block text-[11px] font-bold text-[#06142F] dark:text-white mb-1">
                 {lang === 'bn' ? 'ডেলিভারি ইমেইল *' : 'Delivery Email *'}
               </label>
               <input
@@ -648,23 +648,23 @@ export function ServiceOrderFormFields({
                 value={values.deliveryEmail}
                 onChange={(e) => setField('deliveryEmail', e.target.value)}
                 placeholder="name@example.com"
-                className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#E6ECFA] text-xs focus:outline-none focus:border-[#FF8500]"
+                className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
               />
             </div>
 
             {onReferenceAttachmentChange && (
               <div>
-                <label className="block text-[11px] font-bold text-[#172033] mb-1">
+                <label className="block text-[11px] font-bold text-[#06142F] dark:text-white mb-1">
                   {lang === 'bn' ? 'রেফারেন্স ফাইল / স্যাম্পল (ঐচ্ছিক)' : 'Reference Image Upload (Optional)'}
                 </label>
                 {referenceAttachmentUrl ? (
-                  <div className="flex items-center gap-2 p-2 rounded-xl bg-white border border-[#E6ECFA]">
+                  <div className="flex items-center gap-2 p-2 rounded-xl bg-white dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752]">
                     <img
                       src={referenceAttachmentUrl}
                       alt="Reference preview"
-                      className="w-10 h-10 rounded-lg object-cover border border-[#E6ECFA]"
+                      className="w-10 h-10 rounded-lg object-cover border border-[#D5E0F2] dark:border-[#263752]"
                     />
-                    <span className="text-[11px] font-bold text-[#059669] flex-1 truncate">
+                    <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex-1 truncate">
                       {attachedFileName || (lang === 'bn' ? 'ফাইল সংযুক্ত হয়েছে' : 'Attached')}
                     </span>
                     <button
@@ -674,21 +674,21 @@ export function ServiceOrderFormFields({
                         setUploadError('');
                         onReferenceAttachmentChange('');
                       }}
-                      className="p-1 rounded-lg bg-[#F3F6FF] text-[#777777] hover:text-[#DC2626]"
+                      className="p-1 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] text-[#52627A] hover:text-red-500 cursor-pointer"
                       aria-label="Remove attachment"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 ) : (
-                  <label className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-white border border-dashed border-[#FF8500]/50 text-xs font-bold text-[#172033] hover:border-[#FF8500] cursor-pointer">
-                    <Upload className="w-3.5 h-3.5 text-[#FF8500]" />
+                  <label className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-white dark:bg-[#06142F] border border-dashed border-[#FF9000]/50 text-xs font-bold text-[#06142F] dark:text-white hover:border-[#FF9000] cursor-pointer">
+                    <Upload className="w-3.5 h-3.5 text-[#FF9000]" />
                     <span>{lang === 'bn' ? 'ছবি আপলোড করুন' : 'Upload Reference'}</span>
                     <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
                   </label>
                 )}
                 {uploadError && (
-                  <p className="text-[11px] font-semibold text-[#DC2626] mt-1">{uploadError}</p>
+                  <p className="text-[11px] font-semibold text-red-500 mt-1">{uploadError}</p>
                 )}
               </div>
             )}
@@ -697,7 +697,7 @@ export function ServiceOrderFormFields({
       )}
 
       <div>
-        <label className="block text-[11px] font-semibold text-[#777777] mb-1">
+        <label className="block text-[11px] font-semibold text-[#52627A] dark:text-[#AAB4C5] mb-1">
           {lang === 'bn' ? 'অতিরিক্ত নোট (ঐচ্ছিক)' : 'Additional Note (Optional)'}
         </label>
         <input
@@ -709,7 +709,7 @@ export function ServiceOrderFormFields({
               ? 'কোনো বিশেষ নির্দেশনা থাকলে লিখুন...'
               : 'Any special instructions for our fulfillment team...'
           }
-          className="w-full px-3 py-2 rounded-xl bg-white border border-[#E6ECFA] text-xs focus:outline-none focus:border-[#FF8500]"
+          className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
         />
       </div>
     </div>

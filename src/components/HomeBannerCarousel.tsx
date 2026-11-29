@@ -23,69 +23,69 @@ export const BANNER_THEME_STYLES: Record<HeroBannerThemeVariant, BannerThemeStyl
     id: 'navy_services',
     labelBn: 'ডার্ক নেভি ও অরেঞ্জ',
     labelEn: 'Dark Navy & Orange',
-    swatchBg: '#172033',
-    swatchAccent: '#FF8500',
+    swatchBg: '#06142F',
+    swatchAccent: '#FF9000',
     containerClass:
-      'bg-gradient-to-br from-[#172033] via-[#1C2840] to-[#11192B] border border-[#24324D]',
+      'bg-gradient-to-br from-[#06142F] via-[#0B1933] to-[#192943] border border-[#263752]',
     accentOverlayClass:
-      'bg-[radial-gradient(circle_at_90%_20%,rgba(255,133,0,0.22),transparent_52%)]',
-    accentCornerClass: 'bg-[#FF8500]/90',
-    imageScrimCoverClass: 'bg-gradient-to-r from-[#172033] via-[#172033]/85 to-[#172033]/35',
-    imageScrimContainClass: 'bg-gradient-to-r from-[#172033]/92 via-[#172033]/60 to-transparent',
+      'bg-[radial-gradient(circle_at_90%_20%,rgba(255,144,0,0.22),transparent_52%)]',
+    accentCornerClass: 'bg-[#FF9000]/90',
+    imageScrimCoverClass: 'bg-gradient-to-r from-[#06142F] via-[#0B1933]/85 to-[#192943]/35',
+    imageScrimContainClass: 'bg-gradient-to-r from-[#06142F]/92 via-[#0B1933]/60 to-transparent',
     titleClass: 'text-white',
-    subtitleClass: 'text-slate-200',
-    buttonClass: 'bg-[#FF8500] hover:bg-[#EA7600] text-white shadow-sm',
+    subtitleClass: 'text-[#AAB4C5]',
+    buttonClass: 'bg-[#FF9000] hover:bg-[#FFAA24] text-white shadow-sm',
   },
   white_wallet: {
     id: 'white_wallet',
-    labelBn: 'ক্লিন হোয়াইট ও অরেঞ্জ',
-    labelEn: 'Clean White & Orange',
-    swatchBg: '#FFFFFF',
-    swatchAccent: '#FF8500',
+    labelBn: 'নেভি কার্ড ও অরেঞ্জ',
+    labelEn: 'Navy Card & Orange',
+    swatchBg: '#192943',
+    swatchAccent: '#FFAA24',
     containerClass:
-      'bg-white border border-[#E6ECFA] shadow-[0_10px_30px_rgba(23,32,51,0.08)]',
+      'bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] shadow-[0_10px_30px_rgba(6,20,47,0.22)]',
     accentOverlayClass:
-      'bg-[radial-gradient(circle_at_92%_50%,rgba(255,133,0,0.12),transparent_52%)]',
-    accentCornerClass: 'bg-[#FF8500]',
-    imageScrimCoverClass: 'bg-gradient-to-r from-white via-white/90 to-white/40',
-    imageScrimContainClass: 'bg-gradient-to-r from-white/95 via-white/75 to-transparent',
-    titleClass: 'text-[#172033]',
-    subtitleClass: 'text-[#475569]',
-    buttonClass: 'bg-[#FF8500] hover:bg-[#EA7600] text-white shadow-sm',
+      'bg-[radial-gradient(circle_at_92%_50%,rgba(255,170,36,0.16),transparent_52%)]',
+    accentCornerClass: 'bg-[#FF9000]',
+    imageScrimCoverClass: 'bg-gradient-to-r from-[#0B1933] via-[#192943]/90 to-[#192943]/40',
+    imageScrimContainClass: 'bg-gradient-to-r from-[#0B1933]/95 via-[#192943]/75 to-transparent',
+    titleClass: 'text-[#06142F] dark:text-white',
+    subtitleClass: 'text-[#52627A] dark:text-[#AAB4C5]',
+    buttonClass: 'bg-[#FF9000] hover:bg-[#FFAA24] text-white shadow-sm',
   },
   orange_gaming: {
     id: 'orange_gaming',
     labelBn: 'অরেঞ্জ ও ডার্ক নেভি',
-    labelEn: 'Signature Orange',
-    swatchBg: '#FF8500',
-    swatchAccent: '#172033',
+    labelEn: 'Orange & Dark Navy',
+    swatchBg: '#FF9000',
+    swatchAccent: '#FFAA24',
     containerClass:
-      'bg-gradient-to-br from-[#FF8500] via-[#F77B00] to-[#DE6400] border border-[#FF9924]',
+      'bg-gradient-to-br from-[#FF9000] via-[#E67E00] to-[#0B1933] border border-[#FFAA24]/45',
     accentOverlayClass:
-      'bg-[radial-gradient(circle_at_95%_85%,rgba(23,32,51,0.22),transparent_55%)]',
-    accentCornerClass: 'bg-[#172033]',
-    imageScrimCoverClass: 'bg-gradient-to-r from-[#DE6400] via-[#FF8500]/85 to-[#FF8500]/35',
-    imageScrimContainClass: 'bg-gradient-to-r from-[#DE6400]/92 via-[#FF8500]/65 to-transparent',
+      'bg-[radial-gradient(circle_at_95%_85%,rgba(255,170,36,0.24),transparent_55%)]',
+    accentCornerClass: 'bg-[#FFAA24]',
+    imageScrimCoverClass: 'bg-gradient-to-r from-[#06142F] via-[#E67E00]/85 to-[#FF9000]/35',
+    imageScrimContainClass: 'bg-gradient-to-r from-[#06142F]/92 via-[#E67E00]/65 to-transparent',
     titleClass: 'text-white',
     subtitleClass: 'text-white/95',
-    buttonClass: 'bg-[#172033] hover:bg-[#0F172A] text-white shadow-sm',
+    buttonClass: 'bg-[#06142F] hover:bg-[#0B1933] text-white border border-[#FFAA24]/45 shadow-sm',
   },
   navy_support: {
     id: 'navy_support',
     labelBn: 'ক্লাসিক নেভি ও হোয়াইট',
     labelEn: 'Classic Navy & White',
-    swatchBg: '#0F172A',
+    swatchBg: '#0B1933',
     swatchAccent: '#FFFFFF',
     containerClass:
-      'bg-gradient-to-br from-[#101829] via-[#172033] to-[#1E2B45] border border-[#293856]',
+      'bg-gradient-to-br from-[#06142F] via-[#0B1933] to-[#192943] border border-[#263752]',
     accentOverlayClass:
-      'bg-[radial-gradient(circle_at_88%_80%,rgba(255,255,255,0.09),transparent_50%)]',
+      'bg-[radial-gradient(circle_at_88%_80%,rgba(255,255,255,0.08),transparent_50%)]',
     accentCornerClass: 'bg-white/90',
-    imageScrimCoverClass: 'bg-gradient-to-r from-[#101829] via-[#172033]/85 to-[#172033]/35',
-    imageScrimContainClass: 'bg-gradient-to-r from-[#101829]/92 via-[#172033]/60 to-transparent',
+    imageScrimCoverClass: 'bg-gradient-to-r from-[#06142F] via-[#0B1933]/85 to-[#192943]/35',
+    imageScrimContainClass: 'bg-gradient-to-r from-[#06142F]/92 via-[#0B1933]/60 to-transparent',
     titleClass: 'text-white',
-    subtitleClass: 'text-slate-200',
-    buttonClass: 'bg-white hover:bg-[#F3F6FF] text-[#172033] shadow-sm',
+    subtitleClass: 'text-[#AAB4C5]',
+    buttonClass: 'bg-white hover:bg-[#F5F8FD] text-[#06142F] shadow-sm',
   },
 };
 
@@ -364,7 +364,7 @@ export function HomeBannerCarousel({
               goPrev();
             }}
             aria-label={lang === 'bn' ? 'আগের ব্যানার' : 'Previous banner'}
-            className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-[#172033]/65 hover:bg-[#FF8500] text-white items-center justify-center opacity-0 group-hover:opacity-100 transition-all shadow-md cursor-pointer"
+            className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-[#06142F]/75 hover:bg-[#FF9000] text-white items-center justify-center opacity-0 group-hover:opacity-100 transition-all shadow-md cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
@@ -375,7 +375,7 @@ export function HomeBannerCarousel({
               goNext();
             }}
             aria-label={lang === 'bn' ? 'পরবর্তী ব্যানার' : 'Next banner'}
-            className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-[#172033]/65 hover:bg-[#FF8500] text-white items-center justify-center opacity-0 group-hover:opacity-100 transition-all shadow-md cursor-pointer"
+            className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-[#06142F]/75 hover:bg-[#FF9000] text-white items-center justify-center opacity-0 group-hover:opacity-100 transition-all shadow-md cursor-pointer"
           >
             <ArrowRight className="w-4 h-4" />
           </button>
@@ -392,8 +392,8 @@ export function HomeBannerCarousel({
                   aria-current={isActive ? 'true' : undefined}
                   className={`h-1.5 rounded-full transition-all cursor-pointer ${
                     isActive
-                      ? 'w-6 bg-[#FF8500]'
-                      : 'w-2 bg-[#172033]/20 dark:bg-slate-600 hover:bg-[#FF8500]/50'
+                      ? 'w-6 bg-[#FF9000]'
+                      : 'w-2 bg-[#06142F]/25 dark:bg-[#263752] hover:bg-[#FF9000]/60'
                   }`}
                 />
               );

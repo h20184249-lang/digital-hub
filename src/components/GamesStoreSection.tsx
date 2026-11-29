@@ -232,21 +232,21 @@ export function GamesStoreSection({
             <button
               type="button"
               onClick={onBackHome}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#64748B] dark:text-slate-400 hover:text-[#FF8500] transition-colors mb-1 cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#64748B] dark:text-[#AAB4C5] hover:text-[#FF9000] transition-colors mb-1 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>{lang === 'bn' ? 'হোম পেজে ফিরুন' : 'Back to Home'}</span>
             </button>
           )}
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl dh-orange-gradient text-white flex items-center justify-center shrink-0 shadow-xs">
+            <div className="w-11 h-11 rounded-2xl dh-accent-gradient text-white flex items-center justify-center shrink-0 shadow-xs">
               <Gamepad2 className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-xl sm:text-2xl font-extrabold text-[#172033] dark:text-slate-50 tracking-tight leading-tight">
+              <h2 className="text-xl sm:text-2xl font-extrabold text-[#172033] dark:text-[#FFFFFF] tracking-tight leading-tight">
                 {lang === 'bn' ? 'গেমস হাব ও প্লে স্টোর' : 'Games Hub & Mobile Play Store'}
               </h2>
-              <p className="text-xs sm:text-sm text-[#64748B] dark:text-slate-400 mt-0.5 flex flex-wrap items-center gap-x-2">
+              <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#AAB4C5] mt-0.5 flex flex-wrap items-center gap-x-2">
                 <span>{lang === 'bn' ? 'অফিশিয়াল অ্যান্ড্রয়েড, অনলাইন ও জনপ্রিয় গেমস' : 'Official Android, Online & Casual Games'}</span>
                 <span aria-hidden="true">·</span>
                 <span className="font-mono-num tabular-nums">
@@ -259,19 +259,19 @@ export function GamesStoreSection({
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
           <div className="relative flex-1 sm:w-64">
-            <Search className="w-4 h-4 text-[#64748B] dark:text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#64748B] dark:text-[#AAB4C5] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={lang === 'bn' ? 'গেম খুঁজুন (Free Fire, PUBG)...' : 'Search games (Free Fire, eFootball)...'}
-              className="w-full pl-10 pr-8 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-[#E2E9F7] dark:border-slate-700 text-xs sm:text-sm text-[#172033] dark:text-slate-100 focus:outline-none focus:border-[#FF8500]"
+              className="w-full pl-10 pr-8 py-2.5 rounded-xl bg-white dark:bg-[#192943] border border-[#E2E9F7] dark:border-[#263752] text-xs sm:text-sm text-[#172033] dark:text-[#FFFFFF] focus:outline-none focus:border-[#FF9000]"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -281,7 +281,7 @@ export function GamesStoreSection({
             <button
               type="button"
               onClick={onNavigateAll}
-              className="min-h-[42px] px-4 py-2 rounded-xl bg-[#172033] dark:bg-slate-800 hover:bg-[#FF8500] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              className="min-h-[42px] px-4 py-2 rounded-xl bg-[#0B1933] dark:bg-[#192943] border border-[#263752] hover:bg-[#FF9000] hover:border-[#FF9000] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
               <span>{lang === 'bn' ? `সব ${catalogGames.length}টি গেম` : `All ${catalogGames.length} Games`}</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -297,8 +297,8 @@ export function GamesStoreSection({
           onClick={() => setSelectedCategory('all')}
           className={`min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
             selectedCategory === 'all'
-              ? 'bg-[#FF8500] text-white shadow-xs'
-              : 'bg-white dark:bg-slate-900 border border-[#E2E9F7] dark:border-slate-800 text-[#475569] dark:text-slate-300 hover:border-[#FF8500]'
+              ? 'bg-[#FF9000] text-white shadow-xs'
+              : 'bg-white dark:bg-[#192943] border border-[#E2E9F7] dark:border-[#263752] text-[#475569] dark:text-[#AAB4C5] hover:border-[#FF9000] hover:text-[#FF9000]'
           }`}
         >
           {lang === 'bn' ? 'সব গেমস' : 'All Games'}{' '}
@@ -314,8 +314,8 @@ export function GamesStoreSection({
               onClick={() => setSelectedCategory(cat.id)}
               className={`min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 active
-                  ? 'bg-[#FF8500] text-white shadow-xs'
-                  : 'bg-white dark:bg-slate-900 border border-[#E2E9F7] dark:border-slate-800 text-[#475569] dark:text-slate-300 hover:border-[#FF8500]'
+                  ? 'bg-[#FF9000] text-white shadow-xs'
+                  : 'bg-white dark:bg-[#192943] border border-[#E2E9F7] dark:border-[#263752] text-[#475569] dark:text-[#AAB4C5] hover:border-[#FF9000] hover:text-[#FF9000]'
               }`}
             >
               {lang === 'bn' ? cat.labelBn : cat.labelEn}{' '}
@@ -327,8 +327,8 @@ export function GamesStoreSection({
 
       {/* Games Grid */}
       {visibleGames.length === 0 ? (
-        <div className="rounded-3xl bg-white dark:bg-slate-900 border border-[#E2E9F7] dark:border-slate-800 p-8 text-center space-y-3">
-          <p className="text-sm font-bold text-[#172033] dark:text-slate-100">
+        <div className="rounded-3xl bg-white dark:bg-[#192943] border border-[#E2E9F7] dark:border-[#263752] p-8 text-center space-y-3">
+          <p className="text-sm font-bold text-[#172033] dark:text-[#FFFFFF]">
             {lang === 'bn' ? 'কোনো গেম পাওয়া যায়নি।' : 'No matching games found.'}
           </p>
           <button
@@ -337,7 +337,7 @@ export function GamesStoreSection({
               setSelectedCategory('all');
               setSearchQuery('');
             }}
-            className="px-4 py-2 rounded-xl dh-orange-gradient text-white text-xs font-bold"
+            className="px-4 py-2 rounded-xl dh-accent-gradient text-white text-xs font-bold"
           >
             {lang === 'bn' ? 'ফিল্টার রিসেট' : 'Reset Filters'}
           </button>
@@ -351,12 +351,12 @@ export function GamesStoreSection({
             return (
               <article
                 key={game.id}
-                className="group rounded-2xl bg-white dark:bg-slate-900 border border-[#E2E9F7] dark:border-slate-800 overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(23,32,51,0.08)]"
+                className="group rounded-2xl bg-white dark:bg-[#192943] border border-[#E2E9F7] dark:border-[#263752] overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(6,20,47,0.18)]"
               >
                 <button
                   type="button"
                   onClick={() => openDetails(game)}
-                  className="relative aspect-[16/10] w-full overflow-hidden bg-[#0F172A] block text-left cursor-pointer"
+                  className="relative aspect-[16/10] w-full overflow-hidden bg-[#06142F] block text-left cursor-pointer"
                 >
                   <img
                     src={game.imageUrl}
@@ -364,9 +364,9 @@ export function GamesStoreSection({
                     loading="lazy"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/85 via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#06142F]/85 via-transparent to-transparent" />
                   {(game.isNew || game.trending || game.popular) && (
-                    <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-[#FF8500] text-white text-[10px] font-extrabold uppercase tracking-wider inline-flex items-center gap-1">
+                    <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-[#FF9000] text-white text-[10px] font-extrabold uppercase tracking-wider inline-flex items-center gap-1">
                       {game.isNew ? (
                         <>
                           <Sparkles className="w-2.5 h-2.5" /> New
@@ -403,10 +403,10 @@ export function GamesStoreSection({
 
                 <div className="p-3.5 flex-1 flex flex-col justify-between gap-2.5">
                   <div className="space-y-1">
-                    <h3 className="text-sm font-extrabold text-[#172033] dark:text-slate-50 leading-snug line-clamp-1">
+                    <h3 className="text-sm font-extrabold text-[#172033] dark:text-[#FFFFFF] leading-snug line-clamp-1">
                       {lang === 'bn' ? game.titleBn : game.titleEn}
                     </h3>
-                    <p className="text-[11px] font-medium text-[#64748B] dark:text-slate-400 truncate">
+                    <p className="text-[11px] font-medium text-[#64748B] dark:text-[#AAB4C5] truncate">
                       {lang === 'bn' ? catMeta.labelBn : catMeta.labelEn} · {game.developer}
                     </p>
                     <p className="text-[11px] text-[#5C6B84] dark:text-slate-300 line-clamp-2 leading-relaxed">
@@ -414,12 +414,12 @@ export function GamesStoreSection({
                     </p>
                   </div>
 
-                  <div className="pt-2 border-t border-[#EDF2FA] dark:border-slate-800 space-y-1.5">
+                  <div className="pt-2 border-t border-[#EDF2FA] dark:border-[#263752] space-y-1.5">
                     <div className="grid grid-cols-2 gap-1.5">
                       <button
                         type="button"
                         onClick={() => openDetails(game)}
-                        className="min-h-[36px] px-2.5 py-1.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E2E9F7] dark:border-slate-700 text-[#172033] dark:text-slate-100 text-[11px] font-bold hover:border-[#FF8500] cursor-pointer"
+                        className="min-h-[36px] px-2.5 py-1.5 rounded-xl bg-[#F3F6FF] dark:bg-[#0B1933] border border-[#E2E9F7] dark:border-[#263752] text-[#172033] dark:text-[#FFFFFF] text-[11px] font-bold hover:border-[#FF9000] cursor-pointer"
                       >
                         {lang === 'bn' ? 'বিস্তারিত' : 'Details'}
                       </button>
@@ -428,7 +428,7 @@ export function GamesStoreSection({
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => handlePlayAction(game)}
-                        className="min-h-[36px] px-2.5 py-1.5 rounded-xl dh-orange-gradient text-white text-[11px] font-extrabold inline-flex items-center justify-center gap-1 hover:opacity-95"
+                        className="min-h-[36px] px-2.5 py-1.5 rounded-xl dh-accent-gradient text-white text-[11px] font-extrabold inline-flex items-center justify-center gap-1 hover:opacity-95"
                       >
                         <Play className="w-3 h-3 fill-current" />
                         <span>{lang === 'bn' ? 'খেলুন / ডাউনলোড' : 'Play / Get'}</span>
@@ -438,7 +438,7 @@ export function GamesStoreSection({
                       <button
                         type="button"
                         onClick={() => onSelectProduct(relatedProduct)}
-                        className="w-full py-1.5 px-2.5 rounded-xl bg-[#FFF7EE] dark:bg-orange-950/30 border border-[#FF8500]/30 text-[#FF8500] text-[11px] font-bold inline-flex items-center justify-center gap-1 hover:bg-[#FF8500] hover:text-white transition-colors cursor-pointer"
+                        className="w-full py-1.5 px-2.5 rounded-xl bg-[#FFF7EE] dark:bg-[#0B1933] border border-[#FF9000]/35 text-[#FF9000] dark:text-[#FFAA24] text-[11px] font-bold inline-flex items-center justify-center gap-1 hover:bg-[#FF9000] hover:text-white transition-colors cursor-pointer"
                       >
                         <Zap className="w-3 h-3" />
                         <span>
@@ -459,33 +459,33 @@ export function GamesStoreSection({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 bg-[#0F172A]/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5"
+          className="fixed inset-0 z-50 bg-[#06142F]/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5"
           onClick={() => setDetailsGame(null)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl border border-[#E2E9F7] dark:border-slate-800 shadow-2xl max-h-[90vh] flex flex-col overflow-hidden"
+            className="w-full max-w-2xl bg-white dark:bg-[#192943] rounded-3xl border border-[#E2E9F7] dark:border-[#263752] shadow-2xl max-h-[90vh] flex flex-col overflow-hidden"
           >
-            <div className="px-5 py-4 border-b border-[#EDF2FA] dark:border-slate-800 flex items-center justify-between gap-3">
+            <div className="px-5 py-4 bg-slate-50 dark:bg-[#0B1933] border-b border-[#EDF2FA] dark:border-[#263752] flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <h3 className="text-base sm:text-lg font-extrabold text-[#172033] dark:text-slate-50 truncate">
+                <h3 className="text-base sm:text-lg font-extrabold text-[#172033] dark:text-[#FFFFFF] truncate">
                   {lang === 'bn' ? detailsGame.titleBn : detailsGame.titleEn}
                 </h3>
-                <p className="text-xs text-[#64748B] dark:text-slate-400 truncate">
+                <p className="text-xs text-[#64748B] dark:text-[#AAB4C5] truncate">
                   {detailsGame.developer} · {lang === 'bn' ? getGameCategoryMeta(detailsGame.category).labelBn : getGameCategoryMeta(detailsGame.category).labelEn}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setDetailsGame(null)}
-                className="p-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 text-[#64748B] hover:text-[#172033] dark:hover:text-white cursor-pointer"
+                className="p-2 rounded-xl bg-white dark:bg-[#192943] border border-slate-200 dark:border-[#263752] text-[#64748B] dark:text-[#AAB4C5] hover:text-[#172033] dark:hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="flex-1 overflow-y-auto p-5 space-y-4">
-              <div className="rounded-2xl overflow-hidden border border-[#E2E9F7] dark:border-slate-800 bg-[#0F172A] h-56 sm:h-68">
+              <div className="rounded-2xl overflow-hidden border border-[#E2E9F7] dark:border-[#263752] bg-[#06142F] h-56 sm:h-68">
                 <img
                   src={activeShot || detailsGame.imageUrl}
                   alt={detailsGame.titleEn}
@@ -501,7 +501,7 @@ export function GamesStoreSection({
                       type="button"
                       onClick={() => setActiveShot(shot)}
                       className={`w-16 h-11 rounded-lg overflow-hidden border-2 shrink-0 ${
-                        activeShot === shot ? 'border-[#FF8500]' : 'border-transparent opacity-70'
+                        activeShot === shot ? 'border-[#FF9000]' : 'border-transparent opacity-70'
                       }`}
                     >
                       <img src={shot} alt="" className="w-full h-full object-cover" />
@@ -510,18 +510,18 @@ export function GamesStoreSection({
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center gap-4 p-3 rounded-2xl bg-[#F8FAFF] dark:bg-slate-800/70 border border-[#E2E9F7] dark:border-slate-700 text-xs font-mono-num">
+              <div className="flex flex-wrap items-center gap-4 p-3 rounded-2xl bg-[#F8FAFF] dark:bg-[#0B1933] border border-[#E2E9F7] dark:border-[#263752] text-xs font-mono-num">
                 <span>v{detailsGame.version || '1.0'}</span>
                 <span>{detailsGame.sizeLabel || 'Mobile'}</span>
                 <span className="inline-flex items-center gap-1 text-[#64748B] dark:text-slate-300">
-                  <Eye className="w-3.5 h-3.5 text-[#FF8500]" />
+                  <Eye className="w-3.5 h-3.5 text-[#FF9000]" />
                   {gameMeta.statsByGame[detailsGame.id]?.views || 0} {lang === 'bn' ? 'ভিউ' : 'views'}
                 </span>
                 <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold">
                   <Play className="w-3.5 h-3.5" />
                   {gameMeta.statsByGame[detailsGame.id]?.plays || 0} {lang === 'bn' ? 'প্লে ক্লিক' : 'play clicks'}
                 </span>
-                <span className="inline-flex items-center gap-1 text-[#0EA5E9] font-bold">
+                <span className="inline-flex items-center gap-1 text-[#FF9000] dark:text-[#FFAA24] font-bold">
                   <Download className="w-3.5 h-3.5" />
                   {gameMeta.statsByGame[detailsGame.id]?.downloads || 0} {lang === 'bn' ? 'ডাউনলোড ক্লিক' : 'download clicks'}
                 </span>
@@ -538,7 +538,7 @@ export function GamesStoreSection({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => handlePlayAction(detailsGame)}
-                    className="px-4 py-2.5 rounded-xl dh-orange-gradient text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-sm"
+                    className="px-4 py-2.5 rounded-xl dh-accent-gradient text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-sm"
                   >
                     <Play className="w-4 h-4 fill-current" />
                     <span>{lang === 'bn' ? 'এখনই খেলুন / প্লে স্টোর' : 'Play / Open Official Game'}</span>
@@ -567,9 +567,9 @@ export function GamesStoreSection({
                         setDetailsGame(null);
                         onSelectProduct(related);
                       }}
-                      className="px-4 py-2.5 rounded-xl bg-[#172033] dark:bg-slate-800 text-white text-xs font-bold inline-flex items-center gap-1.5 hover:bg-[#FF8500] cursor-pointer"
+                      className="px-4 py-2.5 rounded-xl bg-[#0B1933] border border-[#263752] text-white text-xs font-bold inline-flex items-center gap-1.5 hover:bg-[#FF9000] hover:border-[#FF9000] cursor-pointer"
                     >
-                      <Zap className="w-4 h-4 text-[#FF8500]" />
+                      <Zap className="w-4 h-4 text-[#FF9000]" />
                       <span>
                         {lang === 'bn' ? 'গেম টপ-আপ অর্ডার করুন' : 'Order Game Top-Up'} · ৳{related.priceBdt}
                       </span>

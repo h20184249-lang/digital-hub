@@ -49,7 +49,7 @@ const CAPCUT_OFFICIAL_PLANS: CapCutPlanCardMeta[] = [
     platformType: 'both',
     badgeBn: 'সেরা প্যাক • Private Max',
     badgeEn: 'Best Value • Private Max',
-    accentGradient: 'from-[#0EA5E9] to-[#2563EB]',
+    accentGradient: 'from-[#FF9000] to-[#FFAA24]',
     imageUrl: '/assets/capcut/capcut-private-max.jpg',
     imagePosition: 'object-center',
     highlightsBn: [
@@ -72,7 +72,7 @@ const CAPCUT_OFFICIAL_PLANS: CapCutPlanCardMeta[] = [
     platformType: 'pc',
     badgeBn: 'PC এডিশন',
     badgeEn: 'PC Pro Edition',
-    accentGradient: 'from-[#172033] to-[#334155]',
+    accentGradient: 'from-[#06142F] to-[#192943]',
     imageUrl: '/assets/capcut/capcut-pc-editor.jpg',
     imagePosition: 'object-left-top',
     highlightsBn: [
@@ -95,7 +95,7 @@ const CAPCUT_OFFICIAL_PLANS: CapCutPlanCardMeta[] = [
     platformType: 'mobile',
     badgeBn: 'জনপ্রিয় • Mobile',
     badgeEn: 'Popular • Mobile',
-    accentGradient: 'from-[#FF8500] to-[#F97316]',
+    accentGradient: 'from-[#FF9000] to-[#FFAA24]',
     imageUrl: '/assets/capcut/capcut-mobile-editor.jpg',
     imagePosition: 'object-[50%_20%]',
     highlightsBn: [
@@ -168,9 +168,9 @@ export function CapCutRechargeSection({
   };
 
   const renderDeviceIcon = (platformType: CapCutPlanCardMeta['platformType']) => {
-    if (platformType === 'both') return <MonitorSmartphone className="w-3.5 h-3.5 text-[#FF8500] shrink-0" />;
-    if (platformType === 'pc') return <Monitor className="w-3.5 h-3.5 text-[#FF8500] shrink-0" />;
-    return <Smartphone className="w-3.5 h-3.5 text-[#FF8500] shrink-0" />;
+    if (platformType === 'both') return <MonitorSmartphone className="w-3.5 h-3.5 text-[#FF9000] shrink-0" />;
+    if (platformType === 'pc') return <Monitor className="w-3.5 h-3.5 text-[#FF9000] shrink-0" />;
+    return <Smartphone className="w-3.5 h-3.5 text-[#FF9000] shrink-0" />;
   };
 
   return (
@@ -181,7 +181,7 @@ export function CapCutRechargeSection({
       {/* Section Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-11 h-11 rounded-2xl bg-white dark:bg-slate-900 border border-[#E2E9F7] dark:border-slate-700 shadow-sm p-1.5 flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] shadow-sm p-1.5 flex items-center justify-center shrink-0">
             <img
               src={activeLogoSrc}
               alt="CapCut Official Logo"
@@ -190,7 +190,7 @@ export function CapCutRechargeSection({
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-lg sm:text-xl font-extrabold text-[#172033] dark:text-slate-50 tracking-tight leading-snug">
+              <h2 className="text-lg sm:text-xl font-extrabold text-[#06142F] dark:text-[#FFFFFF] tracking-tight leading-snug">
                 {lang === 'bn' ? catalogProduct.titleBn : catalogProduct.titleEn}
               </h2>
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/70 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
@@ -198,7 +198,7 @@ export function CapCutRechargeSection({
                 {catalogProduct.badge || (lang === 'bn' ? 'অফিশিয়াল প্যাক' : 'Official Pro')}
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-[#64748B] dark:text-slate-400 mt-0.5">
+            <p className="text-xs sm:text-sm text-[#52627A] dark:text-[#AAB4C5] mt-0.5">
               {lang === 'bn'
                 ? 'পছন্দের CapCut Pro প্যাকেজ সিলেক্ট করে দ্রুত অর্ডার সম্পন্ন করুন'
                 : 'Select your preferred CapCut Pro recharge plan for instant activation'}
@@ -216,17 +216,17 @@ export function CapCutRechargeSection({
           return (
             <article
               key={plan.packageId}
-              className="group dh-card dh-card-hover rounded-3xl overflow-hidden flex flex-col bg-white dark:bg-slate-900 border border-[#E2E9F7] dark:border-slate-800"
+              className="group dh-card dh-card-hover rounded-3xl overflow-hidden flex flex-col bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752]"
             >
               {/* Official CapCut Package Image + Authentic CapCut Logo */}
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0B1120]">
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#06142F]">
                 <img
                   src={plan.imageUrl}
                   alt={plan.title}
                   loading="lazy"
                   className={`w-full h-full object-cover ${plan.imagePosition} transition-transform duration-500 group-hover:scale-[1.04]`}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0B1120]/85 via-[#0B1120]/20 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#06142F]/85 via-[#06142F]/20 to-transparent" />
 
                 {/* Top-Left Official CapCut Logo Badge */}
                 <div className="absolute top-3 left-3 flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white/95 backdrop-blur-xs shadow-md border border-white/80">
@@ -249,7 +249,7 @@ export function CapCutRechargeSection({
 
                 {/* Bottom-Left Quick Device Tag on Artwork */}
                 <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-xs border border-white/15 text-[11px] font-semibold text-white">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#06142F]/75 backdrop-blur-xs border border-white/15 text-[11px] font-semibold text-white">
                     {renderDeviceIcon(plan.platformType)}
                     <span>{lang === 'bn' ? plan.deviceBn : plan.deviceEn}</span>
                   </span>
@@ -260,29 +260,29 @@ export function CapCutRechargeSection({
               <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4">
                 <div className="space-y-3">
                   {/* Package Name */}
-                  <h3 className="text-[15px] sm:text-base font-extrabold text-[#172033] dark:text-slate-50 leading-snug">
+                  <h3 className="text-[15px] sm:text-base font-extrabold text-[#06142F] dark:text-[#FFFFFF] leading-snug">
                     {plan.title}
                   </h3>
 
                   {/* Duration & Device Info Grid */}
                   <div className="grid grid-cols-2 gap-2">
-                    <div className="rounded-xl bg-[#F5F8FF] dark:bg-slate-800/80 border border-[#E6ECFA] dark:border-slate-700/70 px-3 py-2">
-                      <span className="block text-[10px] font-bold uppercase tracking-wide text-[#64748B] dark:text-slate-400">
+                    <div className="rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] px-3 py-2">
+                      <span className="block text-[10px] font-bold uppercase tracking-wide text-[#52627A] dark:text-[#AAB4C5]">
                         {lang === 'bn' ? 'মেয়াদ' : 'Duration'}
                       </span>
-                      <span className="mt-0.5 flex items-center gap-1 text-xs font-extrabold text-[#172033] dark:text-slate-100">
-                        <Clock className="w-3.5 h-3.5 text-[#FF8500] shrink-0" />
+                      <span className="mt-0.5 flex items-center gap-1 text-xs font-extrabold text-[#06142F] dark:text-[#FFFFFF]">
+                        <Clock className="w-3.5 h-3.5 text-[#FF9000] shrink-0" />
                         <span className="truncate">
                           {lang === 'bn' ? plan.durationBn : plan.durationEn}
                         </span>
                       </span>
                     </div>
 
-                    <div className="rounded-xl bg-[#F5F8FF] dark:bg-slate-800/80 border border-[#E6ECFA] dark:border-slate-700/70 px-3 py-2">
-                      <span className="block text-[10px] font-bold uppercase tracking-wide text-[#64748B] dark:text-slate-400">
+                    <div className="rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] px-3 py-2">
+                      <span className="block text-[10px] font-bold uppercase tracking-wide text-[#52627A] dark:text-[#AAB4C5]">
                         {lang === 'bn' ? 'ডিভাইস সংখ্যা' : 'Device Limit'}
                       </span>
-                      <span className="mt-0.5 flex items-center gap-1 text-xs font-extrabold text-[#172033] dark:text-slate-100">
+                      <span className="mt-0.5 flex items-center gap-1 text-xs font-extrabold text-[#06142F] dark:text-[#FFFFFF]">
                         {renderDeviceIcon(plan.platformType)}
                         <span className="truncate">
                           {lang === 'bn' ? plan.deviceBn : plan.deviceEn}
@@ -292,7 +292,7 @@ export function CapCutRechargeSection({
                   </div>
 
                   {/* Concise Feature Highlights */}
-                  <ul className="space-y-1.5 text-xs text-[#5C6B84] dark:text-slate-300">
+                  <ul className="space-y-1.5 text-xs text-[#52627A] dark:text-[#AAB4C5]">
                     {highlights.map((line) => (
                       <li key={line} className="flex items-start gap-1.5 leading-snug">
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
@@ -303,16 +303,16 @@ export function CapCutRechargeSection({
                 </div>
 
                 {/* Price & Order Actions */}
-                <div className="pt-3 border-t border-[#E6ECFA] dark:border-slate-800 flex items-center justify-between gap-3">
+                <div className="pt-3 border-t border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between gap-3">
                   <div>
-                    <span className="block text-[10px] font-bold uppercase tracking-wide text-[#64748B] dark:text-slate-400">
+                    <span className="block text-[10px] font-bold uppercase tracking-wide text-[#52627A] dark:text-[#AAB4C5]">
                       {lang === 'bn' ? 'প্যাকেজ মূল্য' : 'Package Price'}
                     </span>
                     <div className="flex items-baseline gap-1">
-                      <span className="text-2xl font-extrabold font-mono-num text-[#FF8500] leading-none">
+                      <span className="text-2xl font-extrabold font-mono-num text-[#FF9000] leading-none">
                         ৳{pkg.priceBdt}
                       </span>
-                      <span className="text-[11px] font-semibold text-[#64748B] dark:text-slate-400">
+                      <span className="text-[11px] font-semibold text-[#52627A] dark:text-[#AAB4C5]">
                         {lang === 'bn' ? '/ ১ মাস' : '/ month'}
                       </span>
                     </div>
@@ -324,14 +324,14 @@ export function CapCutRechargeSection({
                       onClick={() => onAddToCart(catalogProduct, pkg)}
                       aria-label={lang === 'bn' ? 'কার্টে যোগ করুন' : 'Add to Cart'}
                       title={lang === 'bn' ? 'কার্টে যোগ করুন' : 'Add to Cart'}
-                      className="w-10 h-10 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 hover:bg-[#FFF3E5] dark:hover:bg-slate-700 border border-[#E2E9F7] dark:border-slate-700 text-[#172033] dark:text-slate-200 hover:text-[#FF8500] flex items-center justify-center transition-colors cursor-pointer"
+                      className="w-10 h-10 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] hover:bg-[#FFF7EE] dark:hover:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white hover:text-[#FF9000] flex items-center justify-center transition-colors cursor-pointer"
                     >
                       <ShoppingCart className="w-4 h-4" />
                     </button>
                     <button
                       type="button"
                       onClick={() => onOrderPackage(catalogProduct, pkg)}
-                      className="min-h-[40px] px-4 py-2 rounded-xl dh-orange-gradient hover:opacity-95 active:scale-[0.99] text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5 shadow-[0_6px_16px_rgba(255,133,0,0.28)] transition-all cursor-pointer"
+                      className="min-h-[40px] px-4 py-2 rounded-xl dh-accent-gradient hover:opacity-95 active:scale-[0.99] text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5 shadow-[0_6px_16px_rgba(255,144,0,0.28)] transition-all cursor-pointer"
                     >
                       <span>{lang === 'bn' ? 'অর্ডার করুন' : 'Order Now'}</span>
                       <ArrowRight className="w-3.5 h-3.5 shrink-0" />

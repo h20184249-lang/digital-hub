@@ -1,4 +1,34 @@
-export type Language = 'bn' | 'en';
+export type Language = 'bn' | 'en' | (string & {});
+
+export interface CountryInfo {
+  code: string; // ISO 3166-1 alpha-2, e.g. 'BD', 'US'
+  nameEn: string;
+  nameBn: string;
+  dialCode: string; // e.g. '+880', '+1'
+  defaultCurrency: string; // e.g. 'BDT', 'USD'
+  flag: string;
+}
+
+export interface CurrencyInfo {
+  code: string;
+  symbol: string;
+  nameEn: string;
+  nameBn: string;
+  decimals: number;
+}
+
+export interface CountryPriceEntry {
+  price: number;
+  currency: string;
+  originalPrice?: number;
+}
+
+export interface LanguageOption {
+  code: string;
+  label: string;
+  nativeLabel: string;
+  enabled: boolean;
+}
 
 export type PaymentMethod = 'bkash' | 'nagad' | 'rocket' | (string & {});
 export type CheckoutPaymentMethod = PaymentMethod | 'wallet';
@@ -104,6 +134,10 @@ export interface AuthUser {
   status: 'active' | 'suspended';
   verified?: boolean;
   referralCode: string;
+  countryCode?: string;
+  preferredCurrency?: string;
+  dialCode?: string;
+  language?: Language;
   createdAt?: number;
 }
 
@@ -119,6 +153,9 @@ export interface UserProfile {
   referredBy?: string;
   promotionalCredits: number;
   language?: Language;
+  countryCode?: string;
+  preferredCurrency?: string;
+  dialCode?: string;
   status: 'active' | 'suspended';
   verified?: boolean;
   adminNotes?: string;
@@ -144,6 +181,8 @@ export interface PaymentMethodConfig {
   maxAmount: number;
   supportsDeposit: boolean;
   supportsWithdrawal: boolean;
+  supportedCountries?: string[];
+  currencyCode?: string;
   enabled: boolean;
   sortOrder: number;
   updatedAt?: number;
@@ -196,6 +235,7 @@ export interface ProductPackage {
   deliveryDurationBn?: string;
   deliveryDurationEn?: string;
   tag?: string;
+  countryPrices?: Record<string, CountryPriceEntry>;
 }
 
 export interface Product {
@@ -230,6 +270,8 @@ export interface Product {
   sectionTag?: ProductSectionTag;
   badge?: string;
   currency?: 'BDT';
+  availableCountries?: string[];
+  countryPrices?: Record<string, CountryPriceEntry>;
   regularPriceBdt?: number;
   durationValue?: number;
   durationUnit?: 'days' | 'months' | 'years' | 'lifetime';
@@ -267,6 +309,10 @@ export interface Order {
   couponCode?: string;
   discountBdt?: number;
   totalPriceBdt: number;
+  countryCode?: string;
+  displayCurrency?: string;
+  displayAmount?: number;
+  exchangeRateUsed?: number;
   paymentMethod: CheckoutPaymentMethod;
   transactionId: string;
   senderNumber: string;
@@ -289,6 +335,10 @@ export interface Payment {
   customerId: string;
   purpose?: 'order' | 'add_money';
   method: PaymentMethod;
+  countryCode?: string;
+  displayCurrency?: string;
+  displayAmount?: number;
+  exchangeRateUsed?: number;
   receiverNumber: string;
   senderNumber: string;
   transactionId: string;
@@ -336,6 +386,10 @@ export interface WalletTransaction {
   senderNumber?: string;
   transactionId: string;
   amountBdt: number;
+  countryCode?: string;
+  displayCurrency?: string;
+  displayAmount?: number;
+  exchangeRateUsed?: number;
   signedDeltaBdt?: number;
   receiptDataUrl?: string;
   status: 'Verification Pending' | 'Approved' | 'Rejected';
@@ -812,6 +866,12 @@ export interface SiteSettings {
   refundEn?: string;
   accentColor?: string;
   homepageSections?: HomepageSectionConfig[];
+  supportedLanguages?: LanguageOption[];
+  supportedCurrencies?: string[];
+  exchangeRatesOverride?: Record<string, number>;
+  autoDetectCountry?: boolean;
+  defaultCountryCode?: string;
+  defaultCurrencyCode?: string;
   updatedAt?: unknown;
 }
 

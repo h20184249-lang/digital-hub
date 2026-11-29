@@ -33,7 +33,9 @@ import {
   ReceiptScreenshotUploadBox,
   SelectedPaymentInstructionCard,
 } from './PremiumPaymentSection';
-import { formatBdt, getProductOrderFormType, isPackagePurchasable } from '../lib/catalogHelpers';
+import { getProductOrderFormType, isPackagePurchasable } from '../lib/catalogHelpers';
+import { isProductAvailableInCountry } from '../lib/globalCatalog';
+import { useGlobalPreferences } from '../lib/currencyContext';
 import {
   compressImageToDataUrl,
   submitOrderWithManualPayment,
@@ -82,6 +84,7 @@ export function CartDrawer({
   onOpenAuth,
   onOrderSuccess,
 }: CartDrawerProps) {
+  const { countryCode, countryInfo, currencyCode, formatBdt, resolvePrice } = useGlobalPreferences();
   const [couponInput, setCouponInput] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
   const [couponError, setCouponError] = useState('');
@@ -98,14 +101,18 @@ export function CartDrawer({
     null
   );
 
+  const enabledCountryMethods = useMemo(
+    () => getEnabledPaymentMethods(settings, paymentMethods, countryCode),
+    [settings, paymentMethods, countryCode]
+  );
+
   useEffect(() => {
     if (method === 'wallet') return;
-    const enabled = getEnabledPaymentMethods(settings, paymentMethods);
-    if (!enabled.includes(method)) {
-      const next = enabled[0] || 'wallet';
+    if (!enabledCountryMethods.includes(method)) {
+      const next = enabledCountryMethods[0] || 'wallet';
       if (next !== method) setMethod(next);
     }
-  }, [settings, paymentMethods, method]);
+  }, [enabledCountryMethods, method]);
 
   const hasDesignItem = useMemo(
     () => items.some((it) => getProductOrderFormType(it.product) === 'design'),
@@ -113,8 +120,13 @@ export function CartDrawer({
   );
 
   const hasOutOfStockItem = useMemo(
-    () => items.some((it) => !isPackagePurchasable(it.selectedPackage, it.product)),
-    [items]
+    () =>
+      items.some(
+        (it) =>
+          !isPackagePurchasable(it.selectedPackage, it.product) ||
+          !isProductAvailableInCountry(it.product, countryCode)
+      ),
+    [items, countryCode]
   );
 
   const itemRequirementLines = useMemo(
@@ -163,31 +175,27 @@ export function CartDrawer({
           templateLine = `${title}${pkg} x${it.quantity} — Brief: [DETAILS], Email: ${user?.email || '[EMAIL]'}`;
         } else {
           reqText = lang === 'bn' ? 'WhatsApp নম্বর + ডেলিভারি ইমেইল' : 'WhatsApp Number + Email';
-          templateLine = `${title}${pkg} x${it.quantity} — WhatsApp: [01XXXXXXXXX], Email: ${user?.email || '[EMAIL]'}`;
+          templateLine = `${title}${pkg} x${it.quantity} — WhatsApp: [${countryInfo.dialCode}XXXXXXXXX], Email: ${user?.email || '[EMAIL]'}`;
         }
         return { key: getCartItemKey(it), title: `${title}${pkg}`, reqText, templateLine };
       }),
-    [items, lang, user?.email]
+    [items, lang, user?.email, countryInfo.dialCode]
   );
 
-  const subtotal = useMemo(
-    () =>
-      items.reduce(
-        (sum, it) => sum + (it.selectedPackage?.priceBdt ?? it.product.priceBdt) * it.quantity,
-        0
-      ),
-    [items]
+  const subtotalBdt = useMemo(
+    () => items.reduce((sum, it) => sum + resolvePrice(it.product, it.selectedPackage).baseBdt * it.quantity, 0),
+    [items, resolvePrice]
   );
 
   const discountBdt = useMemo(() => {
-    if (!appliedCoupon || subtotal < appliedCoupon.minOrderBdt) return 0;
+    if (!appliedCoupon || subtotalBdt < appliedCoupon.minOrderBdt) return 0;
     if (appliedCoupon.discountType === 'percent') {
-      return Math.min(subtotal, Math.round((subtotal * appliedCoupon.discountValue) / 100));
+      return Math.min(subtotalBdt, Math.round((subtotalBdt * appliedCoupon.discountValue) / 100));
     }
-    return Math.min(subtotal, appliedCoupon.discountValue);
-  }, [appliedCoupon, subtotal]);
+    return Math.min(subtotalBdt, appliedCoupon.discountValue);
+  }, [appliedCoupon, subtotalBdt]);
 
-  const finalTotal = Math.max(1, subtotal - discountBdt);
+  const finalTotalBdt = Math.max(1, subtotalBdt - discountBdt);
 
   const receiverNumber =
     method === 'wallet' ? '' : getPaymentMethodDetails(method, settings, paymentMethods).number;
@@ -214,12 +222,12 @@ export function CartDrawer({
       setCouponError(lang === 'bn' ? 'কুপন ব্যবহারের সীমা শেষ' : 'Coupon usage limit reached');
       return;
     }
-    if (subtotal < found.minOrderBdt) {
+    if (subtotalBdt < found.minOrderBdt) {
       setAppliedCoupon(null);
       setCouponError(
         lang === 'bn'
-          ? `ন্যূনতম অর্ডার ৳${found.minOrderBdt} প্রয়োজন`
-          : `Minimum order ৳${found.minOrderBdt} required`
+          ? `ন্যূনতম অর্ডার ${formatBdt(found.minOrderBdt)} প্রয়োজন`
+          : `Minimum order ${formatBdt(found.minOrderBdt)} required`
       );
       return;
     }
@@ -262,8 +270,8 @@ export function CartDrawer({
     if (hasOutOfStockItem) {
       setError(
         lang === 'bn'
-          ? 'আপনার কার্টে একটি Out of Stock প্যাকেজ আছে। অর্ডার করতে অনুগ্রহ করে সেটি মুছে ফেলুন।'
-          : 'Your cart contains an Out of Stock item. Please remove it before checking out.'
+          ? 'আপনার কার্টে স্টক শেষ বা নির্বাচিত দেশে অনুপলব্ধ আইটেম আছে। অনুগ্রহ করে সেটি মুছে ফেলুন।'
+          : 'Your cart contains an Out of Stock or country-restricted item. Please remove it before checking out.'
       );
       return;
     }
@@ -271,15 +279,19 @@ export function CartDrawer({
       onOpenAuth();
       return;
     }
+    if (method !== 'wallet' && !enabledCountryMethods.includes(method)) {
+      setError(t(lang, 'noCountryMethodsNotice'));
+      return;
+    }
 
     setSubmitting(true);
     try {
       if (method === 'wallet') {
-        if (!wallet || wallet.availableBalanceBdt < finalTotal) {
+        if (!wallet || wallet.availableBalanceBdt < finalTotalBdt) {
           throw new Error(
             lang === 'bn'
-              ? 'পর্যাপ্ত ভেরিফায়েড ওয়ালেট ব্যালেন্স নেই। অনুগ্রহ করে অ্যাড মানি করুন অথবা বিকাশ/নগদ/রকেট ব্যবহার করুন।'
-              : 'Insufficient verified wallet balance. Please Add Money or pay with bKash/Nagad/Rocket.'
+              ? 'পর্যাপ্ত ভেরিফায়েড ওয়ালেট ব্যালেন্স নেই। অনুগ্রহ করে অ্যাড মানি করুন বা অন্য পেমেন্ট মাধ্যম ব্যবহার করুন।'
+              : 'Insufficient verified wallet balance. Please Add Money or select another payment method.'
           );
         }
         const res = await submitOrderWithWalletBalance({
@@ -290,9 +302,11 @@ export function CartDrawer({
           items,
           couponCode: appliedCoupon?.code,
           discountBdt,
-          totalPriceBdt: finalTotal,
+          totalPriceBdt: finalTotalBdt,
           deliveryNote,
           referenceAttachmentUrl,
+          countryCode,
+          displayCurrency: currencyCode,
         });
         setCompletedOrder({ orderNumber: res.orderNumber, method: 'Wallet Balance' });
       } else {
@@ -308,7 +322,7 @@ export function CartDrawer({
           items,
           couponCode: appliedCoupon?.code,
           discountBdt,
-          totalPriceBdt: finalTotal,
+          totalPriceBdt: finalTotalBdt,
           method: method as PaymentMethod,
           receiverNumber,
           senderNumber,
@@ -316,6 +330,8 @@ export function CartDrawer({
           deliveryNote,
           receiptDataUrl,
           referenceAttachmentUrl,
+          countryCode,
+          displayCurrency: currencyCode,
         });
         setCompletedOrder({ orderNumber: res.orderNumber, method: method.toUpperCase() });
       }
@@ -330,24 +346,24 @@ export function CartDrawer({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#172033]/60 backdrop-blur-xs flex justify-end">
-      <div className="w-full max-w-lg bg-white h-full flex flex-col shadow-2xl">
-        <div className="px-5 py-4 border-b border-[#E6ECFA] flex items-center justify-between bg-[#FFF7EE]">
+    <div className="fixed inset-0 z-50 bg-[#06142F]/80 backdrop-blur-sm flex justify-end">
+      <div className="w-full max-w-lg bg-white dark:bg-[#192943] border-l border-[#D5E0F2] dark:border-[#263752] h-full flex flex-col shadow-2xl">
+        <div className="px-5 py-4 border-b border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between bg-[#F5F8FD] dark:bg-[#0B1933]">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl dh-orange-gradient text-white flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl dh-accent-gradient text-white flex items-center justify-center">
               <ShoppingCart className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-[#172033]">{t(lang, 'checkoutTitle')}</h2>
-              <p className="text-xs text-[#777777]">
-                {items.length} {lang === 'bn' ? 'টি আইটেম' : 'item(s) in cart'}
+              <h2 className="text-base font-bold text-[#06142F] dark:text-white">{t(lang, 'checkoutTitle')}</h2>
+              <p className="text-xs text-[#52627A] dark:text-[#AAB4C5]">
+                {items.length} {lang === 'bn' ? 'টি আইটেম' : 'item(s) in cart'} · {countryInfo.flag} {currencyCode}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl bg-white border border-[#E6ECFA] text-[#777777] hover:text-[#172033]"
+            className="p-2 rounded-xl bg-white dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-[#52627A] dark:text-[#AAB4C5] hover:text-[#06142F] dark:hover:text-white"
           >
             <X className="w-4 h-4" />
           </button>
@@ -356,16 +372,16 @@ export function CartDrawer({
         <div className="flex-1 overflow-y-auto p-5 space-y-5">
           {completedOrder ? (
             <div className="py-10 text-center space-y-4">
-              <div className="w-16 h-16 rounded-full bg-emerald-100 text-[#16A34A] flex items-center justify-center mx-auto">
+              <div className="w-16 h-16 rounded-full bg-emerald-500/15 text-emerald-500 flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-9 h-9" />
               </div>
-              <h3 className="text-xl font-bold text-[#172033]">
+              <h3 className="text-xl font-bold text-[#06142F] dark:text-white">
                 {lang === 'bn' ? 'অর্ডার সফলভাবে জমা হয়েছে!' : 'Order Submitted Successfully!'}
               </h3>
-              <p className="text-sm font-mono-num font-bold text-[#FF8500]">
+              <p className="text-sm font-mono-num font-bold text-[#FF9000]">
                 #{completedOrder.orderNumber}
               </p>
-              <p className="text-xs sm:text-sm text-[#777777] max-w-sm mx-auto">
+              <p className="text-xs sm:text-sm text-[#52627A] dark:text-[#AAB4C5] max-w-sm mx-auto">
                 {completedOrder.method === 'Wallet Balance'
                   ? lang === 'bn'
                     ? 'আপনার ওয়ালেট থেকে পেমেন্ট সম্পন্ন হয়েছে এবং অর্ডার প্রসেসিং-এ রয়েছে।'
@@ -378,81 +394,83 @@ export function CartDrawer({
                   setCompletedOrder(null);
                   onClose();
                 }}
-                className="px-6 py-2.5 rounded-xl dh-orange-gradient text-white font-bold text-sm"
+                className="px-6 py-2.5 rounded-xl dh-accent-gradient text-white font-bold text-sm"
               >
                 {lang === 'bn' ? 'ঠিক আছে' : 'Done'}
               </button>
             </div>
           ) : items.length === 0 ? (
             <div className="py-16 text-center space-y-3">
-              <ShoppingCart className="w-12 h-12 text-[#777777]/40 mx-auto" />
-              <p className="text-sm font-semibold text-[#777777]">
+              <ShoppingCart className="w-12 h-12 text-[#52627A]/50 mx-auto" />
+              <p className="text-sm font-semibold text-[#52627A] dark:text-[#AAB4C5]">
                 {lang === 'bn' ? 'আপনার কার্ট বর্তমানে খালি।' : 'Your shopping cart is empty.'}
               </p>
             </div>
           ) : (
             <>
-              {/* Cart Items */}
               <div className="space-y-2.5">
                 {items.map((item) => {
                   const key = getCartItemKey(item);
-                  const unitPrice = item.selectedPackage?.priceBdt ?? item.product.priceBdt;
-                  const itemUnavailable = !isPackagePurchasable(item.selectedPackage, item.product);
+                  const unitPricing = resolvePrice(item.product, item.selectedPackage);
+                  const itemCountryRestricted = !isProductAvailableInCountry(item.product, countryCode);
+                  const itemUnavailable =
+                    itemCountryRestricted || !isPackagePurchasable(item.selectedPackage, item.product);
                   return (
                     <div
                       key={key}
-                      className={`p-3 rounded-2xl border flex items-center gap-3 ${
+                      className={`p-3 rounded-xl border flex items-center gap-3 ${
                         itemUnavailable
-                          ? 'bg-red-50/70 border-red-200'
-                          : 'bg-[#F3F6FF] border-[#E6ECFA]'
+                          ? 'bg-red-50/70 dark:bg-red-950/20 border-red-200 dark:border-red-900/50'
+                          : 'bg-[#F5F8FD] dark:bg-[#0B1933] border-[#D5E0F2] dark:border-[#263752]'
                       }`}
                     >
-                      <div className="w-16 h-12 rounded-xl overflow-hidden shrink-0 border border-[#E6ECFA] bg-[#172033]">
+                      <div className="w-16 h-12 rounded-lg overflow-hidden shrink-0 border border-[#D5E0F2] dark:border-[#263752] bg-[#192943]">
                         <ProductVisualArtwork product={item.product} lang={lang} variant="card" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-bold text-[#172033] truncate">
+                        <p className="text-sm font-bold text-[#06142F] dark:text-white truncate">
                           {lang === 'bn' ? item.product.titleBn : item.product.titleEn}
                         </p>
                         <div className="flex flex-wrap items-center gap-1 mb-0.5">
                           {item.selectedPackage && (
-                            <span className="inline-block px-1.5 py-0.5 rounded bg-[#FFF3E5] text-[#FF8500] text-[10px] font-bold">
+                            <span className="inline-block px-1.5 py-0.5 rounded bg-[#FF9000]/15 text-[#FF9000] text-[10px] font-bold">
                               {lang === 'bn' ? item.selectedPackage.nameBn : item.selectedPackage.nameEn}
                             </span>
                           )}
                           {itemUnavailable && (
-                            <span className="inline-block px-1.5 py-0.5 rounded bg-[#DC2626] text-white text-[10px] font-extrabold uppercase">
-                              {t(lang, 'outOfStock')}
+                            <span className="inline-block px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-extrabold uppercase">
+                              {itemCountryRestricted ? countryCode : t(lang, 'outOfStock')}
                             </span>
                           )}
                         </div>
-                        <p className="text-xs font-mono-num font-bold text-[#FF8500]">
-                          {formatBdt(unitPrice)} × {item.quantity} = {formatBdt(unitPrice * item.quantity)}
+                        <p className="text-xs font-mono-num font-bold text-[#FF9000] dark:text-[#FFAA24]">
+                          {unitPricing.formattedPrice} × {item.quantity} ={' '}
+                          {formatBdt(unitPricing.baseBdt * item.quantity)}
                         </p>
                       </div>
                       <div className="flex items-center gap-1">
                         <button
                           type="button"
                           onClick={() => onUpdateQty(key, item.quantity - 1)}
-                          className="w-7 h-7 rounded-lg bg-white border border-[#E6ECFA] flex items-center justify-center text-[#172033]"
+                          className="w-7 h-7 rounded-lg bg-white dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-center text-[#06142F] dark:text-white"
                         >
                           <Minus className="w-3.5 h-3.5" />
                         </button>
-                        <span className="w-6 text-center text-xs font-bold font-mono-num">
+                        <span className="w-6 text-center text-xs font-bold font-mono-num text-[#06142F] dark:text-white">
                           {item.quantity}
                         </span>
                         <button
                           type="button"
                           disabled={itemUnavailable}
                           onClick={() => onUpdateQty(key, item.quantity + 1)}
-                          className="w-7 h-7 rounded-lg bg-white border border-[#E6ECFA] flex items-center justify-center text-[#172033] disabled:opacity-40"
+                          className="w-7 h-7 rounded-lg bg-white dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-center text-[#06142F] dark:text-white disabled:opacity-40"
                         >
                           <Plus className="w-3.5 h-3.5" />
                         </button>
                         <button
                           type="button"
                           onClick={() => onRemoveItem(key)}
-                          className="p-1.5 text-[#DC2626] hover:bg-red-50 rounded-lg ml-1"
+                          className="p-1.5 text-rose-500 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg ml-1"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -462,10 +480,9 @@ export function CartDrawer({
                 })}
               </div>
 
-              {/* Coupon Box */}
-              <div className="p-3.5 rounded-2xl border border-[#E6ECFA] bg-white space-y-2">
-                <label className="text-xs font-bold text-[#172033] flex items-center gap-1.5">
-                  <Tag className="w-3.5 h-3.5 text-[#FF8500]" />
+              <div className="p-3.5 rounded-xl border border-[#D5E0F2] dark:border-[#263752] bg-white dark:bg-[#0B1933] space-y-2">
+                <label className="text-xs font-bold text-[#06142F] dark:text-white flex items-center gap-1.5">
+                  <Tag className="w-3.5 h-3.5 text-[#FF9000]" />
                   {lang === 'bn' ? 'কুপন / প্রোমো কোড' : 'Coupon / Promo Code'}
                 </label>
                 <div className="flex gap-2">
@@ -474,52 +491,52 @@ export function CartDrawer({
                     value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
                     placeholder="WELCOME50 / HUB10"
-                    className="flex-1 px-3 py-2 rounded-xl bg-[#F3F6FF] border border-[#E6ECFA] text-xs font-mono-num uppercase focus:outline-none focus:border-[#FF8500]"
+                    className="flex-1 px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-xs font-mono-num uppercase text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
                   />
                   <button
                     type="button"
                     onClick={handleApplyCoupon}
-                    className="px-4 py-2 rounded-xl bg-[#172033] text-white text-xs font-bold hover:bg-[#FF8500] transition-colors"
+                    className="px-4 py-2 rounded-xl dh-accent-gradient text-white text-xs font-bold hover:opacity-95 transition-opacity"
                   >
                     {lang === 'bn' ? 'প্রয়োগ করুন' : 'Apply'}
                   </button>
                 </div>
-                {couponError && <p className="text-xs text-[#DC2626] font-semibold">{couponError}</p>}
+                {couponError && <p className="text-xs text-rose-500 font-semibold">{couponError}</p>}
                 {appliedCoupon && (
-                  <p className="text-xs text-[#16A34A] font-semibold">
-                    {appliedCoupon.code}: -{formatBdt(discountBdt)} {lang === 'bn' ? 'ছাড় প্রয়োগ হয়েছে' : 'discount applied'}
+                  <p className="text-xs text-emerald-500 font-semibold">
+                    {appliedCoupon.code}: -{formatBdt(discountBdt)}{' '}
+                    {lang === 'bn' ? 'ছাড় প্রয়োগ হয়েছে' : 'discount applied'}
                   </p>
                 )}
               </div>
 
-              {/* Price Summary */}
-              <div className="p-4 rounded-2xl bg-[#FFF7EE] border border-[#FF8500]/25 space-y-1.5 text-sm">
-                <div className="flex justify-between text-[#777777]">
+              <div className="p-4 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] space-y-1.5 text-sm">
+                <div className="flex justify-between text-[#52627A] dark:text-[#AAB4C5]">
                   <span>{lang === 'bn' ? 'মোট মূল্য' : 'Subtotal'}</span>
-                  <span className="font-mono-num font-semibold">{formatBdt(subtotal)}</span>
+                  <span className="font-mono-num font-semibold">{formatBdt(subtotalBdt)}</span>
                 </div>
                 {discountBdt > 0 && (
-                  <div className="flex justify-between text-[#16A34A]">
+                  <div className="flex justify-between text-emerald-500">
                     <span>{lang === 'bn' ? 'কুপন ছাড়' : 'Discount'}</span>
                     <span className="font-mono-num font-semibold">-{formatBdt(discountBdt)}</span>
                   </div>
                 )}
-                <div className="flex justify-between text-[#172033] font-extrabold text-base pt-1.5 border-t border-[#FF8500]/20">
+                <div className="flex justify-between text-[#06142F] dark:text-white font-extrabold text-base pt-1.5 border-t border-[#D5E0F2] dark:border-[#263752]">
                   <span>{lang === 'bn' ? 'সর্বমোট পরিশোধযোগ্য' : 'Total Payable'}</span>
-                  <span className="font-mono-num text-[#FF8500]">{formatBdt(finalTotal)}</span>
+                  <span className="font-mono-num text-[#FF9000] dark:text-[#FFAA24]">
+                    {formatBdt(finalTotalBdt)}
+                  </span>
                 </div>
               </div>
 
-              {/* Checkout Form */}
               <form onSubmit={handleCheckout} className="space-y-4">
                 <div className="space-y-3">
-                  <label className="block text-xs font-bold text-[#172033]">
-                    {t(lang, 'selectPaymentMethod')}
+                  <label className="block text-xs font-bold text-[#06142F] dark:text-white">
+                    {t(lang, 'selectPaymentMethod')} ({countryInfo.flag} {countryInfo.nameEn})
                   </label>
 
-                  {/* Option 1: Wallet Pay */}
                   <div className="space-y-1.5">
-                    <p className="text-[11px] font-bold text-[#059669] uppercase tracking-wider">
+                    <p className="text-[11px] font-bold text-emerald-500 uppercase tracking-wider">
                       {lang === 'bn' ? 'অপশন ১: ওয়ালেট পে (তাৎক্ষণিক)' : 'Option 1: Wallet Pay (Instant)'}
                     </p>
                     <button
@@ -527,31 +544,33 @@ export function CartDrawer({
                       onClick={() => setMethod('wallet')}
                       className={`w-full p-2.5 rounded-xl border flex items-center justify-between transition-all ${
                         method === 'wallet'
-                          ? 'border-[#FF8500] bg-[#FFF7EE] ring-2 ring-[#FF8500]/20'
-                          : 'border-[#E6ECFA] bg-white hover:border-[#FF8500]/50'
+                          ? 'border-[#FF9000] bg-[#FFF7EE]/70 dark:bg-[#0B1933] ring-1 ring-[#FF9000]/40'
+                          : 'border-[#D5E0F2] dark:border-[#263752] bg-white dark:bg-[#06142F] hover:border-[#FF9000]/50'
                       }`}
                     >
-                      <PaymentProviderLogo method="wallet" compact />
+                      <PaymentProviderLogo method="wallet" compact settings={settings} />
                       <span
                         className={`text-xs font-mono-num font-bold ${
-                          (wallet?.availableBalanceBdt || 0) >= finalTotal ? 'text-[#059669]' : 'text-[#DC2626]'
+                          (wallet?.availableBalanceBdt || 0) >= finalTotalBdt
+                            ? 'text-emerald-500'
+                            : 'text-rose-500'
                         }`}
                       >
-                        ৳{(wallet?.availableBalanceBdt || 0).toFixed(2)}
+                        {formatBdt(wallet?.availableBalanceBdt || 0)}
                       </span>
                     </button>
                   </div>
 
-                  {/* Option 2: Instant Pay (bKash / Nagad / Rocket) */}
                   <div className="space-y-1.5">
-                    <p className="text-[11px] font-bold text-[#777777] uppercase tracking-wider">
+                    <p className="text-[11px] font-bold text-[#52627A] dark:text-[#AAB4C5] uppercase tracking-wider">
                       {lang === 'bn'
-                        ? 'অপশন ২: ইনস্ট্যান্ট পে (bKash / Nagad / Rocket)'
-                        : 'Option 2: Instant Pay (bKash / Nagad / Rocket)'}
+                        ? 'অপশন ২: ম্যানুয়াল / স্থানীয় পেমেন্ট'
+                        : 'Option 2: Local / Manual Payment'}
                     </p>
                     <PaymentMethodCardsGrid
                       settings={settings}
                       paymentMethods={paymentMethods}
+                      countryCode={countryCode}
                       lang={lang}
                       selectedMethod={method}
                       onSelect={(m) => setMethod(m)}
@@ -566,7 +585,7 @@ export function CartDrawer({
                       method={method}
                       settings={settings}
                       paymentMethods={paymentMethods}
-                      amountBdt={finalTotal}
+                      amountBdt={finalTotalBdt}
                       lang={lang}
                       copied={copiedNum}
                       onCopy={handleCopy}
@@ -574,7 +593,7 @@ export function CartDrawer({
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs font-bold text-[#172033] mb-1">
+                        <label className="block text-xs font-bold text-[#06142F] dark:text-white mb-1">
                           {t(lang, 'senderNumberLabel')}
                         </label>
                         <input
@@ -582,12 +601,12 @@ export function CartDrawer({
                           required
                           value={senderNumber}
                           onChange={(e) => setSenderNumber(e.target.value)}
-                          placeholder="01XXXXXXXXX"
-                          className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] border border-[#E6ECFA] text-xs font-mono-num focus:outline-none focus:border-[#FF8500]"
+                          placeholder={countryInfo.dialCode === '+880' ? '01XXXXXXXXX' : `${countryInfo.dialCode}...`}
+                          className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-xs font-mono-num text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-bold text-[#172033] mb-1">
+                        <label className="block text-xs font-bold text-[#06142F] dark:text-white mb-1">
                           {t(lang, 'txIdLabel')}
                         </label>
                         <input
@@ -596,13 +615,13 @@ export function CartDrawer({
                           value={txId}
                           onChange={(e) => setTxId(e.target.value.toUpperCase())}
                           placeholder="TXN8A92K..."
-                          className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] border border-[#E6ECFA] text-xs font-mono-num uppercase focus:outline-none focus:border-[#FF8500]"
+                          className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-xs font-mono-num uppercase text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-[#172033] mb-1">
+                      <label className="block text-xs font-bold text-[#06142F] dark:text-white mb-1">
                         {t(lang, 'receiptUploadLabel')}
                       </label>
                       <ReceiptScreenshotUploadBox
@@ -613,35 +632,34 @@ export function CartDrawer({
                       />
                     </div>
 
-                    <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] flex items-start gap-2">
-                      <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#FF8500]" />
+                    <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 text-[11px] flex items-start gap-2">
+                      <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-500" />
                       <span>{t(lang, 'manualVerificationNotice')}</span>
                     </div>
                   </>
                 ) : (
                   <div
-                    className={`p-3.5 rounded-2xl border text-xs ${
-                      (wallet?.availableBalanceBdt || 0) >= finalTotal
-                        ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                        : 'bg-red-50 border-red-200 text-[#DC2626]'
+                    className={`p-3.5 rounded-xl border text-xs ${
+                      (wallet?.availableBalanceBdt || 0) >= finalTotalBdt
+                        ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/60 text-emerald-900 dark:text-emerald-300'
+                        : 'bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-800/60 text-rose-600 dark:text-red-300'
                     }`}
                   >
-                    {(wallet?.availableBalanceBdt || 0) >= finalTotal
+                    {(wallet?.availableBalanceBdt || 0) >= finalTotalBdt
                       ? lang === 'bn'
-                        ? `আপনার যাচাইকৃত ওয়ালেট ব্যালেন্স: ৳${(wallet?.availableBalanceBdt || 0).toFixed(2)}। কনফার্ম করলে ৳${finalTotal} সরাসরি কাটা হবে।`
-                        : `Verified Wallet Balance: ৳${(wallet?.availableBalanceBdt || 0).toFixed(2)}. Submitting will debit ৳${finalTotal}.`
+                        ? `আপনার যাচাইকৃত ওয়ালেট ব্যালেন্স: ${formatBdt(wallet?.availableBalanceBdt || 0)}। কনফার্ম করলে ${formatBdt(finalTotalBdt)} সরাসরি কাটা হবে।`
+                        : `Verified Wallet Balance: ${formatBdt(wallet?.availableBalanceBdt || 0)}. Submitting will debit ${formatBdt(finalTotalBdt)}.`
                       : lang === 'bn'
-                        ? `পর্যাপ্ত ব্যালেন্স নেই (৳${(wallet?.availableBalanceBdt || 0).toFixed(2)})। আরও ৳${Math.max(1, Math.ceil(finalTotal - (wallet?.availableBalanceBdt || 0)))} অ্যাড মানি করুন অথবা bKash/Nagad/Rocket ব্যবহার করুন।`
-                        : `Insufficient balance (৳${(wallet?.availableBalanceBdt || 0).toFixed(2)}). Short by ৳${Math.max(1, Math.ceil(finalTotal - (wallet?.availableBalanceBdt || 0)))} — please Add Money or use bKash/Nagad/Rocket.`}
+                        ? `পর্যাপ্ত ব্যালেন্স নেই (${formatBdt(wallet?.availableBalanceBdt || 0)})। আরও ${formatBdt(Math.max(1, Math.ceil(finalTotalBdt - (wallet?.availableBalanceBdt || 0))))} অ্যাড মানি করুন।`
+                        : `Insufficient balance (${formatBdt(wallet?.availableBalanceBdt || 0)}). Short by ${formatBdt(Math.max(1, Math.ceil(finalTotalBdt - (wallet?.availableBalanceBdt || 0))))}.`}
                   </div>
                 )}
 
                 <div className="space-y-2.5">
-                  {/* Required Account Info Guide per Cart Item */}
-                  <div className="p-3 rounded-2xl bg-[#F3F6FF] border border-[#E6ECFA] space-y-2">
+                  <div className="p-3 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-extrabold text-[#172033] flex items-center gap-1.5">
-                        <FileText className="w-3.5 h-3.5 text-[#FF8500]" />
+                      <span className="text-[11px] font-extrabold text-[#06142F] dark:text-white flex items-center gap-1.5">
+                        <FileText className="w-3.5 h-3.5 text-[#FF9000]" />
                         {lang === 'bn' ? 'প্রয়োজনীয় অ্যাকাউন্ট তথ্য' : 'Required Info per Item'}
                       </span>
                       <button
@@ -651,16 +669,20 @@ export function CartDrawer({
                             itemRequirementLines.map((ln) => ln.templateLine).join('\n').slice(0, 1150)
                           )
                         }
-                        className="px-2.5 py-1 rounded-lg bg-white border border-[#FF8500]/40 text-[10px] font-bold text-[#FF8500] hover:bg-[#FFF7EE]"
+                        className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#06142F] border border-[#FF9000]/40 text-[10px] font-bold text-[#FF9000] hover:bg-[#FFF7EE] dark:hover:bg-[#192943]"
                       >
                         {lang === 'bn' ? 'টেমপ্লেট পূরণ করুন' : 'Insert Template'}
                       </button>
                     </div>
-                    <ul className="space-y-1 text-[11px] text-[#777777]">
+                    <ul className="space-y-1 text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
                       {itemRequirementLines.map((ln) => (
                         <li key={ln.key} className="flex items-baseline justify-between gap-2">
-                          <span className="font-semibold text-[#172033] truncate">{ln.title}</span>
-                          <span className="shrink-0 font-mono-num text-[10px] text-[#FF8500]">{ln.reqText}</span>
+                          <span className="font-semibold text-[#06142F] dark:text-white truncate">
+                            {ln.title}
+                          </span>
+                          <span className="shrink-0 font-mono-num text-[10px] text-[#FF9000]">
+                            {ln.reqText}
+                          </span>
                         </li>
                       ))}
                     </ul>
@@ -668,15 +690,15 @@ export function CartDrawer({
 
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-1">
-                      <label className="block text-xs font-bold text-[#172033]">
+                      <label className="block text-xs font-bold text-[#06142F] dark:text-white">
                         {t(lang, 'deliveryNoteLabel')}
                       </label>
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#059669]">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-500">
                         <Lock className="w-3 h-3" />
                         {lang === 'bn' ? 'পাসওয়ার্ড নয়' : 'Zero Passwords'}
                       </span>
                     </div>
-                    <p className="text-[11px] text-[#059669] font-semibold mb-1.5">
+                    <p className="text-[11px] text-emerald-500 font-semibold mb-1.5">
                       {lang === 'bn'
                         ? 'নিরাপত্তা গ্যারান্টি: কখনোই পাসওয়ার্ড লিখবেন না (শুধু UID / @ইউজারনেম / ডেলিভারি ইমেইল বা লিংক দিন)।'
                         : 'Security notice: Never enter passwords — only Player UID, Server/Region, Telegram @username, URL, or Delivery Email.'}
@@ -692,13 +714,13 @@ export function CartDrawer({
                           ? 'প্রতিটি সার্ভিসের জন্য: Free Fire UID + Server, PUBG ID + Region, Telegram @username বা Delivery Email লিখুন...'
                           : 'For each item: Player UID + Server/Region, Telegram @username, Profile URL, or Delivery Email...'
                       }
-                      className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] border border-[#E6ECFA] text-xs focus:outline-none focus:border-[#FF8500]"
+                      className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
                     />
                   </div>
 
                   {hasDesignItem && (
-                    <label className="flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-dashed border-[#FF8500]/50 bg-[#FFF7EE] text-xs font-semibold text-[#172033] cursor-pointer">
-                      <Upload className="w-4 h-4 text-[#FF8500]" />
+                    <label className="flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-dashed border-[#FF9000]/50 bg-[#FFF7EE]/50 dark:bg-[#0B1933] text-xs font-semibold text-[#06142F] dark:text-white cursor-pointer">
+                      <Upload className="w-4 h-4 text-[#FF9000]" />
                       <span>
                         {referenceAttachmentUrl
                           ? lang === 'bn'
@@ -714,7 +736,7 @@ export function CartDrawer({
                 </div>
 
                 {error && (
-                  <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-[#DC2626] text-xs font-semibold">
+                  <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/60 text-rose-600 dark:text-red-300 text-xs font-semibold">
                     {error}
                   </div>
                 )}
@@ -722,13 +744,13 @@ export function CartDrawer({
                 <button
                   type="submit"
                   disabled={submitting || hasOutOfStockItem}
-                  className="w-full py-3 rounded-xl dh-orange-gradient text-white font-bold text-sm shadow-md hover:opacity-95 disabled:opacity-60"
+                  className="w-full py-3 rounded-xl dh-accent-gradient text-white font-bold text-sm shadow-md hover:opacity-95 disabled:opacity-60"
                 >
                   {submitting
                     ? '...'
                     : hasOutOfStockItem
                       ? t(lang, 'outOfStock')
-                      : `${t(lang, 'submitPayment')} · ${formatBdt(finalTotal)}`}
+                      : `${t(lang, 'submitPayment')} · ${formatBdt(finalTotalBdt)}`}
                 </button>
               </form>
             </>

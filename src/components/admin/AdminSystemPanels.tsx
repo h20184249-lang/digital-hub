@@ -283,16 +283,16 @@ export function AdminNotificationsPanel({
       {/* Direct / Selected / Broadcast Notification Composer */}
       <form
         onSubmit={handleSendNotification}
-        className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-5 space-y-4"
+        className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-5 space-y-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-extrabold text-[#172033] dark:text-slate-100 flex items-center gap-1.5">
-            <Bell className="w-4 h-4 text-[#FF8500]" />
+          <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white flex items-center gap-1.5">
+            <Bell className="w-4 h-4 text-[#FF9000]" />
             {lang === 'bn'
               ? 'ব্রডকাস্ট / ইউজার নোটিফিকেশন (সবাই, নির্বাচিত বা একক)'
               : 'Send Notifications (All Users, Selected Users, or Single User)'}
           </h3>
-          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#F3F6FF] dark:bg-slate-950 border border-[#E6ECFA] dark:border-slate-800 text-[11px] font-bold">
+          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[11px] font-bold">
             {(
               [
                 { id: 'all', label: lang === 'bn' ? 'সব ইউজার' : 'All Users' },
@@ -306,8 +306,8 @@ export function AdminNotificationsPanel({
                 onClick={() => setAudienceMode(mode.id)}
                 className={`px-3 py-1 rounded-lg transition-colors cursor-pointer ${
                   audienceMode === mode.id
-                    ? 'bg-[#FF8500] text-white'
-                    : 'text-[#5C6B84] dark:text-slate-400 hover:text-[#172033] dark:hover:text-white'
+                    ? 'bg-[#FF9000] text-white'
+                    : 'text-[#52627A] dark:text-[#AAB4C5] hover:text-[#06142F] dark:hover:text-white'
                 }`}
               >
                 {mode.label}
@@ -323,7 +323,7 @@ export function AdminNotificationsPanel({
               <select
                 value={targetUid}
                 onChange={(e) => setTargetUid(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
               >
                 <option value="">— Choose User —</option>
                 {users.map((u) => (
@@ -334,34 +334,34 @@ export function AdminNotificationsPanel({
               </select>
             </div>
           ) : audienceMode === 'all' ? (
-            <div className="rounded-xl bg-[#F8FAFF] dark:bg-slate-800/60 border border-[#E6ECFA] dark:border-slate-700 px-3.5 py-2.5 flex items-center justify-between">
-              <span className="font-bold text-[#172033] dark:text-slate-100">Broadcast to All Active Users</span>
-              <span className="font-mono-num font-extrabold text-[#FF8500]">
+            <div className="rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] px-3.5 py-2.5 flex items-center justify-between">
+              <span className="font-bold text-[#06142F] dark:text-white">Broadcast to All Active Users</span>
+              <span className="font-mono-num font-extrabold text-[#FF9000]">
                 {users.filter((u) => u.status === 'active').length} users
               </span>
             </div>
           ) : (
-            <div className="sm:col-span-2 rounded-xl bg-[#F8FAFF] dark:bg-slate-950 border border-[#E6ECFA] dark:border-slate-800 p-3 space-y-2.5">
+            <div className="sm:col-span-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] p-3 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <input
                   type="text"
                   value={userPickerSearch}
                   onChange={(e) => setUserPickerSearch(e.target.value)}
                   placeholder="Filter users by name, email, or phone..."
-                  className="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-700 text-xs"
+                  className="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white"
                 />
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setSelectedUids(filteredPickerUsers.map((u) => u.uid))}
-                    className="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 font-bold text-[11px] cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] font-bold text-[11px] cursor-pointer"
                   >
                     Select Visible
                   </button>
                   <button
                     type="button"
                     onClick={() => setSelectedUids([])}
-                    className="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 font-bold text-[11px] cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] font-bold text-[11px] cursor-pointer"
                   >
                     Clear ({selectedUids.length})
                   </button>
@@ -375,19 +375,19 @@ export function AdminNotificationsPanel({
                       key={u.uid}
                       className={`px-2.5 py-1.5 rounded-lg border flex items-center gap-2 cursor-pointer transition-colors ${
                         checked
-                          ? 'bg-[#FFF3E5] dark:bg-orange-950/40 border-[#FF8500]/60'
-                          : 'bg-white dark:bg-slate-900 border-[#E6ECFA] dark:border-slate-800'
+                          ? 'bg-[#FFF7EE] dark:bg-[#FF9000]/15 border-[#FF9000]/60'
+                          : 'bg-white dark:bg-[#192943] border-[#D5E0F2] dark:border-[#263752]'
                       }`}
                     >
                       <input
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleSelectedUid(u.uid)}
-                        className="accent-[#FF8500] shrink-0"
+                        className="accent-[#FF9000] shrink-0"
                       />
                       <span className="truncate">
                         <span className="font-bold block truncate">{u.displayName || u.uid}</span>
-                        <span className="text-[10px] font-mono-num text-[#777777] dark:text-slate-400 block truncate">
+                        <span className="text-[10px] font-mono-num text-[#52627A] dark:text-[#AAB4C5] block truncate">
                           {u.email || u.phone || u.uid}
                         </span>
                       </span>
@@ -417,7 +417,7 @@ export function AdminNotificationsPanel({
                     | 'support'
                 )
               }
-              className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+              className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             >
               <option value="system">System Alert</option>
               <option value="promo">Special Offer / Promo</option>
@@ -437,14 +437,14 @@ export function AdminNotificationsPanel({
             value={titleEn}
             onChange={(e) => setTitleEn(e.target.value)}
             placeholder="Title (English) *"
-            className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+            className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
           />
           <input
             type="text"
             value={titleBn}
             onChange={(e) => setTitleBn(e.target.value)}
             placeholder="Title (Bangla - optional)"
-            className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+            className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
           />
           <textarea
             rows={2}
@@ -452,21 +452,21 @@ export function AdminNotificationsPanel({
             value={messageEn}
             onChange={(e) => setMessageEn(e.target.value)}
             placeholder="Message body (English) *"
-            className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+            className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
           />
           <textarea
             rows={2}
             value={messageBn}
             onChange={(e) => setMessageBn(e.target.value)}
             placeholder="Message body (Bangla - optional)"
-            className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+            className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
           />
         </div>
         <div className="flex justify-end">
           <button
             type="submit"
             disabled={sending}
-            className="px-4 py-2 rounded-xl dh-orange-gradient text-white font-bold inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+            className="px-4 py-2 rounded-xl dh-accent-gradient text-white font-bold inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
           >
             <Send className="w-3.5 h-3.5" />
             {sending
@@ -483,10 +483,10 @@ export function AdminNotificationsPanel({
       {/* Public Announcements Manager */}
       <form
         onSubmit={handleSaveAnnouncement}
-        className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-5 space-y-3"
+        className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-5 space-y-3"
       >
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-sm font-extrabold text-[#172033] dark:text-slate-100">
+          <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white">
             {editingAnnId
               ? lang === 'bn'
                 ? 'অ্যানাউন্সমেন্ট এডিট করুন'
@@ -499,7 +499,7 @@ export function AdminNotificationsPanel({
             <button
               type="button"
               onClick={resetAnnForm}
-              className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold inline-flex items-center gap-1 cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-bold inline-flex items-center gap-1 cursor-pointer"
             >
               <X className="w-3 h-3" /> Cancel Edit
             </button>
@@ -509,7 +509,7 @@ export function AdminNotificationsPanel({
           <select
             value={annType}
             onChange={(e) => setAnnType(e.target.value as AnnouncementType)}
-            className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+            className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
           >
             <option value="general">General</option>
             <option value="offer">Special Offer</option>
@@ -526,14 +526,14 @@ export function AdminNotificationsPanel({
             value={annTitleEn}
             onChange={(e) => setAnnTitleEn(e.target.value)}
             placeholder="Announcement Title (EN) *"
-            className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+            className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
           />
           <input
             type="text"
             value={annTitleBn}
             onChange={(e) => setAnnTitleBn(e.target.value)}
             placeholder="Announcement Title (BN)"
-            className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+            className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
           />
           <textarea
             rows={2}
@@ -541,14 +541,14 @@ export function AdminNotificationsPanel({
             value={annMsgEn}
             onChange={(e) => setAnnMsgEn(e.target.value)}
             placeholder="Announcement Message (EN) *"
-            className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 sm:col-span-2"
+            className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white sm:col-span-2"
           />
           <textarea
             rows={2}
             value={annMsgBn}
             onChange={(e) => setAnnMsgBn(e.target.value)}
             placeholder="Announcement Message (BN)"
-            className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+            className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
           />
         </div>
 
@@ -559,10 +559,10 @@ export function AdminNotificationsPanel({
               value={annImageUrl}
               onChange={(e) => setAnnImageUrl(e.target.value)}
               placeholder="Optional announcement image URL or upload..."
-              className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+              className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
             />
-            <label className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-bold inline-flex items-center gap-1 cursor-pointer hover:border-[#FF8500] shrink-0">
-              <Upload className="w-3.5 h-3.5 text-[#FF8500]" />
+            <label className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-bold inline-flex items-center gap-1 cursor-pointer hover:border-[#FF9000] shrink-0">
+              <Upload className="w-3.5 h-3.5 text-[#FF9000]" />
               <span>{uploadingAnnImg ? '...' : 'Image'}</span>
               <input
                 type="file"
@@ -579,7 +579,7 @@ export function AdminNotificationsPanel({
               value={annStartDate}
               onChange={(e) => setAnnStartDate(e.target.value)}
               title="Start Date (optional)"
-              className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+              className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
             />
           </div>
           <div>
@@ -588,7 +588,7 @@ export function AdminNotificationsPanel({
               value={annExpiresAt}
               onChange={(e) => setAnnExpiresAt(e.target.value)}
               title="Expiration Date (optional)"
-              className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+              className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
             />
           </div>
         </div>
@@ -600,7 +600,7 @@ export function AdminNotificationsPanel({
                 type="checkbox"
                 checked={annDismissible}
                 onChange={(e) => setAnnDismissible(e.target.checked)}
-                className="accent-[#FF8500]"
+                className="accent-[#FF9000]"
               />
               <span>Dismissible by visitors</span>
             </label>
@@ -609,7 +609,7 @@ export function AdminNotificationsPanel({
                 type="checkbox"
                 checked={annActive}
                 onChange={(e) => setAnnActive(e.target.checked)}
-                className="accent-[#FF8500]"
+                className="accent-[#FF9000]"
               />
               <span>Published / Active</span>
             </label>
@@ -617,7 +617,7 @@ export function AdminNotificationsPanel({
           <button
             type="submit"
             disabled={postingAnn || uploadingAnnImg}
-            className="px-4 py-2 rounded-xl bg-[#172033] dark:bg-[#FF8500] text-white font-bold disabled:opacity-50 cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-[#06142F] dark:bg-[#FF9000] text-white font-bold disabled:opacity-50 cursor-pointer"
           >
             {postingAnn
               ? 'Saving...'
@@ -635,14 +635,14 @@ export function AdminNotificationsPanel({
           return (
             <div
               key={a.id}
-              className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             >
               <div className="flex items-start gap-3 min-w-0">
                 {a.imageUrl && (
                   <img
                     src={a.imageUrl}
                     alt={a.titleEn}
-                    className="w-12 h-12 rounded-xl object-cover shrink-0 border border-[#E6ECFA] dark:border-slate-700"
+                    className="w-12 h-12 rounded-xl object-cover shrink-0 border border-[#D5E0F2] dark:border-[#263752]"
                     onError={(e) => {
                       (e.currentTarget as HTMLImageElement).style.display = 'none';
                     }}
@@ -650,11 +650,11 @@ export function AdminNotificationsPanel({
                 )}
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 font-bold uppercase text-[10px]">
+                    <span className="px-2 py-0.5 rounded-md bg-[#F5F8FD] dark:bg-[#0B1933] font-bold uppercase text-[10px]">
                       {a.type}
                     </span>
                     {!a.active ? (
-                      <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 font-bold text-[10px]">
+                      <span className="px-2 py-0.5 rounded-md bg-[#F5F8FD] dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5] font-bold text-[10px]">
                         Paused
                       </span>
                     ) : isExpired ? (
@@ -662,7 +662,7 @@ export function AdminNotificationsPanel({
                         Expired {a.expiresAt}
                       </span>
                     ) : isScheduled ? (
-                      <span className="px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 font-bold text-[10px]">
+                      <span className="px-2 py-0.5 rounded-md bg-[#FFF7EE] dark:bg-[#FFAA24]/15 text-[#FF9000] dark:text-[#FFAA24] font-bold text-[10px]">
                         Starts {a.startDate}
                       </span>
                     ) : (
@@ -670,11 +670,11 @@ export function AdminNotificationsPanel({
                         Live on Homepage
                       </span>
                     )}
-                    <p className="font-bold text-[#172033] dark:text-slate-100 truncate">{a.titleEn}</p>
+                    <p className="font-bold text-[#06142F] dark:text-white truncate">{a.titleEn}</p>
                   </div>
-                  <p className="text-[#777777] dark:text-slate-400 mt-0.5">{a.messageEn}</p>
+                  <p className="text-[#52627A] dark:text-[#AAB4C5] mt-0.5">{a.messageEn}</p>
                   {(a.startDate || a.expiresAt || a.dismissible === false) && (
-                    <p className="text-[10px] font-mono-num text-[#777777] dark:text-slate-400 mt-1 flex items-center gap-2">
+                    <p className="text-[10px] font-mono-num text-[#52627A] dark:text-[#AAB4C5] mt-1 flex items-center gap-2">
                       {(a.startDate || a.expiresAt) && (
                         <span className="inline-flex items-center gap-1">
                           <Calendar className="w-3 h-3" />
@@ -702,7 +702,7 @@ export function AdminNotificationsPanel({
                     setAnnDismissible(a.dismissible !== false);
                     setAnnActive(a.active !== false);
                   }}
-                  className="p-1.5 rounded-lg bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 text-[#172033] dark:text-slate-200 cursor-pointer"
+                  className="p-1.5 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white cursor-pointer"
                   title="Edit Announcement"
                 >
                   <Edit3 className="w-3.5 h-3.5" />
@@ -716,7 +716,7 @@ export function AdminNotificationsPanel({
                   className={`px-3 py-1 rounded-lg font-bold cursor-pointer ${
                     a.active
                       ? 'bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
+                      : 'bg-[#F5F8FD] dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5]'
                   }`}
                 >
                   {a.active ? 'Active' : 'Paused'}
@@ -830,16 +830,16 @@ function AdminPushDevicesManager({
   };
 
   return (
-    <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-5 space-y-4">
+    <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-sm font-extrabold text-[#172033] dark:text-slate-100 flex items-center gap-2">
-            <Bell className="w-4 h-4 text-[#FF8500]" />
+          <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white flex items-center gap-2">
+            <Bell className="w-4 h-4 text-[#FF9000]" />
             {lang === 'bn'
               ? 'অ্যাডমিন ইনস্ট্যান্ট অর্ডার পুশ অ্যালার্ট ও ডিভাইস'
               : 'Admin Instant Order Push Alerts & Registered Devices'}
           </h3>
-          <p className="text-[11px] text-[#777777] dark:text-slate-400 mt-0.5">
+          <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] mt-0.5">
             {lang === 'bn'
               ? 'যেকোনো কাস্টমার নতুন অর্ডার করলে তাৎক্ষণিক এই ডিভাইসে ব্রাউজার ও মোবাইল পুশ নোটিফিকেশন পাবেন।'
               : 'Receive instant real-time Web Push alerts whenever a customer places a new order.'}
@@ -853,7 +853,7 @@ function AdminPushDevicesManager({
                 type="button"
                 disabled={registering}
                 onClick={() => void handleDisableThisDevice()}
-                className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-bold text-[#DC2626] hover:bg-red-50 cursor-pointer"
+                className="px-3.5 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-bold text-[#DC2626] hover:bg-red-50 cursor-pointer"
               >
                 Unregister This Device
               </button>
@@ -862,7 +862,7 @@ function AdminPushDevicesManager({
                 type="button"
                 disabled={registering}
                 onClick={() => void handleRegisterAdminDevice()}
-                className="px-4 py-2 rounded-xl dh-orange-gradient text-white font-bold inline-flex items-center gap-1.5 shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 rounded-xl dh-accent-gradient text-white font-bold inline-flex items-center gap-1.5 shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer"
               >
                 <Bell className="w-3.5 h-3.5" />
                 <span>
@@ -879,7 +879,7 @@ function AdminPushDevicesManager({
             type="button"
             disabled={testing || devices.filter((d) => d.active).length === 0}
             onClick={() => void handleSendTest()}
-            className="px-3.5 py-2 rounded-xl bg-[#172033] dark:bg-slate-800 text-white font-bold inline-flex items-center gap-1.5 hover:bg-[#FF8500] disabled:opacity-45 cursor-pointer transition-colors"
+            className="px-3.5 py-2 rounded-xl bg-[#06142F] dark:bg-[#0B1933] border border-[#263752] text-white font-bold inline-flex items-center gap-1.5 hover:bg-[#FF9000] hover:border-[#FF9000] disabled:opacity-45 cursor-pointer transition-colors"
           >
             <Send className="w-3.5 h-3.5" />
             <span>{testing ? 'Sending...' : 'Send Live Test Order Alert'}</span>
@@ -899,25 +899,25 @@ function AdminPushDevicesManager({
 
       <div className="space-y-2">
         {loading ? (
-          <p className="text-[11px] text-[#777777]">Loading registered admin push devices...</p>
+          <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">Loading registered admin push devices...</p>
         ) : devices.length === 0 ? (
-          <p className="text-[11px] text-[#777777] py-2">
+          <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] py-2">
             No admin devices registered yet. Click &ldquo;Register This Device as Admin Device&rdquo; above.
           </p>
         ) : (
           devices.map((dev) => (
             <div
               key={dev.id}
-              className="p-3 rounded-xl bg-[#F3F6FF] dark:bg-slate-800/60 border border-[#E6ECFA] dark:border-slate-700 flex items-center justify-between gap-3"
+              className="p-3 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between gap-3"
             >
               <div className="min-w-0">
-                <p className="font-bold text-[#172033] dark:text-slate-100 truncate">
+                <p className="font-bold text-[#06142F] dark:text-white truncate">
                   {dev.deviceLabel || 'Admin Browser'} ·{' '}
                   <span className={dev.active ? 'text-emerald-600' : 'text-[#DC2626]'}>
                     {dev.active ? 'Active' : 'Inactive'}
                   </span>
                 </p>
-                <p className="text-[10px] font-mono-num text-[#777777] dark:text-slate-400 truncate">
+                <p className="text-[10px] font-mono-num text-[#52627A] dark:text-[#AAB4C5] truncate">
                   {dev.endpointPreview}
                 </p>
               </div>
@@ -1005,8 +1005,8 @@ export function AdminSettingsPanel({
   return (
     <form onSubmit={handleSubmit} className="space-y-5 text-xs">
       {/* Brand Identity */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-5 space-y-4">
-        <h3 className="text-sm font-extrabold text-[#172033] dark:text-slate-100">
+      <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-5 space-y-4">
+        <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white">
           {lang === 'bn' ? 'ওয়েবসাইট পরিচিতি ও ব্র্যান্ডিং' : 'Website Identity & Branding'}
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1016,18 +1016,18 @@ export function AdminSettingsPanel({
               type="text"
               value={draft.siteName || ''}
               onChange={(e) => setDraft({ ...draft, siteName: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+              className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             />
           </div>
           <div>
             <label className="block font-bold mb-1">Default Theme</label>
             <select
-              value={draft.defaultTheme || 'light'}
+              value={draft.defaultTheme || 'dark'}
               onChange={(e) => setDraft({ ...draft, defaultTheme: e.target.value as 'light' | 'dark' })}
-              className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+              className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             >
+              <option value="dark">Dark Navy Mode</option>
               <option value="light">Light Mode</option>
-              <option value="dark">Dark Mode</option>
             </select>
           </div>
           <div>
@@ -1038,9 +1038,9 @@ export function AdminSettingsPanel({
                 value={draft.logoUrl || ''}
                 onChange={(e) => setDraft({ ...draft, logoUrl: e.target.value })}
                 placeholder="https://... or upload"
-                className="flex-1 px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                className="flex-1 px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
               />
-              <label className="px-3 py-2 rounded-xl bg-[#172033] text-white font-bold inline-flex items-center gap-1 cursor-pointer shrink-0">
+              <label className="px-3 py-2 rounded-xl bg-[#06142F] dark:bg-[#FF9000] text-white font-bold inline-flex items-center gap-1 cursor-pointer shrink-0">
                 <Upload className="w-3.5 h-3.5" />
                 <input
                   type="file"
@@ -1059,9 +1059,9 @@ export function AdminSettingsPanel({
                 value={draft.faviconUrl || ''}
                 onChange={(e) => setDraft({ ...draft, faviconUrl: e.target.value })}
                 placeholder="https://... or upload"
-                className="flex-1 px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                className="flex-1 px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
               />
-              <label className="px-3 py-2 rounded-xl bg-[#172033] text-white font-bold inline-flex items-center gap-1 cursor-pointer shrink-0">
+              <label className="px-3 py-2 rounded-xl bg-[#06142F] dark:bg-[#FF9000] text-white font-bold inline-flex items-center gap-1 cursor-pointer shrink-0">
                 <Upload className="w-3.5 h-3.5" />
                 <input
                   type="file"
@@ -1078,7 +1078,7 @@ export function AdminSettingsPanel({
               type="text"
               value={draft.announcementBn || ''}
               onChange={(e) => setDraft({ ...draft, announcementBn: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+              className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             />
           </div>
           <div>
@@ -1087,7 +1087,7 @@ export function AdminSettingsPanel({
               type="text"
               value={draft.announcementEn || ''}
               onChange={(e) => setDraft({ ...draft, announcementEn: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+              className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             />
           </div>
           <div>
@@ -1096,7 +1096,7 @@ export function AdminSettingsPanel({
               rows={2}
               value={draft.descriptionEn || ''}
               onChange={(e) => setDraft({ ...draft, descriptionEn: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+              className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             />
           </div>
           <div>
@@ -1105,20 +1105,20 @@ export function AdminSettingsPanel({
               rows={2}
               value={draft.descriptionBn || ''}
               onChange={(e) => setDraft({ ...draft, descriptionBn: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+              className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             />
           </div>
           <div className="sm:col-span-2">
             <label className="block font-bold mb-1.5">Brand Accent Theme Color</label>
             <div className="flex flex-wrap items-center gap-2">
-              {['#FF8500', '#2563EB', '#059669', '#DC2626', '#7C3AED'].map((hex) => (
+              {['#FF9000', '#FFAA24', '#06142F', '#059669', '#DC2626'].map((hex) => (
                 <button
                   key={hex}
                   type="button"
                   onClick={() => setDraft({ ...draft, accentColor: hex })}
                   className={`w-7 h-7 rounded-full border-2 ${
-                    (draft.accentColor || '#FF8500').toUpperCase() === hex.toUpperCase()
-                      ? 'border-[#172033] dark:border-white scale-110'
+                    (draft.accentColor || '#FF9000').toUpperCase() === hex.toUpperCase()
+                      ? 'border-[#06142F] dark:border-white scale-110'
                       : 'border-transparent'
                   }`}
                   style={{ backgroundColor: hex }}
@@ -1127,15 +1127,15 @@ export function AdminSettingsPanel({
               ))}
               <input
                 type="color"
-                value={draft.accentColor || '#FF8500'}
+                value={draft.accentColor || '#FF9000'}
                 onChange={(e) => setDraft({ ...draft, accentColor: e.target.value })}
                 className="w-8 h-8 rounded-lg cursor-pointer bg-transparent border-0"
               />
               <input
                 type="text"
-                value={draft.accentColor || '#FF8500'}
+                value={draft.accentColor || '#FF9000'}
                 onChange={(e) => setDraft({ ...draft, accentColor: e.target.value })}
-                className="w-28 px-3 py-1.5 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num uppercase"
+                className="w-28 px-3 py-1.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num uppercase text-[#06142F] dark:text-white"
               />
             </div>
           </div>
@@ -1143,8 +1143,8 @@ export function AdminSettingsPanel({
       </div>
 
       {/* Access, Auth & Maintenance Switches */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-5 space-y-4">
-        <h3 className="text-sm font-extrabold text-[#172033] dark:text-slate-100">
+      <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-5 space-y-4">
+        <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white">
           {lang === 'bn' ? 'অ্যাক্সেস, অথেনটিকেশন ও রক্ষণাবেক্ষণ' : 'Access, Authentication & System Controls'}
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -1166,7 +1166,7 @@ export function AdminSettingsPanel({
               className={`p-3 rounded-xl border flex items-center justify-between gap-2 cursor-pointer ${
                 isDanger && draft[key]
                   ? 'bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-900 text-[#DC2626]'
-                  : 'bg-[#F8FAFF] dark:bg-slate-800/60 border-[#E6ECFA] dark:border-slate-700'
+                  : 'bg-[#F5F8FD] dark:bg-[#0B1933] border-[#D5E0F2] dark:border-[#263752]'
               }`}
             >
               <span className="font-bold">{label}</span>
@@ -1174,7 +1174,7 @@ export function AdminSettingsPanel({
                 type="checkbox"
                 checked={key === 'maintenanceMode' ? Boolean(draft[key]) : draft[key] !== false}
                 onChange={(e) => setDraft({ ...draft, [key]: e.target.checked })}
-                className="accent-[#FF8500] w-4 h-4 shrink-0"
+                className="accent-[#FF9000] w-4 h-4 shrink-0"
               />
             </label>
           ))}
@@ -1188,7 +1188,7 @@ export function AdminSettingsPanel({
               min={10}
               value={draft.minWithdrawalBdt ?? 100}
               onChange={(e) => setDraft({ ...draft, minWithdrawalBdt: Math.max(10, Number(e.target.value) || 100) })}
-              className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+              className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
             />
           </div>
           <div>
@@ -1197,7 +1197,7 @@ export function AdminSettingsPanel({
               type="email"
               value={draft.contactEmail || ''}
               onChange={(e) => setDraft({ ...draft, contactEmail: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+              className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             />
           </div>
           <div>
@@ -1206,7 +1206,7 @@ export function AdminSettingsPanel({
               type="text"
               value={draft.contactPhone || ''}
               onChange={(e) => setDraft({ ...draft, contactPhone: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+              className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
             />
           </div>
           <div>
@@ -1215,7 +1215,7 @@ export function AdminSettingsPanel({
               type="url"
               value={draft.whatsappLink || ''}
               onChange={(e) => setDraft({ ...draft, whatsappLink: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+              className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             />
           </div>
           <div>
@@ -1224,7 +1224,7 @@ export function AdminSettingsPanel({
               type="url"
               value={draft.telegramLink || ''}
               onChange={(e) => setDraft({ ...draft, telegramLink: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+              className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             />
           </div>
           <div>
@@ -1233,7 +1233,7 @@ export function AdminSettingsPanel({
               type="url"
               value={draft.telegramChannelLink || ''}
               onChange={(e) => setDraft({ ...draft, telegramChannelLink: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+              className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             />
           </div>
           <div>
@@ -1243,16 +1243,16 @@ export function AdminSettingsPanel({
               value={draft.messengerLink || ''}
               onChange={(e) => setDraft({ ...draft, messengerLink: e.target.value })}
               placeholder="https://m.me/yourpage"
-              className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+              className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             />
           </div>
         </div>
       </div>
 
       {/* Watch Ads & Earn Coins Controls */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-5 space-y-4">
+      <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-extrabold text-[#172033] dark:text-slate-100">
+          <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white">
             {lang === 'bn' ? 'ওয়াচ অ্যাডস ও আর্ন কয়েন সেটিংস' : 'Watch Ads & Earn Coins Settings'}
           </h3>
           <label className="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
@@ -1266,7 +1266,7 @@ export function AdminSettingsPanel({
                   rewardedAdEnabled: e.target.checked,
                 })
               }
-              className="accent-[#FF8500] w-4 h-4"
+              className="accent-[#FF9000] w-4 h-4"
             />
             <span>{lang === 'bn' ? 'ওয়াচ ও আর্ন সক্রিয়' : 'Watch & Earn Enabled'}</span>
           </label>
@@ -1281,7 +1281,7 @@ export function AdminSettingsPanel({
               onChange={(e) =>
                 setDraft({ ...draft, watchEarnCoinsPerAd: Math.max(1, Number(e.target.value) || 5) })
               }
-              className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+              className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
             />
           </div>
           <div>
@@ -1293,7 +1293,7 @@ export function AdminSettingsPanel({
               onChange={(e) =>
                 setDraft({ ...draft, watchEarnCoinsPerBdt: Math.max(1, Number(e.target.value) || 10) })
               }
-              className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+              className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
             />
           </div>
           <div>
@@ -1309,7 +1309,7 @@ export function AdminSettingsPanel({
                   rewardedAdDailyLimit: Math.min(20, Math.max(1, Number(e.target.value) || 10)),
                 })
               }
-              className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+              className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
             />
           </div>
           <div>
@@ -1321,7 +1321,7 @@ export function AdminSettingsPanel({
               onChange={(e) =>
                 setDraft({ ...draft, watchEarnDailyCoinLimit: Math.max(10, Number(e.target.value) || 100) })
               }
-              className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+              className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
             />
           </div>
           <div>
@@ -1333,15 +1333,15 @@ export function AdminSettingsPanel({
               onChange={(e) =>
                 setDraft({ ...draft, watchEarnMinRedeemCoins: Math.max(10, Number(e.target.value) || 50) })
               }
-              className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+              className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
             />
           </div>
         </div>
       </div>
 
       {/* Official Receiving Numbers */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-5 space-y-3">
-        <h3 className="text-sm font-extrabold text-[#172033] dark:text-slate-100">
+      <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-5 space-y-3">
+        <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white">
           {lang === 'bn' ? 'অফিশিয়াল ডিপোজিট নম্বর (বিকাশ / নগদ / রকেট)' : 'Storefront Receiving Numbers (bKash / Nagad / Rocket)'}
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1351,7 +1351,7 @@ export function AdminSettingsPanel({
               type="text"
               value={draft.bkashNumber || ''}
               onChange={(e) => setDraft({ ...draft, bkashNumber: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+              className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
             />
           </div>
           <div>
@@ -1360,7 +1360,7 @@ export function AdminSettingsPanel({
               type="text"
               value={draft.nagadNumber || ''}
               onChange={(e) => setDraft({ ...draft, nagadNumber: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+              className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
             />
           </div>
           <div>
@@ -1369,7 +1369,7 @@ export function AdminSettingsPanel({
               type="text"
               value={draft.rocketNumber || ''}
               onChange={(e) => setDraft({ ...draft, rocketNumber: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+              className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
             />
           </div>
         </div>
@@ -1379,7 +1379,7 @@ export function AdminSettingsPanel({
         <button
           type="submit"
           disabled={saving}
-          className="px-5 py-2.5 rounded-xl dh-orange-gradient text-white font-bold inline-flex items-center gap-2 disabled:opacity-50"
+          className="px-5 py-2.5 rounded-xl dh-accent-gradient text-white font-bold inline-flex items-center gap-2 disabled:opacity-50"
         >
           <Save className="w-4 h-4" />
           {saving ? 'Saving Settings...' : lang === 'bn' ? 'সব সেটিংস সংরক্ষণ করুন' : 'Save Website Settings'}
@@ -1436,16 +1436,16 @@ export function AdminSecurityPanel({ lang, onSuccess, onError }: AdminSecurityPa
 
   return (
     <div className="space-y-5 text-xs">
-      <div className="rounded-2xl bg-slate-900 text-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="rounded-2xl bg-[#06142F] dark:bg-[#0B1933] border border-[#263752] text-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
-          <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#FF8500] flex items-center gap-1.5">
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#FF9000] flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4" />
             Permanent Super Admin Security Lock
           </p>
           <p className="text-base font-extrabold font-mono-num">
             {data?.superAdminEmail || 'ftake810@gmail.com'}
           </p>
-          <p className="text-slate-300">
+          <p className="text-[#AAB4C5]">
             Role verified exclusively via backend environment variable &amp; HTTP-only session cookie. Client-side spoofing is ignored.
           </p>
         </div>
@@ -1460,17 +1460,17 @@ export function AdminSecurityPanel({ lang, onSuccess, onError }: AdminSecurityPa
       </div>
 
       {/* Active Sessions */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 overflow-hidden">
-        <div className="p-4 border-b border-[#E6ECFA] dark:border-slate-800 flex items-center justify-between">
-          <h3 className="text-sm font-extrabold text-[#172033] dark:text-slate-100 flex items-center gap-1.5">
-            <KeyRound className="w-4 h-4 text-[#FF8500]" />
+      <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] overflow-hidden">
+        <div className="p-4 border-b border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between">
+          <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white flex items-center gap-1.5">
+            <KeyRound className="w-4 h-4 text-[#FF9000]" />
             Active Authenticated Sessions ({data?.activeSessions.length ?? 0})
           </h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#E6ECFA] dark:border-slate-800 bg-[#F8FAFF] dark:bg-slate-800/60 text-[#777777] dark:text-slate-400 uppercase text-[10px]">
+              <tr className="border-b border-[#D5E0F2] dark:border-[#263752] bg-[#F5F8FD] dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5] uppercase text-[10px]">
                 <th className="py-2.5 px-4 font-bold">User</th>
                 <th className="py-2.5 px-4 font-bold">Role</th>
                 <th className="py-2.5 px-4 font-bold">IP Address</th>
@@ -1478,21 +1478,21 @@ export function AdminSecurityPanel({ lang, onSuccess, onError }: AdminSecurityPa
                 <th className="py-2.5 px-4 font-bold text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E6ECFA] dark:divide-slate-800">
+            <tbody className="divide-y divide-[#D5E0F2] dark:divide-[#263752]">
               {(data?.activeSessions || []).map((s) => (
                 <tr key={s.id}>
                   <td className="py-2.5 px-4">
-                    <p className="font-bold text-[#172033] dark:text-slate-100">
+                    <p className="font-bold text-[#06142F] dark:text-white">
                       {s.userName} {s.isCurrent ? '(Current)' : ''}
                     </p>
-                    <p className="text-[10px] font-mono-num text-[#777777]">{s.userIdentifier}</p>
+                    <p className="text-[10px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">{s.userIdentifier}</p>
                   </td>
                   <td className="py-2.5 px-4 uppercase font-bold text-[10px]">{s.role}</td>
                   <td className="py-2.5 px-4 font-mono-num">{s.ipAddress || '—'}</td>
-                  <td className="py-2.5 px-4 text-[#777777]">{formatDateShort(s.lastSeenAt, lang)}</td>
+                  <td className="py-2.5 px-4 text-[#52627A] dark:text-[#AAB4C5]">{formatDateShort(s.lastSeenAt, lang)}</td>
                   <td className="py-2.5 px-4 text-right">
                     {s.role === 'super_admin' && !s.isCurrent ? (
-                      <span className="text-[10px] font-bold text-slate-400">Protected</span>
+                      <span className="text-[10px] font-bold text-[#52627A] dark:text-[#AAB4C5]">Protected</span>
                     ) : !s.isCurrent ? (
                       <button
                         type="button"
@@ -1521,23 +1521,23 @@ export function AdminSecurityPanel({ lang, onSuccess, onError }: AdminSecurityPa
       </div>
 
       {/* Brute Force Rate-Limit Tracker */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 space-y-3">
-        <h3 className="text-sm font-extrabold text-[#172033] dark:text-slate-100 flex items-center gap-1.5">
-          <Lock className="w-4 h-4 text-[#FF8500]" />
+      <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 space-y-3">
+        <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white flex items-center gap-1.5">
+          <Lock className="w-4 h-4 text-[#FF9000]" />
           Failed Login Rate-Limit Monitor ({data?.authAttempts.length ?? 0})
         </h3>
         {(data?.authAttempts || []).length === 0 ? (
-          <p className="text-[#777777] py-4 text-center">No failed login attempts or active lockouts.</p>
+          <p className="text-[#52627A] dark:text-[#AAB4C5] py-4 text-center">No failed login attempts or active lockouts.</p>
         ) : (
           <div className="space-y-2">
             {(data?.authAttempts || []).map((a) => (
               <div
                 key={a.key}
-                className="p-3 rounded-xl bg-[#F8FAFF] dark:bg-slate-800/60 border border-[#E6ECFA] dark:border-slate-700 flex items-center justify-between gap-2"
+                className="p-3 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between gap-2"
               >
                 <div>
-                  <p className="font-mono-num font-bold text-[#172033] dark:text-slate-100">{a.key}</p>
-                  <p className="text-[11px] text-[#777777]">
+                  <p className="font-mono-num font-bold text-[#06142F] dark:text-white">{a.key}</p>
+                  <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
                     Attempts: {a.attempts} · {a.isLocked ? 'LOCKED' : 'Monitoring'}
                   </p>
                 </div>
@@ -1561,13 +1561,13 @@ export function AdminSecurityPanel({ lang, onSuccess, onError }: AdminSecurityPa
 
       {/* Threat Intelligence Monitors: Suspicious Accounts, Repeated Payments, Abnormal Referrals */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 space-y-2.5">
-          <h4 className="text-xs font-extrabold uppercase text-[#172033] dark:text-slate-100 flex items-center gap-1.5">
+        <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 space-y-2.5">
+          <h4 className="text-xs font-extrabold uppercase text-[#06142F] dark:text-white flex items-center gap-1.5">
             <AlertTriangle className="w-4 h-4 text-[#DC2626]" />
             Suspicious Accounts ({data?.suspiciousAccounts?.length ?? 0})
           </h4>
           {(data?.suspiciousAccounts || []).length === 0 ? (
-            <p className="text-[#777777] py-3">No suspicious multi-IP or brute-force anomalies detected.</p>
+            <p className="text-[#52627A] dark:text-[#AAB4C5] py-3">No suspicious multi-IP or brute-force anomalies detected.</p>
           ) : (
             <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
               {(data?.suspiciousAccounts || []).map((item, idx) => (
@@ -1580,27 +1580,27 @@ export function AdminSecurityPanel({ lang, onSuccess, onError }: AdminSecurityPa
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <p className="font-bold text-[#172033] dark:text-slate-100 truncate">{item.userName}</p>
+                    <p className="font-bold text-[#06142F] dark:text-white truncate">{item.userName}</p>
                     <span className="text-[10px] font-extrabold uppercase text-[#DC2626]">{item.severity}</span>
                   </div>
-                  <p className="text-[10px] font-mono-num text-[#777777] dark:text-slate-400 truncate">
+                  <p className="text-[10px] font-mono-num text-[#52627A] dark:text-[#AAB4C5] truncate">
                     {item.identifier}
                   </p>
                   <p className="text-[11px] font-semibold text-[#DC2626] dark:text-rose-400 mt-0.5">{item.reason}</p>
-                  <p className="text-[10px] text-[#777777] dark:text-slate-400">{item.details}</p>
+                  <p className="text-[10px] text-[#52627A] dark:text-[#AAB4C5]">{item.details}</p>
                 </div>
               ))}
             </div>
           )}
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 space-y-2.5">
-          <h4 className="text-xs font-extrabold uppercase text-[#172033] dark:text-slate-100 flex items-center gap-1.5">
+        <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 space-y-2.5">
+          <h4 className="text-xs font-extrabold uppercase text-[#06142F] dark:text-white flex items-center gap-1.5">
             <AlertTriangle className="w-4 h-4 text-amber-500" />
             Repeated / Rejected Payments ({data?.repeatedPaymentAttempts?.length ?? 0})
           </h4>
           {(data?.repeatedPaymentAttempts || []).length === 0 ? (
-            <p className="text-[#777777] py-3">No repeated or abusive payment attempts detected.</p>
+            <p className="text-[#52627A] dark:text-[#AAB4C5] py-3">No repeated or abusive payment attempts detected.</p>
           ) : (
             <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
               {(data?.repeatedPaymentAttempts || []).map((item) => (
@@ -1609,13 +1609,13 @@ export function AdminSecurityPanel({ lang, onSuccess, onError }: AdminSecurityPa
                   className="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <p className="font-bold text-[#172033] dark:text-slate-100 truncate">{item.label}</p>
-                    <span className="font-mono-num font-extrabold text-[#FF8500] shrink-0">
+                    <p className="font-bold text-[#06142F] dark:text-white truncate">{item.label}</p>
+                    <span className="font-mono-num font-extrabold text-[#FF9000] shrink-0">
                       ৳{item.totalAmountBdt.toLocaleString()}
                     </span>
                   </div>
                   <p className="text-[11px] font-semibold text-amber-700 dark:text-amber-400 mt-0.5">{item.reason}</p>
-                  <p className="text-[10px] font-mono-num text-[#777777] dark:text-slate-400">
+                  <p className="text-[10px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
                     Total: {item.totalCount} · Rejected: {item.rejectedCount} · 24h: {item.recent24hCount}
                   </p>
                 </div>
@@ -1624,23 +1624,23 @@ export function AdminSecurityPanel({ lang, onSuccess, onError }: AdminSecurityPa
           )}
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 space-y-2.5">
-          <h4 className="text-xs font-extrabold uppercase text-[#172033] dark:text-slate-100 flex items-center gap-1.5">
-            <AlertTriangle className="w-4 h-4 text-violet-500" />
+        <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 space-y-2.5">
+          <h4 className="text-xs font-extrabold uppercase text-[#06142F] dark:text-white flex items-center gap-1.5">
+            <AlertTriangle className="w-4 h-4 text-[#FF9000]" />
             Abnormal Referral Activity ({data?.abnormalReferrals?.length ?? 0})
           </h4>
           {(data?.abnormalReferrals || []).length === 0 ? (
-            <p className="text-[#777777] py-3">No abnormal referral bursts or abuse alerts.</p>
+            <p className="text-[#52627A] dark:text-[#AAB4C5] py-3">No abnormal referral bursts or abuse alerts.</p>
           ) : (
             <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
               {(data?.abnormalReferrals || []).map((item) => (
                 <div
                   key={item.referrerId}
-                  className="p-2.5 rounded-xl bg-violet-50/60 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-900"
+                  className="p-2.5 rounded-xl bg-[#FFF7EE] dark:bg-[#FF9000]/15 border border-[#FF9000]/30"
                 >
-                  <p className="font-bold text-[#172033] dark:text-slate-100 truncate">{item.referrerLabel}</p>
-                  <p className="text-[11px] font-semibold text-violet-700 dark:text-violet-400 mt-0.5">{item.reason}</p>
-                  <p className="text-[10px] font-mono-num text-[#777777] dark:text-slate-400">
+                  <p className="font-bold text-[#06142F] dark:text-white truncate">{item.referrerLabel}</p>
+                  <p className="text-[11px] font-semibold text-[#FF9000] dark:text-[#FFAA24] mt-0.5">{item.reason}</p>
+                  <p className="text-[10px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
                     Total: {item.totalReferrals} · 24h: {item.last24hCount} · Flagged: {item.flaggedCount}
                   </p>
                 </div>
@@ -1652,13 +1652,13 @@ export function AdminSecurityPanel({ lang, onSuccess, onError }: AdminSecurityPa
 
       {/* Flagged Referrals & Deletion Requests */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 space-y-2">
-          <h4 className="text-xs font-extrabold uppercase text-[#172033] dark:text-slate-100 flex items-center gap-1.5">
+        <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 space-y-2">
+          <h4 className="text-xs font-extrabold uppercase text-[#06142F] dark:text-white flex items-center gap-1.5">
             <AlertTriangle className="w-4 h-4 text-[#DC2626]" />
             Suspicious Referral Alerts ({data?.flaggedReferrals.length ?? 0})
           </h4>
           {(data?.flaggedReferrals || []).length === 0 ? (
-            <p className="text-[#777777] py-3">No suspicious referrals flagged.</p>
+            <p className="text-[#52627A] dark:text-[#AAB4C5] py-3">No suspicious referrals flagged.</p>
           ) : (
             (data?.flaggedReferrals || []).map((r) => (
               <div key={r.id} className="p-2.5 rounded-xl bg-red-50/60 dark:bg-red-950/30 border border-red-200 dark:border-red-900">
@@ -1669,18 +1669,18 @@ export function AdminSecurityPanel({ lang, onSuccess, onError }: AdminSecurityPa
           )}
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 space-y-2">
-          <h4 className="text-xs font-extrabold uppercase text-[#172033] dark:text-slate-100 flex items-center gap-1.5">
-            <Shield className="w-4 h-4 text-[#FF8500]" />
+        <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 space-y-2">
+          <h4 className="text-xs font-extrabold uppercase text-[#06142F] dark:text-white flex items-center gap-1.5">
+            <Shield className="w-4 h-4 text-[#FF9000]" />
             Account Deletion Requests ({data?.deletionRequests.length ?? 0})
           </h4>
           {(data?.deletionRequests || []).length === 0 ? (
-            <p className="text-[#777777] py-3">No account deletion requests.</p>
+            <p className="text-[#52627A] dark:text-[#AAB4C5] py-3">No account deletion requests.</p>
           ) : (
             (data?.deletionRequests || []).map((req) => (
-              <div key={req.id} className="p-2.5 rounded-xl bg-[#F8FAFF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700">
+              <div key={req.id} className="p-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752]">
                 <p className="font-bold">{req.userEmail || req.userId}</p>
-                <p className="text-[11px] text-[#777777]">{req.reason || 'No reason provided'} · {req.status}</p>
+                <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">{req.reason || 'No reason provided'} · {req.status}</p>
               </div>
             ))
           )}
@@ -1727,21 +1727,21 @@ export function AdminActivityLogsPanel({ lang, auditLogs }: AdminActivityLogsPan
 
   return (
     <div className="space-y-4 text-xs">
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="relative flex-1 min-w-[220px] max-w-md">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#52627A] dark:text-[#AAB4C5] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search audit logs by admin, user ID, action, reason, or TX ID..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+            className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
           />
         </div>
         <select
           value={actionFilter}
           onChange={(e) => setActionFilter(e.target.value)}
-          className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+          className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
         >
           <option value="all">All Actions ({auditLogs.length})</option>
           {actions.map((act) => (
@@ -1752,11 +1752,11 @@ export function AdminActivityLogsPanel({ lang, auditLogs }: AdminActivityLogsPan
         </select>
       </div>
 
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 overflow-hidden">
+      <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#E6ECFA] dark:border-slate-800 bg-[#F8FAFF] dark:bg-slate-800/60 text-[#777777] dark:text-slate-400 uppercase text-[10px]">
+              <tr className="border-b border-[#D5E0F2] dark:border-[#263752] bg-[#F5F8FD] dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5] uppercase text-[10px]">
                 <th className="py-3 px-4 font-bold">Date &amp; Time</th>
                 <th className="py-3 px-4 font-bold">Admin</th>
                 <th className="py-3 px-4 font-bold">Action</th>
@@ -1765,31 +1765,31 @@ export function AdminActivityLogsPanel({ lang, auditLogs }: AdminActivityLogsPan
                 <th className="py-3 px-4 font-bold">Reason / Summary</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E6ECFA] dark:divide-slate-800">
+            <tbody className="divide-y divide-[#D5E0F2] dark:divide-[#263752]">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-[#777777]">
+                  <td colSpan={6} className="py-10 text-center text-[#52627A] dark:text-[#AAB4C5]">
                     No activity logs found.
                   </td>
                 </tr>
               ) : (
                 filtered.slice(0, 150).map((log) => (
-                  <tr key={log.id} className="hover:bg-[#F8FAFF] dark:hover:bg-slate-800/40">
-                    <td className="py-3 px-4 whitespace-nowrap text-[#777777] dark:text-slate-400">
+                  <tr key={log.id} className="hover:bg-[#F5F8FD] dark:hover:bg-[#0B1933]/60">
+                    <td className="py-3 px-4 whitespace-nowrap text-[#52627A] dark:text-[#AAB4C5]">
                       {formatDateShort(log.createdAt, lang)}
                     </td>
                     <td className="py-3 px-4 font-mono-num">
-                      <p className="font-bold text-[#172033] dark:text-slate-100">{log.actorEmail || log.actorUid}</p>
+                      <p className="font-bold text-[#06142F] dark:text-white">{log.actorEmail || log.actorUid}</p>
                     </td>
                     <td className="py-3 px-4">
-                      <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 font-mono-num font-bold text-[10px]">
+                      <span className="px-2 py-0.5 rounded-md bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num font-bold text-[10px]">
                         {log.action}
                       </span>
                     </td>
                     <td className="py-3 px-4 font-mono-num text-[11px]">
                       {log.targetUserId || log.targetId}
                       {log.transactionId ? (
-                        <p className="text-[10px] text-[#FF8500]">TX: {log.transactionId}</p>
+                        <p className="text-[10px] text-[#FF9000]">TX: {log.transactionId}</p>
                       ) : null}
                     </td>
                     <td className="py-3 px-4 font-mono-num text-[11px]">
@@ -1801,10 +1801,10 @@ export function AdminActivityLogsPanel({ lang, auditLogs }: AdminActivityLogsPan
                         '—'
                       )}
                     </td>
-                    <td className="py-3 px-4 text-[#777777] dark:text-slate-300 max-w-sm">
-                      <p className="font-semibold text-[#172033] dark:text-slate-200">{log.reason || log.summary}</p>
+                    <td className="py-3 px-4 text-[#52627A] dark:text-[#AAB4C5] max-w-sm">
+                      <p className="font-semibold text-[#06142F] dark:text-white">{log.reason || log.summary}</p>
                       {log.reason && log.summary && log.summary !== log.reason && (
-                        <p className="text-[10px] text-[#777777]">{log.summary}</p>
+                        <p className="text-[10px] text-[#52627A] dark:text-[#AAB4C5]">{log.summary}</p>
                       )}
                     </td>
                   </tr>
@@ -1917,8 +1917,8 @@ export function AdminStorefrontPanel({
             onClick={() => setSubTab(id)}
             className={`px-3 py-1.5 rounded-xl font-bold border ${
               subTab === id
-                ? 'bg-[#FF8500] text-white border-[#FF8500]'
-                : 'bg-white dark:bg-slate-900 border-[#E6ECFA] dark:border-slate-800'
+                ? 'bg-[#FF9000] text-white border-[#FF9000]'
+                : 'bg-white dark:bg-[#192943] border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white'
             }`}
           >
             {label}
@@ -1929,7 +1929,7 @@ export function AdminStorefrontPanel({
       {subTab === 'orders' && (
         <div className="space-y-3">
           {orders.length === 0 ? (
-            <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-8 text-center text-[#777777]">
+            <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-8 text-center text-[#52627A] dark:text-[#AAB4C5]">
               No customer orders yet.
             </div>
           ) : (
@@ -1939,40 +1939,40 @@ export function AdminStorefrontPanel({
               <div
                 id={`admin-order-${ord.id}`}
                 key={ord.id}
-                className={`rounded-2xl bg-white dark:bg-slate-900 border p-4 space-y-2.5 transition-all ${
+                className={`rounded-2xl bg-white dark:bg-[#192943] border p-4 space-y-2.5 transition-all ${
                   isHighlighted
-                    ? 'border-[#FF8500] ring-2 ring-[#FF8500]/40 bg-[#FFF8F0] dark:bg-orange-950/15'
-                    : 'border-[#E6ECFA] dark:border-slate-800'
+                    ? 'border-[#FF9000] ring-2 ring-[#FF9000]/40 bg-[#FFF7EE] dark:bg-[#FF9000]/15'
+                    : 'border-[#D5E0F2] dark:border-[#263752]'
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p className="font-extrabold text-[#172033] dark:text-slate-100">
+                    <p className="font-extrabold text-[#06142F] dark:text-white">
                       #{ord.orderNumber} · {ord.productTitleEn || ord.productTitleBn}{' '}
-                      <span className="text-[#FF8500] font-mono-num">৳{ord.totalPriceBdt}</span>
+                      <span className="text-[#FF9000] font-mono-num">৳{ord.totalPriceBdt}</span>
                     </p>
-                    <p className="text-[11px] font-mono-num text-[#777777]">
+                    <p className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
                       Customer: {ord.customerName || ord.customerEmail || ord.customerId} · {ord.paymentMethod.toUpperCase()} ·{' '}
                       {formatDateShort(ord.createdAt, lang)}
                     </p>
                     {ord.deliveryNote && (
-                      <p className="text-[11px] text-[#172033] dark:text-slate-300 mt-0.5">
+                      <p className="text-[11px] text-[#06142F] dark:text-[#AAB4C5] mt-0.5">
                         Delivery Info: {ord.deliveryNote}
                       </p>
                     )}
                   </div>
-                  <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold">
+                  <span className="px-2.5 py-1 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-bold">
                     {ord.status}
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E6ECFA] dark:border-slate-800">
+                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#D5E0F2] dark:border-[#263752]">
                   <input
                     type="text"
                     value={orderNotes[ord.id] ?? ord.adminNote ?? ''}
                     onChange={(e) => setOrderNotes({ ...orderNotes, [ord.id]: e.target.value })}
                     placeholder="Delivery credentials / admin note..."
-                    className="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                    className="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
                   />
                   <select
                     value={ord.status}
@@ -1984,7 +1984,7 @@ export function AdminStorefrontPanel({
                         onError(err instanceof Error ? err.message : 'Status update failed.');
                       }
                     }}
-                    className="px-2.5 py-1.5 rounded-lg bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-bold"
+                    className="px-2.5 py-1.5 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-bold text-[#06142F] dark:text-white"
                   >
                     {[
                       'New',
@@ -2053,20 +2053,20 @@ export function AdminStorefrontPanel({
       {subTab === 'payments' && (
         <div className="space-y-3">
           {payments.length === 0 ? (
-            <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-8 text-center text-[#777777]">
+            <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-8 text-center text-[#52627A] dark:text-[#AAB4C5]">
               No order payments submitted.
             </div>
           ) : (
             payments.map((pay) => (
               <div
                 key={pay.id}
-                className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
                 <div>
-                  <p className="font-bold text-[#172033] dark:text-slate-100">
+                  <p className="font-bold text-[#06142F] dark:text-white">
                     {pay.method.toUpperCase()} · <span className="font-mono-num">{pay.transactionId}</span> · ৳{pay.amountBdt}
                   </p>
-                  <p className="text-[11px] font-mono-num text-[#777777]">
+                  <p className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
                     Order #{pay.orderNumber || pay.orderId} · Sender: {pay.senderNumber} · Status: <strong>{pay.status}</strong>
                   </p>
                 </div>
@@ -2130,7 +2130,7 @@ export function AdminStorefrontPanel({
               setNewProdTitle('');
               onSuccess('Product created.');
             }}
-            className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 grid grid-cols-1 sm:grid-cols-4 gap-2"
+            className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 grid grid-cols-1 sm:grid-cols-4 gap-2"
           >
             <input
               type="text"
@@ -2138,12 +2138,12 @@ export function AdminStorefrontPanel({
               value={newProdTitle}
               onChange={(e) => setNewProdTitle(e.target.value)}
               placeholder="New product title *"
-              className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+              className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             />
             <select
               value={newProdCat}
               onChange={(e) => setNewProdCat(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+              className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             >
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -2157,9 +2157,9 @@ export function AdminStorefrontPanel({
               value={newProdPrice}
               onChange={(e) => setNewProdPrice(e.target.value)}
               placeholder="Price (BDT)"
-              className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+              className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
             />
-            <button type="submit" className="px-4 py-2 rounded-xl dh-orange-gradient text-white font-bold">
+            <button type="submit" className="px-4 py-2 rounded-xl dh-accent-gradient text-white font-bold">
               + Add Product
             </button>
           </form>
@@ -2169,21 +2169,21 @@ export function AdminStorefrontPanel({
             value={prodSearch}
             onChange={(e) => setProdSearch(e.target.value)}
             placeholder="Filter products..."
-            className="w-full max-w-md px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800"
+            className="w-full max-w-md px-3.5 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
           />
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {filteredProducts.slice(0, 40).map((p) => (
               <div
                 key={p.id}
-                className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-3.5 flex items-center justify-between gap-2"
+                className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-3.5 flex items-center justify-between gap-2"
               >
                 <div className="min-w-0">
-                  <p className="font-bold text-[#172033] dark:text-slate-100 truncate">
-                    <Package className="w-3.5 h-3.5 inline mr-1 text-[#FF8500]" />
+                  <p className="font-bold text-[#06142F] dark:text-white truncate">
+                    <Package className="w-3.5 h-3.5 inline mr-1 text-[#FF9000]" />
                     {p.titleEn}
                   </p>
-                  <p className="font-mono-num text-[11px] text-[#777777]">
+                  <p className="font-mono-num text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
                     ৳{p.priceBdt} · {p.availability} · {p.active ? 'Visible' : 'Hidden'}
                   </p>
                 </div>
@@ -2194,7 +2194,7 @@ export function AdminStorefrontPanel({
                       await adminQuickUpdatePackage(p, { active: !p.active });
                       onSuccess(`${p.titleEn} ${!p.active ? 'enabled' : 'hidden'}.`);
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-[#F3F6FF] dark:bg-slate-800 font-bold"
+                    className="px-2.5 py-1 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-bold"
                   >
                     {p.active ? 'Hide' : 'Show'}
                   </button>
@@ -2244,9 +2244,9 @@ export function AdminStorefrontPanel({
               value={newCatName}
               onChange={(e) => setNewCatName(e.target.value)}
               placeholder="New category name"
-              className="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800"
+              className="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             />
-            <button type="submit" className="px-4 py-2 rounded-xl dh-orange-gradient text-white font-bold">
+            <button type="submit" className="px-4 py-2 rounded-xl dh-accent-gradient text-white font-bold">
               + Add
             </button>
           </form>
@@ -2254,7 +2254,7 @@ export function AdminStorefrontPanel({
             {categories.map((c) => (
               <div
                 key={c.id}
-                className="rounded-xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-3 flex items-center justify-between"
+                className="rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-3 flex items-center justify-between"
               >
                 <span className="font-bold">{c.nameEn}</span>
                 <button
@@ -2295,7 +2295,7 @@ export function AdminStorefrontPanel({
               setCouponCode('');
               onSuccess('Coupon created.');
             }}
-            className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 grid grid-cols-2 sm:grid-cols-5 gap-2"
+            className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 grid grid-cols-2 sm:grid-cols-5 gap-2"
           >
             <input
               type="text"
@@ -2303,12 +2303,12 @@ export function AdminStorefrontPanel({
               value={couponCode}
               onChange={(e) => setCouponCode(e.target.value)}
               placeholder="CODE *"
-              className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num uppercase"
+              className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num uppercase text-[#06142F] dark:text-white"
             />
             <select
               value={couponType}
               onChange={(e) => setCouponType(e.target.value as 'fixed' | 'percent')}
-              className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+              className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
             >
               <option value="fixed">Fixed (৳)</option>
               <option value="percent">Percent (%)</option>
@@ -2319,7 +2319,7 @@ export function AdminStorefrontPanel({
               value={couponVal}
               onChange={(e) => setCouponVal(e.target.value)}
               placeholder="Discount"
-              className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+              className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
             />
             <input
               type="number"
@@ -2327,9 +2327,9 @@ export function AdminStorefrontPanel({
               value={couponMin}
               onChange={(e) => setCouponMin(e.target.value)}
               placeholder="Min Order"
-              className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700 font-mono-num"
+              className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
             />
-            <button type="submit" className="px-4 py-2 rounded-xl dh-orange-gradient text-white font-bold">
+            <button type="submit" className="px-4 py-2 rounded-xl dh-accent-gradient text-white font-bold">
               + Coupon
             </button>
           </form>
@@ -2338,14 +2338,14 @@ export function AdminStorefrontPanel({
             {coupons.map((c) => (
               <div
                 key={c.id}
-                className="rounded-xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-3 flex items-center justify-between"
+                className="rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-3 flex items-center justify-between"
               >
                 <div>
-                  <p className="font-mono-num font-extrabold text-[#FF8500] flex items-center gap-1">
+                  <p className="font-mono-num font-extrabold text-[#FF9000] flex items-center gap-1">
                     <Tag className="w-3.5 h-3.5" />
                     {c.code}
                   </p>
-                  <p className="text-[11px] text-[#777777]">
+                  <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
                     {c.discountType === 'percent' ? `${c.discountValue}%` : `৳${c.discountValue}`} off · Min ৳{c.minOrderBdt}
                   </p>
                 </div>
@@ -2368,48 +2368,48 @@ export function AdminStorefrontPanel({
       {subTab === 'tickets' && (
         <div className="space-y-3">
           {tickets.length === 0 ? (
-            <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-8 text-center text-[#777777]">
+            <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-8 text-center text-[#52627A] dark:text-[#AAB4C5]">
               No support tickets.
             </div>
           ) : (
             tickets.map((tk) => (
               <div
                 key={tk.id}
-                className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 space-y-2"
+                className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 space-y-2"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-bold text-[#172033] dark:text-slate-100 flex items-center gap-1.5">
-                      <MessageSquare className="w-3.5 h-3.5 text-[#FF8500]" />
+                    <p className="font-bold text-[#06142F] dark:text-white flex items-center gap-1.5">
+                      <MessageSquare className="w-3.5 h-3.5 text-[#FF9000]" />
                       {tk.subject}
                     </p>
                     {tk.category && (
-                      <span className="px-2 py-0.5 rounded-md bg-[#FFF3E5] dark:bg-orange-950/40 text-[#FF8500] font-bold uppercase text-[10px]">
+                      <span className="px-2 py-0.5 rounded-md bg-[#FFF7EE] dark:bg-[#FF9000]/15 text-[#FF9000] font-bold uppercase text-[10px]">
                         {tk.category}
                       </span>
                     )}
                     {tk.orderNumber && (
-                      <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 font-mono-num text-[10px]">
+                      <span className="px-2 py-0.5 rounded-md bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[10px]">
                         #{tk.orderNumber}
                       </span>
                     )}
                   </div>
-                  <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 font-bold uppercase text-[10px]">
+                  <span className="px-2 py-0.5 rounded-md bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-bold uppercase text-[10px]">
                     {tk.status}
                   </span>
                 </div>
-                <p className="text-[#777777] dark:text-slate-300">{tk.message}</p>
+                <p className="text-[#52627A] dark:text-[#AAB4C5]">{tk.message}</p>
                 {tk.screenshotDataUrl && (
                   <a
                     href={tk.screenshotDataUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-block rounded-xl overflow-hidden border border-[#E6ECFA] dark:border-slate-700 hover:border-[#FF8500]"
+                    className="inline-block rounded-xl overflow-hidden border border-[#D5E0F2] dark:border-[#263752] hover:border-[#FF9000]"
                   >
                     <img
                       src={tk.screenshotDataUrl}
                       alt="Ticket screenshot"
-                      className="max-h-40 w-auto object-contain bg-slate-50 dark:bg-slate-950"
+                      className="max-h-40 w-auto object-contain bg-[#F5F8FD] dark:bg-[#0B1933]"
                     />
                   </a>
                 )}
@@ -2419,7 +2419,7 @@ export function AdminStorefrontPanel({
                     value={ticketReplies[tk.id] ?? tk.adminReply ?? ''}
                     onChange={(e) => setTicketReplies({ ...ticketReplies, [tk.id]: e.target.value })}
                     placeholder="Write support reply..."
-                    className="flex-1 px-3 py-1.5 rounded-lg bg-[#F3F6FF] dark:bg-slate-800 border border-[#E6ECFA] dark:border-slate-700"
+                    className="flex-1 px-3 py-1.5 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white"
                   />
                   <button
                     type="button"
@@ -2441,24 +2441,24 @@ export function AdminStorefrontPanel({
       {subTab === 'reviews' && (
         <div className="space-y-2.5">
           {reviews.length === 0 ? (
-            <div className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-8 text-center text-[#777777]">
+            <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-8 text-center text-[#52627A] dark:text-[#AAB4C5]">
               No customer reviews submitted.
             </div>
           ) : (
             reviews.map((rev) => (
               <div
                 key={rev.id}
-                className="rounded-2xl bg-white dark:bg-slate-900 border border-[#E6ECFA] dark:border-slate-800 p-4 flex items-center justify-between gap-3"
+                className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 flex items-center justify-between gap-3"
               >
                 <div>
                   <p className="font-bold flex items-center gap-1.5">
                     {rev.authorName}
-                    <span className="text-[#FF8500] inline-flex items-center gap-0.5">
+                    <span className="text-[#FF9000] inline-flex items-center gap-0.5">
                       <Star className="w-3 h-3 fill-current" />
                       {rev.rating}/5
                     </span>
                   </p>
-                  <p className="text-[#777777] dark:text-slate-400">{rev.comment}</p>
+                  <p className="text-[#52627A] dark:text-[#AAB4C5]">{rev.comment}</p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
