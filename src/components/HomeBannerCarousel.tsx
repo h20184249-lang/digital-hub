@@ -133,8 +133,6 @@ export function BannerSlideVisual({
   const title =
     (lang === 'bn' ? banner.titleBn || banner.titleEn : banner.titleEn || banner.titleBn) ||
     'DIGITAL HUB BD';
-  const subtitle =
-    lang === 'bn' ? banner.subtitleBn || banner.subtitleEn : banner.subtitleEn || banner.subtitleBn;
   const buttonLabel =
     (lang === 'bn'
       ? banner.buttonTextBn || banner.buttonTextEn
@@ -143,28 +141,21 @@ export function BannerSlideVisual({
 
   return (
     <div
-      className={`relative w-full overflow-hidden rounded-2xl sm:rounded-3xl shadow-md flex items-center select-none ${
+      className={`relative w-full overflow-hidden rounded-2xl sm:rounded-3xl shadow-md flex items-end select-none ${
         preview ? 'min-h-[190px] sm:min-h-[220px]' : 'min-h-[195px] sm:min-h-[245px]'
       } ${theme.containerClass}`}
     >
       {showImage ? (
-        <>
-          <img
-            src={rawImg}
-            alt={title}
-            draggable={false}
-            referrerPolicy="no-referrer"
-            onError={() => setFailedSrc(rawImg)}
-            className={`absolute inset-0 w-full h-full pointer-events-none ${
-              isContain ? 'object-contain object-right sm:object-center opacity-95' : 'object-cover opacity-55'
-            }`}
-          />
-          <div
-            className={`absolute inset-0 pointer-events-none ${
-              isContain ? theme.imageScrimContainClass : theme.imageScrimCoverClass
-            }`}
-          />
-        </>
+        <img
+          src={rawImg}
+          alt={title}
+          draggable={false}
+          referrerPolicy="no-referrer"
+          onError={() => setFailedSrc(rawImg)}
+          className={`absolute inset-0 w-full h-full pointer-events-none ${
+            isContain ? 'object-contain object-center' : 'object-cover'
+          }`}
+        />
       ) : (
         <>
           <div className={`absolute inset-0 pointer-events-none ${theme.accentOverlayClass}`} />
@@ -185,24 +176,8 @@ export function BannerSlideVisual({
         className={`absolute left-0 top-6 bottom-6 w-1 rounded-r-full pointer-events-none ${theme.accentCornerClass}`}
       />
 
-      <div className="relative z-10 w-full px-5 py-6 sm:px-9 sm:py-8 md:px-11 flex flex-col items-start justify-center max-w-2xl space-y-2.5 sm:space-y-3">
-        {preview ? (
-          <h3 className={`text-lg sm:text-2xl md:text-[26px] font-extrabold leading-snug tracking-tight ${theme.titleClass}`}>
-            {title}
-          </h3>
-        ) : (
-          <h1 className={`text-lg sm:text-2xl md:text-[28px] font-extrabold leading-snug tracking-tight ${theme.titleClass}`}>
-            {title}
-          </h1>
-        )}
-
-        {subtitle && (
-          <p className={`text-xs sm:text-sm md:text-[15px] leading-relaxed max-w-xl ${theme.subtitleClass}`}>
-            {subtitle}
-          </p>
-        )}
-
-        {clickable && (
+      {clickable && (
+        <div className="relative z-10 w-full px-5 py-6 sm:px-9 sm:py-8 md:px-11 flex flex-col items-start justify-end max-w-2xl">
           <div className="pt-1">
             {isExternal && !preview ? (
               <a
@@ -229,8 +204,8 @@ export function BannerSlideVisual({
               </button>
             )}
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
