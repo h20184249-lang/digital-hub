@@ -119,6 +119,7 @@ import {
 } from './admin/AdminSystemPanels';
 import { AdminPackagesPanel } from './admin/AdminPackagesPanel';
 import { AdminBannerManagerPanel } from './admin/AdminBannerManagerPanel';
+import { AdminPromoPopupPanel } from './admin/AdminPromoPopupPanel';
 import { AdminDevelopersPanel } from './admin/AdminDevelopersPanel';
 import { AdminGlobalSearch } from './admin/AdminGlobalSearch';
 import { AdminBackupPanel } from './admin/AdminBackupPanel';
@@ -160,6 +161,7 @@ type AdminSection =
   | 'users'
   | 'developers'
   | 'banners'
+  | 'promo_popup'
   | 'advertisements'
   | 'homepage_editor'
   | 'settings'
@@ -478,6 +480,7 @@ export function AdminDashboard({
     { id: 'users', label: 'Users', labelBn: 'ইউজার ম্যানেজমেন্ট', icon: Users, badge: kpis.totalUsers },
     { id: 'developers', label: 'Developer Management', labelBn: 'ডেভেলপার ম্যানেজমেন্ট', icon: Code2 },
     { id: 'banners', label: 'Banner Management', labelBn: 'ব্যানার ম্যানেজমেন্ট', icon: ImageIcon },
+    { id: 'promo_popup', label: 'Promotional Popup', labelBn: 'প্রমোশনাল পপআপ', icon: Gift },
     { id: 'advertisements', label: 'Advertisements', labelBn: 'বিজ্ঞাপন ও ব্যানার', icon: Megaphone },
     { id: 'homepage_editor', label: 'Homepage Editor', labelBn: 'হোমপেজ এডিটর', icon: LayoutGrid },
     { id: 'settings', label: 'Settings', labelBn: 'ওয়েবসাইট সেটিংস', icon: Settings },
@@ -786,6 +789,12 @@ export function AdminDashboard({
                       icon: ImageIcon,
                       title: lang === 'bn' ? 'ব্যানার ম্যানেজমেন্ট' : 'Banner Management',
                       sub: lang === 'bn' ? 'হিরো ও ৩২০×৫০ অ্যাড' : 'Hero & 320×50 Ads',
+                    },
+                    {
+                      id: 'promo_popup' as AdminSection,
+                      icon: Gift,
+                      title: lang === 'bn' ? 'প্রমোশনাল পপআপ' : 'Promo Popup',
+                      sub: settings.promoPopup?.enabled === false ? 'Popup: OFF' : 'Popup: ON · Telegram',
                     },
                     {
                       id: 'notifications' as AdminSection,
@@ -1317,6 +1326,15 @@ export function AdminDashboard({
               lang={lang}
               settings={settings}
               banners={banners}
+              onSuccess={showSuccess}
+              onError={showError}
+            />
+          )}
+
+          {section === 'promo_popup' && (
+            <AdminPromoPopupPanel
+              lang={lang}
+              settings={settings}
               onSuccess={showSuccess}
               onError={showError}
             />

@@ -215,7 +215,7 @@ export function MobileAppDownloadCard({ lang, siteName }: MobileAppDownloadCardP
                   >
                     {lang === 'bn' ? 'মোবাইল অ্যাপ ইনস্টল নির্দেশনা' : 'How to Install Mobile App'}
                   </h3>
-                  <p className="text-xs text-[#64748B] dark:text-[#AAB4C5]">
+                  <p className="text-xs text-[#52627A] dark:text-[#AAB4C5]">
                     {appTitle} • Instant App
                   </p>
                 </div>
@@ -224,7 +224,7 @@ export function MobileAppDownloadCard({ lang, siteName }: MobileAppDownloadCardP
                 type="button"
                 onClick={() => setGuideOpen(false)}
                 aria-label="Close"
-                className="w-8 h-8 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] text-[#64748B] dark:text-[#AAB4C5] hover:text-[#06142F] dark:hover:text-white flex items-center justify-center shrink-0 cursor-pointer"
+                className="w-8 h-8 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5] hover:text-[#06142F] dark:hover:text-white flex items-center justify-center shrink-0 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -239,7 +239,7 @@ export function MobileAppDownloadCard({ lang, siteName }: MobileAppDownloadCardP
                   className={`py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     guideTab === 'android'
                       ? 'bg-white dark:bg-[#192943] text-[#06142F] dark:text-white shadow-xs'
-                      : 'text-[#64748B] dark:text-[#AAB4C5]'
+                      : 'text-[#52627A] dark:text-[#AAB4C5]'
                   }`}
                 >
                   Android (Chrome)
@@ -250,7 +250,7 @@ export function MobileAppDownloadCard({ lang, siteName }: MobileAppDownloadCardP
                   className={`py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     guideTab === 'ios'
                       ? 'bg-white dark:bg-[#192943] text-[#06142F] dark:text-white shadow-xs'
-                      : 'text-[#64748B] dark:text-[#AAB4C5]'
+                      : 'text-[#52627A] dark:text-[#AAB4C5]'
                   }`}
                 >
                   iPhone / iPad (Safari)
@@ -277,7 +277,7 @@ export function MobileAppDownloadCard({ lang, siteName }: MobileAppDownloadCardP
                           </span>
                           <span>চাপুন</span>
                         </p>
-                        <p className="text-[11px] text-[#64748B] dark:text-[#AAB4C5] mt-0.5">
+                        <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] mt-0.5">
                           Tap the 3-dot menu (⋮) in the top-right corner of Chrome.
                         </p>
                       </div>
@@ -290,7 +290,7 @@ export function MobileAppDownloadCard({ lang, siteName }: MobileAppDownloadCardP
                         <p className="font-bold">
                           &ldquo;Add to Home Screen&rdquo; অথবা &ldquo;Install App&rdquo; সিলেক্ট করুন
                         </p>
-                        <p className="text-[11px] text-[#64748B] dark:text-[#AAB4C5] mt-0.5">
+                        <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] mt-0.5">
                           Tap &ldquo;Add to Home Screen&rdquo; or &ldquo;Install App&rdquo;.
                         </p>
                       </div>
@@ -301,7 +301,7 @@ export function MobileAppDownloadCard({ lang, siteName }: MobileAppDownloadCardP
                       </span>
                       <div className="text-[#06142F] dark:text-white leading-snug">
                         <p className="font-bold">&ldquo;Install&rdquo; বাটনে চাপ দিন</p>
-                        <p className="text-[11px] text-[#64748B] dark:text-[#AAB4C5] mt-0.5">
+                        <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] mt-0.5">
                           Confirm by tapping &ldquo;Install&rdquo; — {appTitle} will appear on your home screen.
                         </p>
                       </div>
@@ -327,7 +327,7 @@ export function MobileAppDownloadCard({ lang, siteName }: MobileAppDownloadCardP
                             <Share className="w-3.5 h-3.5 text-[#FF9000]" />
                           </span>
                         </p>
-                        <p className="text-[11px] text-[#64748B] dark:text-[#AAB4C5] mt-0.5">
+                        <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] mt-0.5">
                           Open this page in Safari and tap the Share button.
                         </p>
                       </div>
@@ -338,7 +338,7 @@ export function MobileAppDownloadCard({ lang, siteName }: MobileAppDownloadCardP
                       </span>
                       <div className="text-[#06142F] dark:text-white leading-snug">
                         <p className="font-bold">&ldquo;Add to Home Screen&rdquo; অপশনে চাপ দিন</p>
-                        <p className="text-[11px] text-[#64748B] dark:text-[#AAB4C5] mt-0.5">
+                        <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] mt-0.5">
                           Scroll down and tap &ldquo;Add to Home Screen&rdquo;.
                         </p>
                       </div>
@@ -349,7 +349,7 @@ export function MobileAppDownloadCard({ lang, siteName }: MobileAppDownloadCardP
                       </span>
                       <div className="text-[#06142F] dark:text-white leading-snug">
                         <p className="font-bold">উপরের ডানদিকে &ldquo;Add&rdquo; চাপুন</p>
-                        <p className="text-[11px] text-[#64748B] dark:text-[#AAB4C5] mt-0.5">
+                        <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] mt-0.5">
                           Tap &ldquo;Add&rdquo; to launch {appTitle} full-screen from your Home Screen.
                         </p>
                       </div>

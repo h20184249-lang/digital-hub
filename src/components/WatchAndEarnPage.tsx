@@ -396,7 +396,7 @@ export function WatchAndEarnPage({
             feedback.type === 'ok'
               ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
               : feedback.type === 'info'
-                ? 'bg-[#F3F6FF] dark:bg-[#0B1933] border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white'
+                ? 'bg-[#F5F8FD] dark:bg-[#0B1933] border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white'
                 : 'bg-amber-50 dark:bg-amber-950/35 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-300'
           }`}
         >
@@ -417,7 +417,7 @@ export function WatchAndEarnPage({
               <p className="text-sm font-bold text-[#06142F] dark:text-white">
                 {lang === 'bn' ? 'কয়েন আয় করতে সাইন ইন করুন' : 'Sign In to Earn & Save Coins'}
               </p>
-              <p className="text-xs text-[#777777] dark:text-[#AAB4C5]">
+              <p className="text-xs text-[#52627A] dark:text-[#AAB4C5]">
                 {lang === 'bn'
                   ? 'আপনার মোবাইল নম্বর বা ইমেইল অ্যাকাউন্ট দিয়ে লগইন করলে রিটার্ন সেশন ও কয়েন ব্যালেন্স স্থায়ীভাবে জমা থাকবে।'
                   : 'Sign in with your mobile number or email so your active ad step and earned coins save permanently.'}
@@ -459,7 +459,7 @@ export function WatchAndEarnPage({
                 <Film className="w-5 h-5 text-[#FF9000]" />
                 {lang === 'bn' ? 'বিজ্ঞাপন তালিকা — প্রতিটি অ্যাডের জন্য আলাদা Open Ad বাটন' : 'External Ad Links — Open Ad One Step at a Time'}
               </h2>
-              <p className="text-xs text-[#777777] dark:text-[#AAB4C5]">
+              <p className="text-xs text-[#52627A] dark:text-[#AAB4C5]">
                 {lang === 'bn'
                   ? `একসাথে কেবল একটি বিজ্ঞাপন খুলবে। আগের ধাপ সম্পন্ন না করে পরবর্তী বিজ্ঞাপন খোলা যাবে না।`
                   : `Only one ad tab can be active at a time. Complete the active step before opening the next ad.`}
@@ -475,7 +475,7 @@ export function WatchAndEarnPage({
             </div>
           ) : (
             <>
-              <div className="p-3 rounded-xl bg-[#F3F6FF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[11px] text-[#555555] dark:text-[#AAB4C5] flex items-start gap-2">
+              <div className="p-3 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[11px] text-[#52627A] dark:text-[#AAB4C5] flex items-start gap-2">
                 <ShieldCheck className="w-4 h-4 text-[#16A34A] shrink-0 mt-0.5" />
                 <span>
                   {approvedCount > 0
@@ -504,20 +504,20 @@ export function WatchAndEarnPage({
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
                         adFilter === key
                           ? 'dh-accent-gradient text-white border-[#FF9000]'
-                          : 'bg-[#F3F6FF] dark:bg-[#0B1933] border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-slate-200'
+                          : 'bg-[#F5F8FD] dark:bg-[#0B1933] border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white'
                       }`}
                     >
                       {label}
                     </button>
                   ))}
                 </div>
-                <span className="text-[11px] text-[#777777] dark:text-[#AAB4C5]">
+                <span className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
                   {lang === 'bn' ? 'প্রতিটি বিজ্ঞাপন দিনে একবার' : 'One view per ad per day'}
                 </span>
               </div>
 
               {visibleWatchableAds.length === 0 ? (
-                <div className="p-6 rounded-2xl bg-[#F3F6FF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-center text-xs text-[#777777] dark:text-[#AAB4C5]">
+                <div className="p-6 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-center text-xs text-[#52627A] dark:text-[#AAB4C5]">
                   {adFilter === 'available'
                     ? lang === 'bn'
                       ? 'আজকের সব বিজ্ঞাপন ইতিমধ্যে সম্পন্ন হয়েছে! আগামীকাল (রাত ১২টা Asia/Dhaka) নতুন বিজ্ঞাপন আনলক হবে।'
@@ -575,7 +575,7 @@ export function WatchAndEarnPage({
                             ? 'bg-emerald-50/70 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/60'
                             : isCurrentActive
                               ? 'bg-[#FFF7EE] dark:bg-[#FF9000]/15 border-[#FF9000] shadow-xs'
-                              : 'bg-[#F3F6FF] dark:bg-[#0B1933] border-[#D5E0F2] dark:border-[#263752]'
+                              : 'bg-[#F5F8FD] dark:bg-[#0B1933] border-[#D5E0F2] dark:border-[#263752]'
                         }`}
                       >
                         <div className="space-y-1 min-w-0">
@@ -589,7 +589,7 @@ export function WatchAndEarnPage({
                                   ? 'bg-emerald-100 dark:bg-emerald-950/60 text-[#16A34A] dark:text-emerald-300'
                                   : item.rewardApproved
                                     ? 'bg-amber-100 dark:bg-[#FF9000]/20 text-amber-800 dark:text-[#FFAA24]'
-                                    : 'bg-slate-200/80 dark:bg-[#192943] text-[#555555] dark:text-[#AAB4C5]'
+                                    : 'bg-[#F5F8FD] dark:bg-[#192943] text-[#52627A] dark:text-[#AAB4C5]'
                               }`}
                             >
                               {statusBadgeText}
@@ -598,7 +598,7 @@ export function WatchAndEarnPage({
                           <p className="text-xs sm:text-sm font-bold text-[#06142F] dark:text-white truncate">
                             {lang === 'bn' ? item.titleBn : item.titleEn}
                           </p>
-                          <p className="text-[11px] text-[#777777] dark:text-[#AAB4C5] truncate font-mono-num">
+                          <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] truncate font-mono-num">
                             {item.targetUrl}
                           </p>
                         </div>
@@ -620,7 +620,7 @@ export function WatchAndEarnPage({
                               className={`w-full py-2 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-not-allowed ${
                                 blockedReason === 'watched_today'
                                   ? 'bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300'
-                                  : 'bg-slate-200 dark:bg-[#192943] text-slate-600 dark:text-[#AAB4C5] opacity-75'
+                                  : 'bg-[#F5F8FD] dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#52627A] dark:text-[#AAB4C5] opacity-75'
                               }`}
                             >
                               {blockedReason === 'watched_today' ? (
@@ -688,13 +688,13 @@ export function WatchAndEarnPage({
               {lang === 'bn' ? 'কয়েন থেকে ওয়ালেট টাকা' : 'Redeem Coins to Wallet'}
             </h2>
           </div>
-          <p className="text-xs text-[#777777] dark:text-[#AAB4C5]">
+          <p className="text-xs text-[#52627A] dark:text-[#AAB4C5]">
             {lang === 'bn'
               ? `রেট: ${coinsPerBdt} কয়েন = ৳১ · ন্যূনতম ${minRedeemCoins} কয়েন।`
               : `Rate: ${coinsPerBdt} Coins = ৳1 BDT · Minimum ${minRedeemCoins} coins required.`}
           </p>
-          <div className="p-3 rounded-2xl bg-[#F3F6FF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between text-xs">
-            <span className="text-[#777777] dark:text-[#AAB4C5]">
+          <div className="p-3 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between text-xs">
+            <span className="text-[#52627A] dark:text-[#AAB4C5]">
               {lang === 'bn' ? 'ব্যবহারযোগ্য কয়েন' : 'Available Coins'}
             </span>
             <span className="font-mono-num font-extrabold text-[#06142F] dark:text-white text-sm">
@@ -702,7 +702,7 @@ export function WatchAndEarnPage({
             </span>
           </div>
           <div>
-            <label className="block text-xs font-bold text-[#06142F] dark:text-slate-200 mb-1">
+            <label className="block text-xs font-bold text-[#06142F] dark:text-white mb-1">
               {lang === 'bn' ? 'কয়েনের পরিমাণ' : 'Coins to Convert'}
             </label>
             <input
@@ -712,7 +712,7 @@ export function WatchAndEarnPage({
               value={redeemAmount}
               onChange={(e) => setRedeemAmount(e.target.value)}
               placeholder={`${minRedeemCoins}`}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F6FF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs font-mono-num text-[#06142F] dark:text-white"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs font-mono-num text-[#06142F] dark:text-white"
             />
           </div>
           <button
@@ -739,7 +739,7 @@ export function WatchAndEarnPage({
             {lang === 'bn' ? 'ওয়াচ হিস্ট্রি' : 'Watch History'} ({reconciledViewingSessions.length})
           </h3>
           {reconciledViewingSessions.length === 0 ? (
-            <p className="text-xs text-[#777777] dark:text-[#AAB4C5] py-6 text-center">
+            <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] py-6 text-center">
               {lang === 'bn' ? 'এখনো কোনো অ্যাড সেশন নেই।' : 'No Watch & Earn sessions recorded yet.'}
             </p>
           ) : (
@@ -747,13 +747,13 @@ export function WatchAndEarnPage({
               {reconciledViewingSessions.slice(0, 20).map((s) => (
                 <div
                   key={s.id}
-                  className="p-3 rounded-2xl bg-[#F3F6FF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex items-start justify-between gap-2 text-xs"
+                  className="p-3 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex items-start justify-between gap-2 text-xs"
                 >
                   <div className="min-w-0">
                     <p className="font-bold text-[#06142F] dark:text-white truncate">
                       {s.provider} · {s.unitId}
                     </p>
-                    <p className="text-[11px] text-[#777777] dark:text-[#AAB4C5] truncate">
+                    <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] truncate">
                       {formatDateShort(s.createdAt, lang)}
                       {s.failureReason ? ` · ${s.failureReason}` : ''}
                     </p>
@@ -799,7 +799,7 @@ export function WatchAndEarnPage({
             {lang === 'bn' ? 'রিওয়ার্ড হিস্ট্রি' : 'Reward History'} ({rewardTransactions.length})
           </h3>
           {rewardTransactions.length === 0 ? (
-            <p className="text-xs text-[#777777] dark:text-[#AAB4C5] py-6 text-center">
+            <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] py-6 text-center">
               {lang === 'bn' ? 'এখনো কোনো রিওয়ার্ড লেনদেন নেই।' : 'No coin reward transactions yet.'}
             </p>
           ) : (
@@ -811,17 +811,17 @@ export function WatchAndEarnPage({
                 return (
                   <div
                     key={tx.id}
-                    className="p-3 rounded-2xl bg-[#F3F6FF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex items-start justify-between gap-2 text-xs"
+                    className="p-3 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex items-start justify-between gap-2 text-xs"
                   >
                     <div className="min-w-0 space-y-0.5">
                       <p className="font-bold text-[#06142F] dark:text-white truncate">
                         {tx.adTitle || tx.note || tx.type}
                       </p>
-                      <p className="text-[11px] text-[#555555] dark:text-[#AAB4C5] truncate font-mono-num">
+                      <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] truncate font-mono-num">
                         {tx.unitId ? `${tx.unitId} · ` : ''}
                         {tx.provider}
                       </p>
-                      <p className="text-[11px] text-[#777777] dark:text-[#AAB4C5]">
+                      <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
                         {formatDateShort(tx.createdAt, lang)}
                       </p>
                     </div>
@@ -844,7 +844,7 @@ export function WatchAndEarnPage({
                       >
                         {tx.coins >= 0 ? `+${tx.coins}` : tx.coins} coins
                       </p>
-                      <p className="text-[11px] font-mono-num text-[#777777] dark:text-[#AAB4C5]">
+                      <p className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
                         ৳{tx.bdtEquivalent}
                       </p>
                     </div>

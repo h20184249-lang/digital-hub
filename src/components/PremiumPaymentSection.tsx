@@ -181,7 +181,7 @@ export function PaymentMethodCardsGrid({
 
   if (enabledMethods.length === 0) {
     return (
-      <div className="p-4 rounded-xl bg-[#FFF7EE] dark:bg-[#192943] border border-[#FF9000]/35 dark:border-[#263752] text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-2.5">
+      <div className="p-4 rounded-xl bg-[#FFF7EE] dark:bg-[#192943] border border-[#FF9000]/35 dark:border-[#263752] text-xs font-medium text-[#52627A] dark:text-[#AAB4C5] flex items-center gap-2.5">
         <Globe2 className="w-4 h-4 text-[#FF9000] shrink-0" />
         <span>{t(lang, 'noCountryMethodsNotice')}</span>
       </div>
@@ -227,7 +227,7 @@ export function PaymentMethodCardsGrid({
             } ${
               isSelected
                 ? 'bg-[#FFF7EE]/70 dark:bg-[#0B1933] border-[#FF9000] ring-1 ring-[#FF9000]/40'
-                : 'border-slate-200 dark:border-[#263752] bg-white dark:bg-[#192943] hover:border-[#FF9000]/60'
+                : 'border-[#D5E0F2] dark:border-[#263752] bg-white dark:bg-[#192943] hover:border-[#FF9000]/60'
             }`}
           >
             <div
@@ -249,7 +249,7 @@ export function PaymentMethodCardsGrid({
             <div className={`flex flex-col ${compact ? 'items-center text-center gap-1.5 pt-1' : 'gap-2.5 pt-1'}`}>
               {isPresetMobile ? (
                 <div
-                  className={`rounded-lg bg-white border border-slate-200 dark:border-[#263752] flex items-center justify-center overflow-hidden ${
+                  className={`rounded-lg bg-white border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-center overflow-hidden ${
                     compact ? 'h-9 w-full px-1.5' : 'h-11 w-fit px-3'
                   }`}
                 >
@@ -267,7 +267,7 @@ export function PaymentMethodCardsGrid({
                 </div>
               ) : (
                 <div
-                  className={`rounded-lg bg-slate-100 dark:bg-[#06142F] border border-slate-200 dark:border-[#263752] text-[#FF9000] flex items-center justify-center ${
+                  className={`rounded-lg bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-[#FF9000] flex items-center justify-center ${
                     compact ? 'h-9 w-full px-2' : 'h-11 w-11'
                   }`}
                 >
@@ -281,7 +281,7 @@ export function PaymentMethodCardsGrid({
 
               <div className="min-w-0">
                 <div className={`flex items-center gap-1.5 ${compact ? 'justify-center' : ''}`}>
-                  <span className={`font-bold tracking-tight text-slate-900 dark:text-slate-100 ${compact ? 'text-xs' : 'text-sm'}`}>
+                  <span className={`font-bold tracking-tight text-[#06142F] dark:text-white ${compact ? 'text-xs' : 'text-sm'}`}>
                     {pmRow?.name || brand.nameEn}
                   </span>
                   {!compact && (
@@ -291,7 +291,7 @@ export function PaymentMethodCardsGrid({
                   )}
                 </div>
                 {!compact && number && (
-                  <p className="text-xs font-mono-num font-bold text-slate-600 dark:text-slate-300 mt-1 truncate">
+                  <p className="text-xs font-mono-num font-bold text-[#52627A] dark:text-[#AAB4C5] mt-1 truncate">
                     {number}
                   </p>
                 )}
@@ -335,11 +335,11 @@ export function SelectedPaymentInstructionCard({
   const isPresetMobile = method === 'bkash' || method === 'nagad' || method === 'rocket';
 
   return (
-    <div className="rounded-xl border border-slate-200 dark:border-[#263752] bg-slate-50 dark:bg-[#192943] p-4 transition-all duration-200">
+    <div className="rounded-xl border border-[#D5E0F2] dark:border-[#263752] bg-[#F5F8FD] dark:bg-[#192943] p-4 transition-all duration-200">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           {isPresetMobile ? (
-            <div className="h-11 px-2.5 rounded-xl bg-white border border-slate-200 dark:border-[#263752] flex items-center justify-center shrink-0">
+            <div className="h-11 px-2.5 rounded-xl bg-white border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-center shrink-0">
               <img
                 src={effectiveSrc}
                 alt={brand.nameEn}
@@ -360,7 +360,7 @@ export function SelectedPaymentInstructionCard({
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              <span className="text-sm font-bold text-[#06142F] dark:text-white">
                 {pmRow?.name || brand.nameEn} ({accountType})
               </span>
               <span className="px-2 py-0.5 rounded-md bg-[#FF9000]/15 border border-[#FF9000]/30 text-[11px] font-bold font-mono-num text-[#FF9000] dark:text-[#FFAA24]">
@@ -368,10 +368,10 @@ export function SelectedPaymentInstructionCard({
                 {currencyCode !== 'BDT' ? ` (৳${amountBdt})` : ''}
               </span>
             </div>
-            <p className="text-[11px] text-slate-500 dark:text-[#AAB4C5] mt-0.5">
+            <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] mt-0.5">
               {t(lang, 'sendMoneyTo')}:
             </p>
-            <p className="text-base sm:text-lg font-mono-num font-extrabold text-slate-900 dark:text-white tracking-wide break-all">
+            <p className="text-base sm:text-lg font-mono-num font-extrabold text-[#06142F] dark:text-white tracking-wide break-all">
               {number || (lang === 'bn' ? 'সাপোর্ট থেকে নম্বর নিন' : 'Contact support for account details')}
             </p>
           </div>
@@ -392,7 +392,7 @@ export function SelectedPaymentInstructionCard({
       </div>
 
       {note && (
-        <p className="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-[#263752] text-[11px] font-medium text-slate-600 dark:text-slate-300">
+        <p className="mt-2.5 pt-2.5 border-t border-[#D5E0F2] dark:border-[#263752] text-[11px] font-medium text-[#52627A] dark:text-[#AAB4C5]">
           {note}
         </p>
       )}
@@ -415,7 +415,7 @@ export function ReceiptScreenshotUploadBox({
 }: ReceiptUploadBoxProps) {
   return (
     <div className="space-y-2">
-      <label className="flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl border border-dashed border-[#FF9000]/50 bg-[#FFF7EE]/60 dark:bg-[#0B1933] hover:bg-[#FFF7EE] dark:hover:bg-[#192943] text-xs font-semibold text-slate-800 dark:text-slate-200 cursor-pointer transition-colors">
+      <label className="flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl border border-dashed border-[#FF9000]/50 bg-[#FFF7EE]/60 dark:bg-[#0B1933] hover:bg-[#FFF7EE] dark:hover:bg-[#192943] text-xs font-semibold text-[#06142F] dark:text-white cursor-pointer transition-colors">
         <Upload className="w-4 h-4 text-[#FF9000] shrink-0" />
         <span>
           {receiptDataUrl
@@ -428,19 +428,19 @@ export function ReceiptScreenshotUploadBox({
       </label>
 
       {receiptDataUrl && (
-        <div className="p-2.5 rounded-xl bg-white dark:bg-[#192943] border border-slate-200 dark:border-[#263752] flex items-center justify-between gap-3">
+        <div className="p-2.5 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <img
               src={receiptDataUrl}
               alt="Payment Screenshot Preview"
-              className="w-12 h-12 rounded-lg object-cover border border-slate-200 dark:border-[#263752] shrink-0"
+              className="w-12 h-12 rounded-lg object-cover border border-[#D5E0F2] dark:border-[#263752] shrink-0"
             />
             <div className="min-w-0">
               <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                 <ImageIcon className="w-3.5 h-3.5 shrink-0" />
                 <span>{lang === 'bn' ? 'স্ক্রিনশট সংযুক্ত হয়েছে' : 'Payment screenshot attached'}</span>
               </p>
-              <p className="text-[10px] text-slate-500 dark:text-[#AAB4C5]">
+              <p className="text-[10px] text-[#52627A] dark:text-[#AAB4C5]">
                 {lang === 'bn' ? 'অ্যাডমিন যাচাইয়ের জন্য প্রস্তুত' : 'Ready for admin verification'}
               </p>
             </div>
@@ -599,7 +599,7 @@ export function HomepagePaymentSection({
               {lang === 'bn' ? 'যাচাইকৃত পেমেন্ট চ্যানেল' : 'Verified Payment Channels'}
             </span>
           </div>
-          <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100">
+          <h2 className="text-lg sm:text-xl font-bold text-[#06142F] dark:text-white">
             {countryCode === 'BD'
               ? lang === 'bn'
                 ? 'দ্রুত ও নিরাপদ পেমেন্ট মাধ্যম (bKash · Nagad · Rocket)'
@@ -608,7 +608,7 @@ export function HomepagePaymentSection({
                 ? `${countryInfo.nameBn}-এর জন্য অনুমোদিত পেমেন্ট মাধ্যম`
                 : `Available Payment Methods for ${countryInfo.nameEn}`}
           </h2>
-          <p className="text-xs text-slate-500 dark:text-[#AAB4C5]">
+          <p className="text-xs text-[#52627A] dark:text-[#AAB4C5]">
             {lang === 'bn'
               ? 'যেকোনো সক্রিয় মাধ্যম নির্বাচন করে নির্ধারিত নম্বরে পাঠান এবং TxID ও স্ক্রিনশট জমা দিন।'
               : 'Select an enabled payment channel below, send the exact amount, and submit your reference ID.'}
@@ -640,7 +640,7 @@ export function HomepagePaymentSection({
       {enabledMethods.length > 0 && (
         <form
           onSubmit={handleQuickPaymentSubmit}
-          className="rounded-xl border border-slate-200 dark:border-[#263752] bg-slate-50/70 dark:bg-[#06142F]/70 p-4 sm:p-5 space-y-4 transition-all"
+          className="rounded-xl border border-[#D5E0F2] dark:border-[#263752] bg-[#F5F8FD] dark:bg-[#06142F]/70 p-4 sm:p-5 space-y-4 transition-all"
         >
           <SelectedPaymentInstructionCard
             method={selectedMethod}
@@ -654,7 +654,7 @@ export function HomepagePaymentSection({
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
             <div>
-              <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">
+              <label className="block text-xs font-semibold text-[#06142F] dark:text-white mb-1">
                 {lang === 'bn' ? 'পরিশোধের পরিমাণ (BDT ৳) *' : 'Amount (Base BDT ৳) *'}
               </label>
               <input
@@ -663,7 +663,7 @@ export function HomepagePaymentSection({
                 required
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#192943] border border-slate-200 dark:border-[#263752] text-sm font-bold font-mono-num text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#FF9000]"
+                className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-sm font-bold font-mono-num text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
               />
               <div className="flex flex-wrap gap-1.5 mt-1.5">
                 {[100, 200, 500, 1000, 2000].map((preset) => (
@@ -674,7 +674,7 @@ export function HomepagePaymentSection({
                     className={`px-2 py-0.5 rounded-md text-[10px] font-bold font-mono-num transition-colors cursor-pointer ${
                       Number(amount) === preset
                         ? 'bg-[#FF9000] text-white'
-                        : 'bg-slate-200/70 dark:bg-[#0B1933] text-slate-700 dark:text-slate-300 hover:text-[#FF9000]'
+                        : 'bg-white dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#52627A] dark:text-[#AAB4C5] hover:text-[#FF9000]'
                     }`}
                   >
                     {formatBdt(preset)}
@@ -684,7 +684,7 @@ export function HomepagePaymentSection({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">
+              <label className="block text-xs font-semibold text-[#06142F] dark:text-white mb-1">
                 {t(lang, 'senderNumberLabel')}
               </label>
               <input
@@ -693,12 +693,12 @@ export function HomepagePaymentSection({
                 value={senderNumber}
                 onChange={(e) => setSenderNumber(e.target.value)}
                 placeholder={countryInfo.dialCode === '+880' ? '01XXXXXXXXX' : `${countryInfo.dialCode}...`}
-                className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#192943] border border-slate-200 dark:border-[#263752] text-sm font-mono-num text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#FF9000]"
+                className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-sm font-mono-num text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1">
+              <label className="block text-xs font-semibold text-[#06142F] dark:text-white mb-1">
                 {t(lang, 'txIdLabel')}
               </label>
               <input
@@ -707,7 +707,7 @@ export function HomepagePaymentSection({
                 value={txId}
                 onChange={(e) => setTxId(e.target.value.toUpperCase())}
                 placeholder="TXN9B72K..."
-                className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#192943] border border-slate-200 dark:border-[#263752] text-sm font-mono-num uppercase text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#FF9000]"
+                className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-sm font-mono-num uppercase text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
               />
             </div>
           </div>
@@ -734,7 +734,7 @@ export function HomepagePaymentSection({
           )}
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-            <p className="text-[11px] text-slate-500 dark:text-[#AAB4C5] flex items-center gap-1.5">
+            <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-[#FF9000] shrink-0" />
               <span>
                 {lang === 'bn'

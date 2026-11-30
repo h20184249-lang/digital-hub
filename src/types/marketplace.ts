@@ -89,6 +89,7 @@ export type AppRoute =
   | 'digital-products'
   | 'graphic-design'
   | 'social-media'
+  | 'free-fire-topup'
   | 'gaming-store'
   | 'games-store'
   | 'streaming-store'
@@ -121,7 +122,7 @@ export type AdPlacement =
   | 'social_bar'
   | 'all';
 
-export type AuthMethod = 'phone' | 'email';
+export type AuthMethod = 'phone' | 'email' | 'google';
 
 export interface AuthUser {
   uid: string;
@@ -129,6 +130,7 @@ export interface AuthUser {
   displayName: string;
   email?: string;
   authMethod?: AuthMethod;
+  hasPassword?: boolean;
   photoURL?: string;
   role: 'super_admin' | 'admin' | 'user';
   status: 'active' | 'suspended';
@@ -147,6 +149,7 @@ export interface UserProfile {
   email: string;
   role?: 'super_admin' | 'admin' | 'user';
   authMethod?: AuthMethod;
+  hasPassword?: boolean;
   phone?: string;
   photoUrl?: string;
   referralCode: string;
@@ -164,6 +167,28 @@ export interface UserProfile {
   sessionRevokedAt?: number;
   createdAt: unknown;
   updatedAt: unknown;
+}
+
+export interface GoogleAuthPublicConfig {
+  enabled: boolean;
+  configured: boolean;
+  clientId: string;
+  redirectUri: string;
+  defaultCallbackUrl: string;
+}
+
+export interface AdminGoogleAuthConfig {
+  enabled: boolean;
+  configured: boolean;
+  source: 'env' | 'admin' | 'mixed' | 'none';
+  clientId: string;
+  hasClientSecret: boolean;
+  clientSecretPreview: string;
+  redirectUri: string;
+  effectiveRedirectUri: string;
+  defaultCallbackUrl: string;
+  updatedAt: number;
+  updatedBy: string;
 }
 
 export interface PaymentMethodConfig {
@@ -818,6 +843,7 @@ export interface SiteSettings {
   registrationEnabled?: boolean;
   emailAuthEnabled?: boolean;
   phoneAuthEnabled?: boolean;
+  googleAuthEnabled?: boolean;
   withdrawalsEnabled?: boolean;
   minWithdrawalBdt?: number;
   referralBonusBdt: number;
@@ -872,13 +898,32 @@ export interface SiteSettings {
   autoDetectCountry?: boolean;
   defaultCountryCode?: string;
   defaultCurrencyCode?: string;
+  promoPopup?: PromoPopupConfig;
   updatedAt?: unknown;
+}
+
+export interface PromoPopupConfig {
+  enabled: boolean;
+  offerBadgeEn: string;
+  offerBadgeBn: string;
+  titleEn: string;
+  titleBn: string;
+  descriptionEn: string;
+  descriptionBn: string;
+  bannerImageUrl: string;
+  ctaTextEn: string;
+  ctaTextBn: string;
+  telegramUrl: string;
+  displayMode: 'always' | 'once_per_session' | 'once_per_day';
+  delaySeconds: number;
+  updatedAt?: number;
 }
 
 export type HomepageSectionId =
   | 'hero'
   | 'daily_reward'
   | 'quick_categories'
+  | 'free_fire_topup'
   | 'browse_23'
   | 'pwa_card'
   | 'watch_earn'

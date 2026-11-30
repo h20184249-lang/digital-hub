@@ -28,7 +28,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { testConnection } from './lib/firebase';
-import { fetchCurrentSession, logoutSession } from './lib/authClient';
+import { completeGoogleOAuthTicket, fetchCurrentSession, logoutSession } from './lib/authClient';
 import {
   AdNetworkConfig,
   AdRewardTransaction,
@@ -121,6 +121,8 @@ import { MobileAppStoreSection } from './components/MobileAppStoreSection';
 import { GamesStoreSection } from './components/GamesStoreSection';
 import { DailyRewardWidget } from './components/DailyRewardWidget';
 import { HomeAnnouncementsBar } from './components/HomeAnnouncementsBar';
+import { PromoOfferPopup } from './components/PromoOfferPopup';
+import { FreeFireTopUpSection } from './components/FreeFireTopUpSection';
 import { CategoryCatalogPage, ProductCard } from './components/StorefrontPages';
 import { ServiceBrandLogo } from './components/BrandLogos';
 import {
@@ -587,11 +589,54 @@ export default function App() {
     }
   }, []);
 
-  // Restore HTTP-only cookie session on initial page load / refresh
+  // Restore HTTP-only cookie session on initial page load / refresh (and complete fallback Google OAuth ticket if present)
   useEffect(() => {
     let active = true;
-    fetchCurrentSession()
-      .then((session) => {
+    const initSession = async () => {
+      try {
+        const searchParams = new URLSearchParams(window.location.search);
+        const googleTicket = (searchParams.get('google_ticket') || '').trim();
+        const googleError = (searchParams.get('google_error') || '').trim();
+
+        if (googleTicket || googleError) {
+          searchParams.delete('google_ticket');
+          searchParams.delete('google_error');
+          const nextSearch = searchParams.toString();
+          const cleanUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`;
+          window.history.replaceState({}, '', cleanUrl);
+        }
+
+        if (googleError) {
+          showToast(googleError);
+        }
+
+        if (googleTicket) {
+          try {
+            const res = await completeGoogleOAuthTicket(googleTicket);
+            if (!active) return;
+            const adminFlag = res.user.role === 'admin' || res.user.role === 'super_admin';
+            setUser(res.user);
+            setProfile(res.profile);
+            setIsAdmin(adminFlag);
+            setAuthModalOpen(false);
+            setRoute(res.user.role === 'super_admin' ? 'admin' : 'home');
+            showToast(
+              res.isNewAccount
+                ? langRef.current === 'bn'
+                  ? 'অভিনন্দন! আপনার Google অ্যাকাউন্ট দিয়ে Digital Hub অ্যাকাউন্ট তৈরি ও লগইন হয়েছে।'
+                  : 'Welcome! Your DIGITAL HUB account is ready with Google.'
+                : langRef.current === 'bn'
+                  ? 'স্বাগতম! Google দিয়ে সফলভাবে লগইন সম্পন্ন হয়েছে।'
+                  : 'Welcome back! Signed in with Google.'
+            );
+            return;
+          } catch (err) {
+            if (!active) return;
+            showToast(err instanceof Error ? err.message : 'Google authentication failed.');
+          }
+        }
+
+        const session = await fetchCurrentSession();
         if (!active) return;
         if (session.authenticated && session.user) {
           setUser(session.user);
@@ -614,10 +659,11 @@ export default function App() {
         } else {
           clearAuthState();
         }
-      })
-      .catch(() => {
-        if (active) clearAuthState();
-      });
+      } catch {
+        // Non-fatal
+      }
+    };
+    void initSession();
     return () => {
       active = false;
     };
@@ -710,6 +756,7 @@ export default function App() {
       'digital-products': `Digital Products — ${brand}`,
       'graphic-design': `Graphic Design Services — ${brand}`,
       'social-media': `Social Media Services — ${brand}`,
+      'free-fire-topup': `Free Fire Membership & Top Up — ${brand}`,
       'product-detail': detailProduct
         ? `${detailProduct.titleEn} — ${brand}`
         : `Service Details — ${brand}`,
@@ -901,6 +948,7 @@ export default function App() {
 
   const isCatalogRoute = [
     'services',
+    'free-fire-topup',
     'gaming-store',
     'gift-cards',
     'streaming-store',
@@ -1212,6 +1260,19 @@ export default function App() {
                             );
                           })}
                         </section>
+                      );
+
+                    case 'free_fire_topup':
+                      return (
+                        <FreeFireTopUpSection
+                          key="free_fire_topup"
+                          products={products}
+                          lang={lang}
+                          limit={sec.limit || 12}
+                          onOrderNow={openQuickOrder}
+                          onSelectProduct={openProductDetail}
+                          onViewAll={() => setRoute('free-fire-topup')}
+                        />
                       );
 
                     case 'browse_23':
@@ -2338,7 +2399,7 @@ export default function App() {
           if (!keepModalOpen) {
             setAuthModalOpen(false);
           }
-          setRoute(adminFlag ? 'admin' : 'account');
+          setRoute(adminFlag ? 'admin' : 'home');
           showToast(
             isNewAccount
               ? langRef.current === 'bn'
@@ -2376,6 +2437,7 @@ export default function App() {
 
       <ProductCheckoutModal
         product={selectedProduct}
+        allProducts={products}
         initialTab={modalInitialTab}
         initialPackageId={selectedPackageId}
         onClose={() => {
@@ -2398,6 +2460,12 @@ export default function App() {
           setAuthModalOpen(true);
         }}
         onOrderSuccess={() => setRoute('orders')}
+      />
+
+      <PromoOfferPopup
+        settings={settings}
+        lang={lang}
+        suppressed={isMaintenanceBlocked || route === 'admin'}
       />
     </div>
   );

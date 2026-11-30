@@ -176,6 +176,7 @@ const SCHEMA_STATEMENTS: string[] = [
     country_code TEXT NOT NULL DEFAULT 'BD',
     preferred_currency TEXT NOT NULL DEFAULT 'BDT',
     dial_code TEXT NOT NULL DEFAULT '+880',
+    google_sub TEXT,
     session_revoked_at INTEGER NOT NULL DEFAULT 0,
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL
@@ -549,6 +550,38 @@ const SCHEMA_STATEMENTS: string[] = [
     updated_at INTEGER NOT NULL
   )`,
   `CREATE INDEX IF NOT EXISTS idx_developers_active_order ON developers(active, sort_order ASC, created_at ASC)`,
+  `CREATE TABLE IF NOT EXISTS oauth_provider_configs (
+    provider TEXT PRIMARY KEY,
+    enabled INTEGER NOT NULL DEFAULT 1,
+    client_id TEXT NOT NULL DEFAULT '',
+    client_secret TEXT NOT NULL DEFAULT '',
+    redirect_uri TEXT NOT NULL DEFAULT '',
+    updated_at INTEGER NOT NULL DEFAULT 0,
+    updated_by TEXT NOT NULL DEFAULT ''
+  )`,
+  `CREATE TABLE IF NOT EXISTS oauth_states (
+    state_hash TEXT PRIMARY KEY,
+    nonce TEXT NOT NULL,
+    mode TEXT NOT NULL DEFAULT 'login',
+    referral_code TEXT NOT NULL DEFAULT '',
+    language TEXT NOT NULL DEFAULT 'bn',
+    country_code TEXT NOT NULL DEFAULT 'BD',
+    preferred_currency TEXT NOT NULL DEFAULT 'BDT',
+    redirect_uri TEXT NOT NULL,
+    opener_origin TEXT NOT NULL DEFAULT '',
+    expires_at INTEGER NOT NULL,
+    created_at INTEGER NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_oauth_states_expires ON oauth_states(expires_at)`,
+  `CREATE TABLE IF NOT EXISTS oauth_login_tickets (
+    ticket_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    is_new_account INTEGER NOT NULL DEFAULT 0,
+    expires_at INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(uid) ON DELETE CASCADE
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_oauth_login_tickets_expires ON oauth_login_tickets(expires_at)`,
 ];
 
 async function seedDefaultPaymentMethodsIfEmpty(db: AppDatabase): Promise<void> {
@@ -704,7 +737,11 @@ async function ensureSchema(db: AppDatabase): Promise<void> {
   if (!colNames.has('dial_code')) {
     await db.run(`ALTER TABLE users ADD COLUMN dial_code TEXT NOT NULL DEFAULT '+880'`);
   }
+  if (!colNames.has('google_sub')) {
+    await db.run(`ALTER TABLE users ADD COLUMN google_sub TEXT`);
+  }
   await db.run(`CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_normalized ON users(email_normalized)`);
+  await db.run(`CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_sub ON users(google_sub)`);
 
   // Non-destructive upgrade for payment_methods country filtering columns
   const pmCols = await db.all<{ name: string }>('PRAGMA table_info(payment_methods)');

@@ -1,5 +1,11 @@
 import { apiUrl } from './apiClient';
-import { AuthUser, Language, UserProfile } from '../types/marketplace';
+import {
+  AdminGoogleAuthConfig,
+  AuthUser,
+  GoogleAuthPublicConfig,
+  Language,
+  UserProfile,
+} from '../types/marketplace';
 
 export class AuthApiError extends Error {
   code: string;
@@ -304,4 +310,120 @@ export async function resetPasswordWithRecoveryCode(input: {
     newPassword: input.newPassword,
     confirmPassword: input.confirmPassword,
   });
+}
+
+export async function fetchGoogleAuthConfig(): Promise<GoogleAuthPublicConfig> {
+  try {
+    const resp = await fetch(apiUrl('/api/auth/google/config'), {
+      method: 'GET',
+      credentials: 'include',
+      headers: { Accept: 'application/json' },
+    });
+    if (!resp.ok) {
+      return {
+        enabled: true,
+        configured: false,
+        clientId: '',
+        redirectUri: `${window.location.origin}/api/auth/google/callback`,
+        defaultCallbackUrl: `${window.location.origin}/api/auth/google/callback`,
+      };
+    }
+    const data = (await resp.json().catch(() => ({}))) as Partial<GoogleAuthPublicConfig>;
+    return {
+      enabled: data.enabled !== false,
+      configured: Boolean(data.configured),
+      clientId: typeof data.clientId === 'string' ? data.clientId : '',
+      redirectUri:
+        typeof data.redirectUri === 'string'
+          ? data.redirectUri
+          : `${window.location.origin}/api/auth/google/callback`,
+      defaultCallbackUrl:
+        typeof data.defaultCallbackUrl === 'string'
+          ? data.defaultCallbackUrl
+          : `${window.location.origin}/api/auth/google/callback`,
+    };
+  } catch {
+    return {
+      enabled: true,
+      configured: false,
+      clientId: '',
+      redirectUri: `${window.location.origin}/api/auth/google/callback`,
+      defaultCallbackUrl: `${window.location.origin}/api/auth/google/callback`,
+    };
+  }
+}
+
+export async function requestGoogleAuthUrl(input: {
+  mode: 'login' | 'register';
+  referralCode?: string;
+  language?: Language;
+  countryCode?: string;
+  preferredCurrency?: string;
+}): Promise<{ ok: true; authUrl: string; redirectUri: string }> {
+  return postAuthJson<{ ok: true; authUrl: string; redirectUri: string }>('/api/auth/google/url', {
+    mode: input.mode,
+    referralCode: (input.referralCode || '').trim().toUpperCase(),
+    language: input.language || 'bn',
+    ...(input.countryCode ? { countryCode: input.countryCode } : {}),
+    ...(input.preferredCurrency ? { preferredCurrency: input.preferredCurrency } : {}),
+    redirectUri: `${window.location.origin}/api/auth/google/callback`,
+    openerOrigin: window.location.origin,
+  });
+}
+
+export interface GoogleCompleteAuthResult {
+  ok: true;
+  isNewAccount: boolean;
+  user: AuthUser;
+  profile: UserProfile;
+}
+
+export async function completeGoogleOAuthTicket(ticket: string): Promise<GoogleCompleteAuthResult> {
+  return postAuthJson<GoogleCompleteAuthResult>('/api/auth/google/complete', {
+    ticket: ticket.trim(),
+  });
+}
+
+export async function fetchAdminGoogleAuthConfig(): Promise<AdminGoogleAuthConfig> {
+  const resp = await fetch(apiUrl('/api/admin/google-auth-config'), {
+    method: 'GET',
+    credentials: 'include',
+    headers: { Accept: 'application/json' },
+  });
+  const data = (await resp.json().catch(() => ({}))) as {
+    ok?: boolean;
+    error?: string;
+    code?: string;
+    config?: AdminGoogleAuthConfig;
+  };
+  if (!resp.ok || !data.ok || !data.config) {
+    throw new AuthApiError(
+      data.code || 'admin/google-config-load-failed',
+      data.error || 'Failed to load Google OAuth configuration.',
+      resp.status
+    );
+  }
+  return data.config;
+}
+
+export async function saveAdminGoogleAuthConfig(input: {
+  enabled: boolean;
+  clientId: string;
+  clientSecret?: string;
+  clearClientSecret?: boolean;
+  redirectUri?: string;
+}): Promise<AdminGoogleAuthConfig> {
+  const data = await postAuthJson<{ ok: true; config: AdminGoogleAuthConfig }>(
+    '/api/admin/google-auth-config',
+    {
+      enabled: input.enabled,
+      clientId: input.clientId.trim(),
+      ...(input.clientSecret !== undefined && input.clientSecret.trim()
+        ? { clientSecret: input.clientSecret.trim() }
+        : {}),
+      ...(input.clearClientSecret ? { clearClientSecret: true } : {}),
+      ...(input.redirectUri !== undefined ? { redirectUri: input.redirectUri.trim() } : {}),
+    }
+  );
+  return data.config;
 }

@@ -718,6 +718,10 @@ export function subscribeSiteSettings(cb: (settings: SiteSettings) => void): Uns
           : merged.telegramLink,
       whatsappLink: merged.whatsappLink || DEFAULT_SITE_SETTINGS.whatsappLink,
       telegramChannelLink: merged.telegramChannelLink || DEFAULT_SITE_SETTINGS.telegramChannelLink,
+      promoPopup: {
+        ...DEFAULT_SITE_SETTINGS.promoPopup!,
+        ...(raw.promoPopup || {}),
+      },
     };
   };
   const emit = async (force = false) => {
@@ -3395,6 +3399,14 @@ export async function adminSaveSiteSettings(settings: SiteSettings): Promise<voi
         typeof v === 'string'
       ) {
         cleaned[k] = v.trim().slice(0, 200000);
+      } else if (k === 'promoPopup' && v && typeof v === 'object') {
+        const p = v as Record<string, unknown>;
+        cleaned[k] = {
+          ...p,
+          bannerImageUrl:
+            typeof p.bannerImageUrl === 'string' ? p.bannerImageUrl.trim().slice(0, 200000) : '',
+          telegramUrl: typeof p.telegramUrl === 'string' ? p.telegramUrl.trim().slice(0, 1000) : '',
+        };
       } else {
         cleaned[k] = v;
       }

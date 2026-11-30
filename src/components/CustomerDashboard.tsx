@@ -322,6 +322,7 @@ export function CustomerDashboard({
   const [deletionSubmitting, setDeletionSubmitting] = useState(false);
   const [deletionSubmittedId, setDeletionSubmittedId] = useState('');
   const [pwdFormOpen, setPwdFormOpen] = useState(false);
+  const [localPwdSet, setLocalPwdSet] = useState(false);
   const [currentPwd, setCurrentPwd] = useState('');
   const [newPwd, setNewPwd] = useState('');
   const [confirmNewPwd, setConfirmNewPwd] = useState('');
@@ -688,11 +689,12 @@ export function CustomerDashboard({
         newPassword: newPwd,
         confirmPassword: confirmNewPwd,
       });
+      setLocalPwdSet(true);
       setCurrentPwd('');
       setNewPwd('');
       setConfirmNewPwd('');
       setPwdFormOpen(false);
-      setFeedback(lang === 'bn' ? 'পাসওয়ার্ড সফলভাবে পরিবর্তন করা হয়েছে।' : 'Password changed successfully.');
+      setFeedback(lang === 'bn' ? 'পাসওয়ার্ড সফলভাবে সংরক্ষণ করা হয়েছে।' : 'Password updated successfully.');
     } catch (err) {
       setFeedback(err instanceof Error ? err.message : 'Could not change password.');
     } finally {
@@ -831,7 +833,7 @@ export function CustomerDashboard({
                 type="button"
                 onClick={handleCopyUid}
                 title={lang === 'bn' ? 'ইউজার আইডি কপি করুন' : 'Copy Unique User ID'}
-                className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white text-[11px] font-mono-num font-bold inline-flex items-center gap-1 hover:border-[#FF9000] transition-colors"
+                className="px-2 py-0.5 rounded-md bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white text-[11px] font-mono-num font-bold inline-flex items-center gap-1 hover:border-[#FF9000] transition-colors"
               >
                 <span>ID: {user.uid}</span>
                 <Copy className="w-3 h-3 text-[#FF9000]" />
@@ -873,7 +875,7 @@ export function CustomerDashboard({
           <button
             type="button"
             onClick={() => onNavigate('wallet')}
-            className="px-4 py-2 rounded-xl bg-[#F3F6FF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white text-xs font-bold flex items-center gap-1.5"
+            className="px-4 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white text-xs font-bold flex items-center gap-1.5"
           >
             <Wallet className="w-4 h-4 text-[#FF9000]" />
             <span className="font-mono-num">৳{(wallet?.availableBalanceBdt || 0).toFixed(2)}</span>
@@ -1034,7 +1036,7 @@ export function CustomerDashboard({
                       {kpi.sub}
                     </p>
                   </div>
-                  <div className="w-8 h-8 rounded-xl bg-[#F3F6FF] dark:bg-[#0B1933] flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] flex items-center justify-center shrink-0">
                     <KpiIcon className="w-4 h-4 text-[#FF9000]" />
                   </div>
                 </div>
@@ -1122,7 +1124,7 @@ export function CustomerDashboard({
                     title: lang === 'bn' ? 'অ্যাকাউন্ট সেটিংস' : 'Account Settings',
                     sub: lang === 'bn' ? 'নাম, ছবি ও তথ্য' : 'Profile & details',
                     icon: Settings,
-                    tone: 'text-[#06142F] dark:text-white bg-[#F3F6FF] dark:bg-[#0B1933]',
+                    tone: 'text-[#06142F] dark:text-white bg-[#F5F8FD] dark:bg-[#0B1933]',
                     onClick: () => setTab('profile'),
                   },
                   {
@@ -1174,7 +1176,7 @@ export function CustomerDashboard({
                     key={item.id}
                     type="button"
                     onClick={item.onClick}
-                    className="relative text-left p-3 rounded-2xl bg-[#F8FAFF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] hover:border-[#FF9000] hover:shadow-xs transition-all flex items-center gap-2.5 group"
+                    className="relative text-left p-3 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] hover:border-[#FF9000] hover:shadow-xs transition-all flex items-center gap-2.5 group"
                   >
                     <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${item.tone}`}>
                       <ItemIcon className="w-4 h-4" />
@@ -1213,7 +1215,7 @@ export function CustomerDashboard({
               <button
                 type="button"
                 onClick={handleCopyCode}
-                className="px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs font-mono-num font-extrabold text-[#06142F] dark:text-white inline-flex items-center gap-1.5 hover:border-[#FF9000]"
+                className="px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs font-mono-num font-extrabold text-[#06142F] dark:text-white inline-flex items-center gap-1.5 hover:border-[#FF9000]"
               >
                 <span>{refCode}</span>
                 <Copy className="w-3.5 h-3.5 text-[#FF9000]" />
@@ -1325,7 +1327,7 @@ export function CustomerDashboard({
                   {orders.slice(0, 5).map((ord) => (
                     <div
                       key={ord.id}
-                      className="p-3.5 rounded-2xl bg-[#F3F6FF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                      className="p-3.5 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
                         <p className="text-sm font-bold text-[#06142F] dark:text-white truncate">
@@ -1378,7 +1380,7 @@ export function CustomerDashboard({
                 </button>
               </div>
               <div className="grid grid-cols-2 gap-2.5 text-xs">
-                <div className="p-3 rounded-2xl bg-[#F3F6FF] dark:bg-[#0B1933] border border-transparent dark:border-[#263752]">
+                <div className="p-3 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-transparent dark:border-[#263752]">
                   <span className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] block">
                     {lang === 'bn' ? 'নাম' : 'Account Name'}
                   </span>
@@ -1386,7 +1388,7 @@ export function CustomerDashboard({
                     {profile?.displayName || user.displayName || 'Customer'}
                   </strong>
                 </div>
-                <div className="p-3 rounded-2xl bg-[#F3F6FF] dark:bg-[#0B1933] border border-transparent dark:border-[#263752]">
+                <div className="p-3 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-transparent dark:border-[#263752]">
                   <span className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] block">
                     {lang === 'bn' ? 'লগইন মাধ্যম' : 'Sign-in Method'}
                   </span>
@@ -1394,7 +1396,7 @@ export function CustomerDashboard({
                     {profile?.authMethod || user.authMethod || 'phone'}
                   </strong>
                 </div>
-                <div className="p-3 rounded-2xl bg-[#F3F6FF] dark:bg-[#0B1933] border border-transparent dark:border-[#263752]">
+                <div className="p-3 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-transparent dark:border-[#263752]">
                   <span className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] block">
                     {lang === 'bn' ? 'যোগদানের তারিখ' : 'Member Since'}
                   </span>
@@ -1402,7 +1404,7 @@ export function CustomerDashboard({
                     {formatDateShort(profile?.createdAt, lang)}
                   </strong>
                 </div>
-                <div className="p-3 rounded-2xl bg-[#F3F6FF] dark:bg-[#0B1933] border border-transparent dark:border-[#263752]">
+                <div className="p-3 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-transparent dark:border-[#263752]">
                   <span className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] block">
                     {lang === 'bn' ? 'ফোন / ইমেইল' : 'Contact'}
                   </span>
@@ -1434,7 +1436,7 @@ export function CustomerDashboard({
                 </button>
               </div>
               {favoriteApps.length === 0 ? (
-                <div className="p-4 rounded-2xl bg-[#F3F6FF] dark:bg-[#0B1933] text-center space-y-2">
+                <div className="p-4 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] text-center space-y-2">
                   <p className="text-xs text-[#52627A] dark:text-[#AAB4C5]">
                     {lang === 'bn'
                       ? 'আপনি এখনো কোনো মোবাইল অ্যাপ ফেভারিট করেননি।'
@@ -1453,7 +1455,7 @@ export function CustomerDashboard({
                   {favoriteApps.slice(0, 4).map((app) => (
                     <div
                       key={app.id}
-                      className="p-2.5 rounded-2xl bg-[#F3F6FF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between gap-2"
+                      className="p-2.5 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between gap-2"
                     >
                       <button
                         type="button"
@@ -1527,7 +1529,7 @@ export function CustomerDashboard({
                       key={dl.id}
                       type="button"
                       onClick={() => onNavigate(dl.contentType === 'game' ? 'games-store' : 'mobile-apps')}
-                      className="p-3 rounded-2xl bg-[#F3F6FF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-left hover:border-[#FF9000] transition-colors cursor-pointer"
+                      className="p-3 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-left hover:border-[#FF9000] transition-colors cursor-pointer"
                     >
                       <p className="text-xs font-extrabold text-[#06142F] dark:text-white truncate">
                         {itemTitle}
@@ -1609,7 +1611,7 @@ export function CustomerDashboard({
                     className={`px-3 py-1 rounded-xl text-xs font-bold transition-colors ${
                       ordersFilter === pill.id
                         ? 'bg-[#FF9000] text-white'
-                        : 'bg-[#F8FAFF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#52627A] dark:text-[#AAB4C5] hover:border-[#FF9000]'
+                        : 'bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#52627A] dark:text-[#AAB4C5] hover:border-[#FF9000]'
                     }`}
                   >
                     {lang === 'bn' ? pill.bn : pill.en}
@@ -1625,7 +1627,7 @@ export function CustomerDashboard({
               filteredOrders.map((ord) => (
                 <div
                   key={ord.id}
-                  className="p-4 rounded-2xl bg-[#F8FAFF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex flex-col md:flex-row md:items-center justify-between gap-3"
+                  className="p-4 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex flex-col md:flex-row md:items-center justify-between gap-3"
                 >
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -1720,7 +1722,7 @@ export function CustomerDashboard({
             payments.map((pay) => (
               <div
                 key={pay.id}
-                className="p-4 rounded-2xl bg-[#F8FAFF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                className="p-4 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex flex-col sm:flex-row sm:items-center justify-between gap-2"
               >
                 <div className="flex items-center gap-3">
                   <PaymentProviderLogo method={pay.method} compact settings={settings} />
@@ -1792,7 +1794,7 @@ export function CustomerDashboard({
                   .map((tx) => (
                     <div
                       key={tx.id}
-                      className="p-3 rounded-2xl bg-[#F8FAFF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between text-xs"
+                      className="p-3 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between text-xs"
                     >
                       <div>
                         <p className="font-bold text-[#06142F] dark:text-white">{tx.note || 'Order Cashback'}</p>
@@ -1834,7 +1836,7 @@ export function CustomerDashboard({
                   : 'Rewarded ads are currently paused by the administrator.'}
               </div>
             ) : incentivizedNetworks.length === 0 ? (
-              <div className="p-4 rounded-2xl bg-[#F8FAFF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#52627A] dark:text-[#AAB4C5]">
+              <div className="p-4 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#52627A] dark:text-[#AAB4C5]">
                 {lang === 'bn'
                   ? 'এই মুহূর্তে কোনো অনুমোদিত ইনসেন্টিভাইজড অ্যাড নেটওয়ার্ক সক্রিয় নেই। অ্যাডমিন প্যানেল থেকে সাপোর্টেড নেটওয়ার্ক সক্রিয় করলে এখানে দেখতে পাবেন।'
                   : 'No incentivized-compatible ad networks are currently active. Admin must explicitly enable a non-AdSense incentivized network before claims open.'}
@@ -1884,7 +1886,7 @@ export function CustomerDashboard({
                 {rewardClaims.slice(0, 8).map((c) => (
                   <div
                     key={c.id}
-                    className="p-3 rounded-2xl bg-[#F8FAFF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between text-xs"
+                    className="p-3 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between text-xs"
                   >
                     <div>
                       <p className="font-bold text-[#06142F] dark:text-white">{c.networkName}</p>
@@ -1965,7 +1967,7 @@ export function CustomerDashboard({
                 default:
                   return {
                     label: ct.provider || 'REWARD',
-                    badge: 'bg-slate-100 dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5] border-[#D5E0F2] dark:border-[#263752]',
+                    badge: 'bg-[#F5F8FD] dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5] border-[#D5E0F2] dark:border-[#263752]',
                   };
               }
             };
@@ -2127,7 +2129,7 @@ export function CustomerDashboard({
 
           {favoriteApps.length === 0 ? (
             <div className="py-10 text-center space-y-3">
-              <Heart className="w-10 h-10 text-[#CBD5E1] dark:text-[#263752] mx-auto" />
+              <Heart className="w-10 h-10 text-[#D5E0F2] dark:text-[#263752] mx-auto" />
               <p className="text-sm text-[#52627A] dark:text-[#AAB4C5]">
                 {lang === 'bn'
                   ? 'কোনো অ্যাপ এখনো ফেভারিট তালিকায় যোগ করা হয়নি।'
@@ -2219,7 +2221,7 @@ export function CustomerDashboard({
 
           {downloadHistory.length === 0 ? (
             <div className="py-10 text-center space-y-3">
-              <Download className="w-10 h-10 text-[#CBD5E1] dark:text-[#263752] mx-auto" />
+              <Download className="w-10 h-10 text-[#D5E0F2] dark:text-[#263752] mx-auto" />
               <p className="text-sm text-[#52627A] dark:text-[#AAB4C5]">
                 {lang === 'bn'
                   ? 'এখনো কোনো ডাউনলোড হিস্টোরি নেই।'
@@ -2620,7 +2622,7 @@ export function CustomerDashboard({
                       </div>
                       <span
                         className={`w-10 h-5 rounded-full p-0.5 transition-colors shrink-0 flex items-center ${
-                          enabled ? 'bg-[#FF9000] justify-end' : 'bg-[#CBD5E1] dark:bg-[#263752] justify-start'
+                          enabled ? 'bg-[#FF9000] justify-end' : 'bg-[#D5E0F2] dark:bg-[#263752] justify-start'
                         }`}
                       >
                         <span className="w-4 h-4 rounded-full bg-white shadow-xs" />
@@ -3000,166 +3002,209 @@ export function CustomerDashboard({
             </div>
 
             {/* Account Authentication & Recovery Code Management */}
-            <div className="p-4 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] space-y-3">
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <p className="text-xs font-extrabold text-[#06142F] dark:text-white flex items-center gap-1.5">
-                  {(profile?.authMethod || user.authMethod) === 'email' ? (
-                    <Mail className="w-3.5 h-3.5 text-[#FF9000]" />
-                  ) : (
-                    <Phone className="w-3.5 h-3.5 text-[#FF9000]" />
-                  )}
-                  <span>
-                    {(profile?.authMethod || user.authMethod) === 'email'
-                      ? lang === 'bn'
-                        ? 'ইমেইল ও পাসওয়ার্ড নিরাপত্তা'
-                        : 'Email & Password Security'
-                      : lang === 'bn'
-                        ? 'ফোন ও পাসওয়ার্ড নিরাপত্তা'
-                        : 'Mobile & Password Security'}
-                  </span>
-                </p>
-                <span className="px-2.5 py-1 rounded-lg border bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800/60 text-[#16A34A] dark:text-emerald-400 text-[11px] font-bold font-mono-num">
-                  ✓ {profile?.phone || user.phone || profile?.email || user.email}
-                </span>
-              </div>
-
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPwdFormOpen((v) => !v);
-                    setRegenOpen(false);
-                  }}
-                  className="px-3.5 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] hover:border-[#FF9000] text-[#06142F] dark:text-white text-xs font-bold inline-flex items-center gap-1.5"
-                >
-                  <KeyRound className="w-3.5 h-3.5 text-[#FF9000]" />
-                  <span>{lang === 'bn' ? 'পাসওয়ার্ড পরিবর্তন করুন' : 'Change Password'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRegenOpen((v) => !v);
-                    setPwdFormOpen(false);
-                  }}
-                  className="px-3.5 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] hover:border-[#FF9000] text-[#06142F] dark:text-white text-xs font-bold inline-flex items-center gap-1.5"
-                >
-                  <RefreshCw className="w-3.5 h-3.5 text-[#FF9000]" />
-                  <span>{lang === 'bn' ? 'নতুন রিকভারি কোড তৈরি করুন' : 'Generate New Recovery Code'}</span>
-                </button>
-              </div>
-
-              {freshRecoveryCode && (
-                <div className="p-3 rounded-xl bg-white dark:bg-[#192943] border-2 border-dashed border-[#FF9000]/50 flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <p className="text-[11px] font-bold text-[#52627A] dark:text-[#AAB4C5]">
-                      {lang === 'bn' ? 'নতুন ব্যাকআপ রিকভারি কোড (একবারই দেখানো হবে):' : 'New Backup Recovery Code (shown once):'}
+            {(() => {
+              const effectiveAuthMethod = profile?.authMethod || user.authMethod || 'phone';
+              const hasLocalPassword =
+                localPwdSet ||
+                profile?.hasPassword === true ||
+                user.hasPassword === true ||
+                effectiveAuthMethod !== 'google';
+              return (
+                <div className="p-4 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] space-y-3">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <p className="text-xs font-extrabold text-[#06142F] dark:text-white flex items-center gap-1.5">
+                      {effectiveAuthMethod === 'google' ? (
+                        <ShieldCheck className="w-3.5 h-3.5 text-[#FF9000]" />
+                      ) : effectiveAuthMethod === 'email' ? (
+                        <Mail className="w-3.5 h-3.5 text-[#FF9000]" />
+                      ) : (
+                        <Phone className="w-3.5 h-3.5 text-[#FF9000]" />
+                      )}
+                      <span>
+                        {effectiveAuthMethod === 'google'
+                          ? lang === 'bn'
+                            ? 'Google অ্যাকাউন্ট ও পাসওয়ার্ড নিরাপত্তা'
+                            : 'Google Account & Password Security'
+                          : effectiveAuthMethod === 'email'
+                            ? lang === 'bn'
+                              ? 'ইমেইল ও পাসওয়ার্ড নিরাপত্তা'
+                              : 'Email & Password Security'
+                            : lang === 'bn'
+                              ? 'ফোন ও পাসওয়ার্ড নিরাপত্তা'
+                              : 'Mobile & Password Security'}
+                      </span>
                     </p>
-                    <p className="text-base font-mono-num font-extrabold text-[#06142F] dark:text-white tracking-wider">
-                      {freshRecoveryCode}
-                    </p>
+                    <span className="px-2.5 py-1 rounded-lg border bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800/60 text-[#16A34A] dark:text-emerald-400 text-[11px] font-bold font-mono-num">
+                      {effectiveAuthMethod === 'google' ? 'Google · ' : '✓ '}
+                      {profile?.phone || user.phone || profile?.email || user.email}
+                    </span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigator.clipboard.writeText(freshRecoveryCode).catch(() => {});
-                      setFeedback(lang === 'bn' ? 'রিকভারি কোড কপি হয়েছে।' : 'Recovery code copied.');
-                    }}
-                    className="px-3 py-1.5 rounded-lg bg-[#FFF7EE] dark:bg-[#FF9000]/15 border border-[#FF9000]/40 text-xs font-bold text-[#06142F] dark:text-white inline-flex items-center gap-1"
-                  >
-                    <Copy className="w-3.5 h-3.5 text-[#FF9000]" />
-                    <span>{lang === 'bn' ? 'কপি' : 'Copy'}</span>
-                  </button>
-                </div>
-              )}
 
-              {pwdFormOpen && (
-                <form
-                  onSubmit={handleChangePassword}
-                  className="pt-2 border-t border-[#D5E0F2] dark:border-[#263752] grid grid-cols-1 sm:grid-cols-2 gap-2.5"
-                >
-                  <input
-                    type="password"
-                    required
-                    value={currentPwd}
-                    onChange={(e) => setCurrentPwd(e.target.value)}
-                    placeholder={lang === 'bn' ? 'বর্তমান পাসওয়ার্ড' : 'Current password'}
-                    className="sm:col-span-2 px-3 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70 focus:outline-none focus:border-[#FF9000]"
-                  />
-                  <input
-                    type="password"
-                    required
-                    minLength={6}
-                    value={newPwd}
-                    onChange={(e) => setNewPwd(e.target.value)}
-                    placeholder={lang === 'bn' ? 'নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)' : 'New password (min 6 chars)'}
-                    className="px-3 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70 focus:outline-none focus:border-[#FF9000]"
-                  />
-                  <input
-                    type="password"
-                    required
-                    minLength={6}
-                    value={confirmNewPwd}
-                    onChange={(e) => setConfirmNewPwd(e.target.value)}
-                    placeholder={lang === 'bn' ? 'নতুন পাসওয়ার্ড নিশ্চিত করুন' : 'Confirm new password'}
-                    className="px-3 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70 focus:outline-none focus:border-[#FF9000]"
-                  />
-                  <div className="sm:col-span-2 flex items-center gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <button
-                      type="submit"
-                      disabled={pwdBusy}
-                      className="px-4 py-2 rounded-xl dh-accent-gradient text-white text-xs font-bold disabled:opacity-60"
+                      type="button"
+                      onClick={() => {
+                        setPwdFormOpen((v) => !v);
+                        setRegenOpen(false);
+                      }}
+                      className="px-3.5 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] hover:border-[#FF9000] text-[#06142F] dark:text-white text-xs font-bold inline-flex items-center gap-1.5"
                     >
-                      {pwdBusy ? '...' : lang === 'bn' ? 'পাসওয়ার্ড আপডেট করুন' : 'Update Password'}
+                      <KeyRound className="w-3.5 h-3.5 text-[#FF9000]" />
+                      <span>
+                        {hasLocalPassword
+                          ? lang === 'bn'
+                            ? 'পাসওয়ার্ড পরিবর্তন করুন'
+                            : 'Change Password'
+                          : lang === 'bn'
+                            ? 'অ্যাকাউন্ট পাসওয়ার্ড সেট করুন'
+                            : 'Set Account Password'}
+                      </span>
                     </button>
                     <button
                       type="button"
                       onClick={() => {
+                        setRegenOpen((v) => !v);
                         setPwdFormOpen(false);
-                        setCurrentPwd('');
-                        setNewPwd('');
-                        setConfirmNewPwd('');
                       }}
-                      className="px-3 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold text-[#52627A] dark:text-[#AAB4C5]"
+                      className="px-3.5 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] hover:border-[#FF9000] text-[#06142F] dark:text-white text-xs font-bold inline-flex items-center gap-1.5"
                     >
-                      {lang === 'bn' ? 'বাতিল' : 'Cancel'}
+                      <RefreshCw className="w-3.5 h-3.5 text-[#FF9000]" />
+                      <span>{lang === 'bn' ? 'নতুন রিকভারি কোড তৈরি করুন' : 'Generate New Recovery Code'}</span>
                     </button>
                   </div>
-                </form>
-              )}
 
-              {regenOpen && (
-                <form
-                  onSubmit={handleRegenerateRecoveryCode}
-                  className="pt-2 border-t border-[#D5E0F2] dark:border-[#263752] flex flex-wrap items-center gap-2"
-                >
-                  <input
-                    type="password"
-                    required
-                    value={regenCurrentPwd}
-                    onChange={(e) => setRegenCurrentPwd(e.target.value)}
-                    placeholder={lang === 'bn' ? 'যাচাইয়ের জন্য বর্তমান পাসওয়ার্ড দিন' : 'Enter current password to confirm'}
-                    className="flex-1 min-w-[200px] px-3 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70 focus:outline-none focus:border-[#FF9000]"
-                  />
-                  <button
-                    type="submit"
-                    disabled={regenBusy}
-                    className="px-4 py-2 rounded-xl dh-accent-gradient text-white text-xs font-bold disabled:opacity-60"
-                  >
-                    {regenBusy ? '...' : lang === 'bn' ? 'তৈরি করুন' : 'Generate'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setRegenOpen(false);
-                      setRegenCurrentPwd('');
-                    }}
-                    className="px-3 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold text-[#52627A] dark:text-[#AAB4C5]"
-                  >
-                    {lang === 'bn' ? 'বাতিল' : 'Cancel'}
-                  </button>
-                </form>
-              )}
-            </div>
+                  {freshRecoveryCode && (
+                    <div className="p-3 rounded-xl bg-white dark:bg-[#192943] border-2 border-dashed border-[#FF9000]/50 flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="text-[11px] font-bold text-[#52627A] dark:text-[#AAB4C5]">
+                          {lang === 'bn' ? 'নতুন ব্যাকআপ রিকভারি কোড (একবারই দেখানো হবে):' : 'New Backup Recovery Code (shown once):'}
+                        </p>
+                        <p className="text-base font-mono-num font-extrabold text-[#06142F] dark:text-white tracking-wider">
+                          {freshRecoveryCode}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard.writeText(freshRecoveryCode).catch(() => {});
+                          setFeedback(lang === 'bn' ? 'রিকভারি কোড কপি হয়েছে।' : 'Recovery code copied.');
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-[#FFF7EE] dark:bg-[#FF9000]/15 border border-[#FF9000]/40 text-xs font-bold text-[#06142F] dark:text-white inline-flex items-center gap-1"
+                      >
+                        <Copy className="w-3.5 h-3.5 text-[#FF9000]" />
+                        <span>{lang === 'bn' ? 'কপি' : 'Copy'}</span>
+                      </button>
+                    </div>
+                  )}
+
+                  {pwdFormOpen && (
+                    <form
+                      onSubmit={handleChangePassword}
+                      className="pt-2 border-t border-[#D5E0F2] dark:border-[#263752] grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+                    >
+                      {hasLocalPassword && (
+                        <input
+                          type="password"
+                          required
+                          value={currentPwd}
+                          onChange={(e) => setCurrentPwd(e.target.value)}
+                          placeholder={lang === 'bn' ? 'বর্তমান পাসওয়ার্ড' : 'Current password'}
+                          className="sm:col-span-2 px-3 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70 focus:outline-none focus:border-[#FF9000]"
+                        />
+                      )}
+                      <input
+                        type="password"
+                        required
+                        minLength={6}
+                        value={newPwd}
+                        onChange={(e) => setNewPwd(e.target.value)}
+                        placeholder={lang === 'bn' ? 'নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)' : 'New password (min 6 chars)'}
+                        className="px-3 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70 focus:outline-none focus:border-[#FF9000]"
+                      />
+                      <input
+                        type="password"
+                        required
+                        minLength={6}
+                        value={confirmNewPwd}
+                        onChange={(e) => setConfirmNewPwd(e.target.value)}
+                        placeholder={lang === 'bn' ? 'নতুন পাসওয়ার্ড নিশ্চিত করুন' : 'Confirm new password'}
+                        className="px-3 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70 focus:outline-none focus:border-[#FF9000]"
+                      />
+                      <div className="sm:col-span-2 flex items-center gap-2">
+                        <button
+                          type="submit"
+                          disabled={pwdBusy}
+                          className="px-4 py-2 rounded-xl dh-accent-gradient text-white text-xs font-bold disabled:opacity-60"
+                        >
+                          {pwdBusy
+                            ? '...'
+                            : hasLocalPassword
+                              ? lang === 'bn'
+                                ? 'পাসওয়ার্ড আপডেট করুন'
+                                : 'Update Password'
+                              : lang === 'bn'
+                                ? 'পাসওয়ার্ড সেট করুন'
+                                : 'Save Password'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPwdFormOpen(false);
+                            setCurrentPwd('');
+                            setNewPwd('');
+                            setConfirmNewPwd('');
+                          }}
+                          className="px-3 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold text-[#52627A] dark:text-[#AAB4C5]"
+                        >
+                          {lang === 'bn' ? 'বাতিল' : 'Cancel'}
+                        </button>
+                      </div>
+                    </form>
+                  )}
+
+                  {regenOpen && (
+                    <form
+                      onSubmit={handleRegenerateRecoveryCode}
+                      className="pt-2 border-t border-[#D5E0F2] dark:border-[#263752] flex flex-wrap items-center gap-2"
+                    >
+                      {hasLocalPassword ? (
+                        <input
+                          type="password"
+                          required
+                          value={regenCurrentPwd}
+                          onChange={(e) => setRegenCurrentPwd(e.target.value)}
+                          placeholder={lang === 'bn' ? 'যাচাইয়ের জন্য বর্তমান পাসওয়ার্ড দিন' : 'Enter current password to confirm'}
+                          className="flex-1 min-w-[200px] px-3 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70 focus:outline-none focus:border-[#FF9000]"
+                        />
+                      ) : (
+                        <p className="flex-1 min-w-[200px] text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
+                          {lang === 'bn'
+                            ? 'সক্রিয় Google সেশনের মাধ্যমে নতুন ব্যাকআপ কোড তৈরি হবে।'
+                            : 'Generate a backup recovery code verified by your active Google session.'}
+                        </p>
+                      )}
+                      <button
+                        type="submit"
+                        disabled={regenBusy}
+                        className="px-4 py-2 rounded-xl dh-accent-gradient text-white text-xs font-bold disabled:opacity-60"
+                      >
+                        {regenBusy ? '...' : lang === 'bn' ? 'তৈরি করুন' : 'Generate'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRegenOpen(false);
+                          setRegenCurrentPwd('');
+                        }}
+                        className="px-3 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold text-[#52627A] dark:text-[#AAB4C5]"
+                      >
+                        {lang === 'bn' ? 'বাতিল' : 'Cancel'}
+                      </button>
+                    </form>
+                  )}
+                </div>
+              );
+            })()}
 
             <div className="flex flex-wrap gap-2.5">
               <button
@@ -3513,7 +3558,7 @@ export function CustomerDashboard({
                   type="button"
                   onClick={() => setReviewRating(star)}
                   className={`p-1.5 rounded-lg ${
-                    star <= reviewRating ? 'text-[#FF9000]' : 'text-[#CBD5E1] dark:text-[#263752]'
+                    star <= reviewRating ? 'text-[#FF9000]' : 'text-[#D5E0F2] dark:text-[#263752]'
                   }`}
                 >
                   <Star className="w-6 h-6 fill-current" />

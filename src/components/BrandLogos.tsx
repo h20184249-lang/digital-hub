@@ -118,7 +118,7 @@ export function PaymentProviderLogo({ method, compact = false, customLogoUrl, se
           <circle cx="23.5" cy="20.5" r="1" fill="#06142F" />
         </svg>
         <div className="leading-none">
-          <span className={`font-extrabold tracking-tight text-slate-900 dark:text-slate-100 ${compact ? 'text-xs' : 'text-sm'}`}>
+          <span className={`font-extrabold tracking-tight text-[#06142F] dark:text-white ${compact ? 'text-xs' : 'text-sm'}`}>
             Wallet
           </span>
         </div>
@@ -139,7 +139,7 @@ export function PaymentProviderLogo({ method, compact = false, customLogoUrl, se
   return (
     <div className="inline-flex items-center gap-2 select-none min-w-0">
       <div
-        className={`shrink-0 rounded-xl bg-white border border-slate-200 dark:border-[#263752] shadow-2xs flex items-center justify-center overflow-hidden ${
+        className={`shrink-0 rounded-xl bg-white border border-[#D5E0F2] dark:border-[#263752] shadow-2xs flex items-center justify-center overflow-hidden ${
           compact ? 'h-8 px-1.5 min-w-[54px]' : 'h-10 px-2 min-w-[74px]'
         }`}
       >
@@ -160,7 +160,7 @@ export function PaymentProviderLogo({ method, compact = false, customLogoUrl, se
           <span className="font-extrabold tracking-tight text-sm block" style={{ color: meta.primaryColor }}>
             {meta.nameEn}
           </span>
-          <span className="block text-[10px] font-semibold text-slate-500 dark:text-[#AAB4C5] mt-0.5">{accountType}</span>
+          <span className="block text-[10px] font-semibold text-[#52627A] dark:text-[#AAB4C5] mt-0.5">{accountType}</span>
         </div>
       )}
     </div>

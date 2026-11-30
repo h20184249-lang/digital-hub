@@ -18,15 +18,18 @@ import {
   UserPlus,
   X,
 } from 'lucide-react';
-import { AuthMethod, AuthUser, Language, SiteSettings, UserProfile } from '../types/marketplace';
+import { AuthUser, GoogleAuthPublicConfig, Language, SiteSettings, UserProfile } from '../types/marketplace';
 import {
   AuthApiError,
+  completeGoogleOAuthTicket,
+  fetchGoogleAuthConfig,
   loginWithEmail,
   loginWithPhone,
   normalizeEmailAddressClient,
   normalizePhoneForCountryClient,
   registerWithEmail,
   registerWithPhone,
+  requestGoogleAuthUrl,
   resetPasswordWithRecoveryCode,
 } from '../lib/authClient';
 import { GLOBAL_COUNTRIES, getCountryInfo } from '../lib/globalCatalog';
@@ -108,7 +111,7 @@ export function AuthModal({
   const emailAuthAllowed = settings?.emailAuthEnabled !== false;
 
   const [mode, setMode] = useState<ModalMode>(initialMode);
-  const [authMethod, setAuthMethod] = useState<AuthMethod>(() =>
+  const [authMethod, setAuthMethod] = useState<'phone' | 'email'>(() =>
     !phoneAuthAllowed && emailAuthAllowed ? 'email' : 'phone'
   );
   const [phoneCountryCode, setPhoneCountryCode] = useState<string>(globalPrefs.countryCode || 'BD');
@@ -124,6 +127,8 @@ export function AuthModal({
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [busy, setBusy] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
+  const [googleConfig, setGoogleConfig] = useState<GoogleAuthPublicConfig | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [errorCode, setErrorCode] = useState('');
 
@@ -143,6 +148,7 @@ export function AuthModal({
       setPhoneCountryCode(globalPrefs.countryCode || 'BD');
       setErrorMsg('');
       setErrorCode('');
+      setGoogleBusy(false);
       setIssuedRecoveryCode('');
       setIssuedKind(null);
       setCopiedCode(false);
@@ -154,6 +160,15 @@ export function AuthModal({
       if (initialReferralCode) {
         setReferralCode(initialReferralCode);
       }
+      let active = true;
+      fetchGoogleAuthConfig()
+        .then((cfg) => {
+          if (active) setGoogleConfig(cfg);
+        })
+        .catch(() => {});
+      return () => {
+        active = false;
+      };
     }
   }, [open, initialMode, initialReferralCode, registrationAllowed, phoneAuthAllowed, emailAuthAllowed, globalPrefs.countryCode]);
 
@@ -164,6 +179,9 @@ export function AuthModal({
   );
   const normalizedEmail = useMemo(() => normalizeEmailAddressClient(emailInput), [emailInput]);
   const strength = useMemo(() => getPasswordStrength(password, lang), [password, lang]);
+
+  const googleButtonVisible =
+    settings?.googleAuthEnabled !== false && (googleConfig ? googleConfig.enabled : true);
 
   if (!open) return null;
 
@@ -178,11 +196,169 @@ export function AuthModal({
     setShowConfirmPassword(false);
   };
 
-  const switchMethod = (next: AuthMethod) => {
+  const switchMethod = (next: 'phone' | 'email') => {
     if (next === authMethod) return;
     setAuthMethod(next);
     setErrorMsg('');
     setErrorCode('');
+  };
+
+  const handleGoogleSignInClick = async () => {
+    if (busy || googleBusy) return;
+    setErrorMsg('');
+    setErrorCode('');
+
+    const cleanRef = referralCode.trim().toUpperCase();
+    if (cleanRef) {
+      onReferralCapture(cleanRef);
+    }
+
+    const inIframe = (() => {
+      try {
+        return window.self !== window.top;
+      } catch {
+        return true;
+      }
+    })();
+
+    const width = 480;
+    const height = 640;
+    const left = Math.max(0, Math.round((window.screen?.width || 1200) / 2 - width / 2));
+    const top = Math.max(0, Math.round((window.screen?.height || 800) / 2 - height / 2));
+
+    let popup: Window | null = null;
+    if (inIframe || typeof window.open === 'function') {
+      popup = window.open(
+        'about:blank',
+        'dh_google_oauth',
+        `width=${width},height=${height},left=${left},top=${top},menubar=no,toolbar=no,location=yes,resizable=yes,scrollbars=yes`
+      );
+    }
+
+    setGoogleBusy(true);
+    let settled = false;
+    let pollTimer: number | null = null;
+
+    const cleanup = () => {
+      if (pollTimer !== null) {
+        window.clearInterval(pollTimer);
+        pollTimer = null;
+      }
+      window.removeEventListener('message', onPopupMessage);
+    };
+
+    const onPopupMessage = async (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      if (popup && event.source !== popup) return;
+      const data = event.data as
+        | { type?: string; ticket?: string; code?: string; error?: string }
+        | undefined;
+      if (!data || (data.type !== 'DH_GOOGLE_AUTH_SUCCESS' && data.type !== 'DH_GOOGLE_AUTH_ERROR')) {
+        return;
+      }
+      settled = true;
+      cleanup();
+      try {
+        popup?.close();
+      } catch {
+        // ignore close restriction
+      }
+
+      if (data.type === 'DH_GOOGLE_AUTH_ERROR') {
+        setGoogleBusy(false);
+        setErrorCode(data.code || 'auth/google-failed');
+        setErrorMsg(
+          data.error ||
+            (lang === 'bn'
+              ? 'Google সাইন-ইন সম্পন্ন করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।'
+              : 'Google sign-in could not be completed. Please try again.')
+        );
+        return;
+      }
+
+      const ticket = typeof data.ticket === 'string' ? data.ticket.trim() : '';
+      if (!ticket) {
+        setGoogleBusy(false);
+        setErrorMsg(lang === 'bn' ? 'Google সেশন টোকেন পাওয়া যায়নি।' : 'Missing Google login ticket.');
+        return;
+      }
+
+      try {
+        const res = await completeGoogleOAuthTicket(ticket);
+        onAuthSuccess(res.user, res.profile, res.isNewAccount, false);
+        onClose();
+      } catch (err) {
+        if (err instanceof AuthApiError) {
+          setErrorCode(err.code);
+          setErrorMsg(err.message);
+        } else {
+          setErrorMsg(
+            lang === 'bn'
+              ? 'Google সেশন সম্পন্ন করা যায়নি।'
+              : 'Unable to complete Google sign-in.'
+          );
+        }
+      } finally {
+        setGoogleBusy(false);
+      }
+    };
+
+    window.addEventListener('message', onPopupMessage);
+
+    try {
+      const res = await requestGoogleAuthUrl({
+        mode: mode === 'register' ? 'register' : 'login',
+        referralCode: cleanRef,
+        language: lang,
+        countryCode: selectedCountryInfo.code,
+        preferredCurrency: globalPrefs.currencyCode || selectedCountryInfo.defaultCurrency,
+      });
+
+      if (!popup || popup.closed) {
+        cleanup();
+        if (!inIframe) {
+          window.location.assign(res.authUrl);
+          return;
+        }
+        setGoogleBusy(false);
+        setErrorMsg(
+          lang === 'bn'
+            ? 'ব্রাউজার পপআপ ব্লক করেছে। অনুগ্রহ করে এই সাইটের জন্য পপআপ অনুমতি দিয়ে আবার ক্লিক করুন।'
+            : 'Popup was blocked by your browser. Please allow popups for this site and try again.'
+        );
+        return;
+      }
+
+      popup.location.href = res.authUrl;
+
+      pollTimer = window.setInterval(() => {
+        if (!popup || popup.closed) {
+          if (!settled) {
+            settled = true;
+            cleanup();
+            setGoogleBusy(false);
+          }
+        }
+      }, 450);
+    } catch (err) {
+      cleanup();
+      try {
+        popup?.close();
+      } catch {
+        // ignore
+      }
+      setGoogleBusy(false);
+      if (err instanceof AuthApiError) {
+        setErrorCode(err.code);
+        setErrorMsg(err.message);
+      } else {
+        setErrorMsg(
+          lang === 'bn'
+            ? 'Google অথেনটিকেশন শুরু করা যায়নি। অনুগ্রহ করে কনফিগারেশন পরীক্ষা করুন।'
+            : 'Unable to start Google authentication. Please verify OAuth configuration.'
+        );
+      }
+    }
   };
 
   const handleCopyRecoveryCode = () => {
@@ -531,29 +707,29 @@ export function AuthModal({
       role="dialog"
       aria-modal="true"
     >
-      <div className="relative w-full max-w-[440px] bg-white dark:bg-[#192943] rounded-3xl shadow-2xl border border-[#CBD5E1] dark:border-[#263752] overflow-hidden my-auto">
+      <div className="relative w-full max-w-[440px] bg-white dark:bg-[#192943] rounded-3xl shadow-2xl border border-[#D5E0F2] dark:border-[#263752] overflow-hidden my-auto">
         {/* Header Bar */}
-        <div className="px-5 py-4 bg-slate-50 dark:bg-[#0B1933] border-b border-[#CBD5E1] dark:border-[#263752] flex items-center justify-between">
+        <div className="px-5 py-4 bg-[#F5F8FD] dark:bg-[#0B1933] border-b border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between">
           <DigitalHubLogo compact siteName={settings?.siteName} logoUrl={settings?.logoUrl} />
           <button
             type="button"
             onClick={onClose}
             aria-label="Close authentication modal"
-            className="w-8 h-8 rounded-xl bg-white dark:bg-[#192943] border border-[#CBD5E1] dark:border-[#263752] text-slate-500 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#52627A] dark:text-[#AAB4C5] hover:text-[#06142F] dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="p-5 sm:p-6 space-y-5 max-h-[82vh] overflow-y-auto text-slate-900 dark:text-[#FFFFFF]">
+        <div className="p-5 sm:p-6 space-y-5 max-h-[82vh] overflow-y-auto text-[#06142F] dark:text-white">
           {/* Post-Registration / Post-Reset Recovery Code Screen */}
           {issuedRecoveryCode && issuedKind ? (
             <div className="space-y-4">
               <div className="flex items-start gap-3 p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-800/60">
                 <CheckCircle2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                 <div>
-                  <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+                  <h2 className="text-base font-extrabold text-[#06142F] dark:text-white">
                     {issuedKind === 'register'
                       ? lang === 'bn'
                         ? 'অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে!'
@@ -562,7 +738,7 @@ export function AuthModal({
                         ? 'পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে!'
                         : 'Password Reset Successfully!'}
                   </h2>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                  <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] mt-0.5">
                     {issuedKind === 'register'
                       ? lang === 'bn'
                         ? 'আপনি এখন সরাসরি লগইন অবস্থায় আছেন। ভবিষ্যতে পাসওয়ার্ড ভুলে গেলে নিচের ব্যাকআপ কোডটি কাজে লাগবে।'
@@ -574,20 +750,20 @@ export function AuthModal({
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#0B1933] border-2 border-dashed border-[#FF9000]/50 text-center space-y-2.5">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#AAB4C5] flex items-center justify-center gap-1.5">
+              <div className="p-4 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border-2 border-dashed border-[#FF9000]/50 text-center space-y-2.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#52627A] dark:text-[#AAB4C5] flex items-center justify-center gap-1.5">
                   <KeyRound className="w-3.5 h-3.5 text-[#FF9000]" />
                   <span>
                     {lang === 'bn' ? 'আপনার এককালীন ব্যাকআপ রিকভারি কোড' : 'One-Time Backup Recovery Code'}
                   </span>
                 </p>
-                <p className="text-2xl font-mono-num font-extrabold tracking-widest text-slate-900 dark:text-white select-all">
+                <p className="text-2xl font-mono-num font-extrabold tracking-widest text-[#06142F] dark:text-white select-all">
                   {issuedRecoveryCode}
                 </p>
                 <button
                   type="button"
                   onClick={handleCopyRecoveryCode}
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-white dark:bg-[#192943] border border-[#CBD5E1] dark:border-[#263752] hover:border-[#FF9000] text-xs font-bold text-slate-900 dark:text-white transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] hover:border-[#FF9000] text-xs font-bold text-[#06142F] dark:text-white transition-colors cursor-pointer"
                 >
                   <Copy className="w-3.5 h-3.5 text-[#FF9000]" />
                   <span>
@@ -602,7 +778,7 @@ export function AuthModal({
                 </button>
               </div>
 
-              <p className="text-[11px] text-slate-500 dark:text-[#AAB4C5] text-center leading-relaxed">
+              <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] text-center leading-relaxed">
                 {lang === 'bn'
                   ? 'নিরাপত্তার কারণে এই কোডটি আর দ্বিতীয়বার দেখানো হবে না। স্ক্রিনশট নিন বা নিরাপদ স্থানে লিখে রাখুন।'
                   : 'For security, this recovery code will not be shown again. Take a screenshot or store it safely.'}
@@ -636,14 +812,14 @@ export function AuthModal({
             <>
               {/* Top Mode Switcher (Login / Create Account) */}
               {mode !== 'reset' ? (
-                <div className="grid grid-cols-2 p-1 rounded-2xl bg-slate-100 dark:bg-[#06142F] border border-[#CBD5E1] dark:border-[#263752]">
+                <div className="grid grid-cols-2 p-1 rounded-2xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752]">
                   <button
                     type="button"
                     onClick={() => switchMode('login')}
                     className={`py-2.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                       mode === 'login'
                         ? 'bg-[#FF9000] text-white shadow-sm'
-                        : 'text-slate-500 dark:text-[#AAB4C5] hover:text-slate-900 dark:hover:text-white'
+                        : 'text-[#52627A] dark:text-[#AAB4C5] hover:text-[#06142F] dark:hover:text-white'
                     }`}
                   >
                     <LogIn className="w-4 h-4" />
@@ -655,7 +831,7 @@ export function AuthModal({
                     className={`py-2.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                       mode === 'register'
                         ? 'bg-[#FF9000] text-white shadow-sm'
-                        : 'text-slate-500 dark:text-[#AAB4C5] hover:text-slate-900 dark:hover:text-white'
+                        : 'text-[#52627A] dark:text-[#AAB4C5] hover:text-[#06142F] dark:hover:text-white'
                     }`}
                   >
                     <UserPlus className="w-4 h-4" />
@@ -666,7 +842,7 @@ export function AuthModal({
                 <button
                   type="button"
                   onClick={() => switchMode('login')}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-[#AAB4C5] hover:text-[#FF9000] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#52627A] dark:text-[#AAB4C5] hover:text-[#FF9000] cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>{lang === 'bn' ? 'লগইনে ফিরে যান' : 'Back to Login'}</span>
@@ -675,7 +851,7 @@ export function AuthModal({
 
               {/* Title & Subtitle */}
               <div className="space-y-1">
-                <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
+                <h2 className="text-xl font-extrabold text-[#06142F] dark:text-white">
                   {mode === 'login'
                     ? lang === 'bn'
                       ? 'আপনার অ্যাকাউন্টে লগইন করুন'
@@ -688,7 +864,7 @@ export function AuthModal({
                         ? 'পাসওয়ার্ড রিসেট করুন'
                         : 'Reset Your Password'}
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-[#AAB4C5] leading-relaxed">
+                <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] leading-relaxed">
                   {mode === 'login'
                     ? authMethod === 'email'
                       ? lang === 'bn'
@@ -715,6 +891,52 @@ export function AuthModal({
                 </p>
               </div>
 
+              {/* Primary Google OAuth Button on Login & Registration */}
+              {mode !== 'reset' && googleButtonVisible && (
+                <div className="space-y-3">
+                  <button
+                    type="button"
+                    onClick={handleGoogleSignInClick}
+                    disabled={busy || googleBusy}
+                    className="w-full py-2.5 px-4 rounded-xl bg-white dark:bg-[#0B1933] hover:bg-[#F5F8FD] dark:hover:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] hover:border-[#FF9000] text-[#06142F] dark:text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2.5 shadow-xs transition-all disabled:opacity-60 cursor-pointer"
+                  >
+                    <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        fill="#4285F4"
+                        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+                      />
+                      <path
+                        fill="#34A853"
+                        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+                      />
+                      <path
+                        fill="#FBBC05"
+                        d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+                      />
+                      <path
+                        fill="#EA4335"
+                        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+                      />
+                    </svg>
+                    <span>
+                      {googleBusy
+                        ? lang === 'bn'
+                          ? 'Google অ্যাকাউন্ট যাচাই হচ্ছে...'
+                          : 'Connecting to Google...'
+                        : 'Continue with Google'}
+                    </span>
+                  </button>
+
+                  <div className="relative flex items-center justify-center">
+                    <div className="border-t border-[#D5E0F2] dark:border-[#263752] w-full" />
+                    <span className="px-2.5 bg-white dark:bg-[#192943] text-[10px] font-bold uppercase tracking-wider text-[#52627A] dark:text-[#AAB4C5] shrink-0">
+                      {lang === 'bn' ? 'অথবা' : 'OR'}
+                    </span>
+                    <div className="border-t border-[#D5E0F2] dark:border-[#263752] w-full" />
+                  </div>
+                </div>
+              )}
+
               {/* Method Switcher (Phone / Email) */}
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -723,8 +945,8 @@ export function AuthModal({
                   disabled={!phoneAuthAllowed && mode === 'register'}
                   className={`py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 border transition-all disabled:opacity-45 cursor-pointer ${
                     authMethod === 'phone'
-                      ? 'bg-[#FFF7EE] dark:bg-[#FF9000]/15 border-[#FF9000] text-slate-900 dark:text-white shadow-xs'
-                      : 'bg-slate-50 dark:bg-[#0B1933] border-[#CBD5E1] dark:border-[#263752] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-[#FFF7EE] dark:bg-[#FF9000]/15 border-[#FF9000] text-[#06142F] dark:text-white shadow-xs'
+                      : 'bg-[#F5F8FD] dark:bg-[#0B1933] border-[#D5E0F2] dark:border-[#263752] text-[#52627A] dark:text-[#AAB4C5] hover:text-[#06142F] dark:hover:text-white'
                   }`}
                 >
                   <Phone className={`w-3.5 h-3.5 shrink-0 ${authMethod === 'phone' ? 'text-[#FF9000]' : ''}`} />
@@ -736,8 +958,8 @@ export function AuthModal({
                   disabled={!emailAuthAllowed && mode === 'register'}
                   className={`py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 border transition-all disabled:opacity-45 cursor-pointer ${
                     authMethod === 'email'
-                      ? 'bg-[#FFF7EE] dark:bg-[#FF9000]/15 border-[#FF9000] text-slate-900 dark:text-white shadow-xs'
-                      : 'bg-slate-50 dark:bg-[#0B1933] border-[#CBD5E1] dark:border-[#263752] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-[#FFF7EE] dark:bg-[#FF9000]/15 border-[#FF9000] text-[#06142F] dark:text-white shadow-xs'
+                      : 'bg-[#F5F8FD] dark:bg-[#0B1933] border-[#D5E0F2] dark:border-[#263752] text-[#52627A] dark:text-[#AAB4C5] hover:text-[#06142F] dark:hover:text-white'
                   }`}
                 >
                   <Mail className={`w-3.5 h-3.5 shrink-0 ${authMethod === 'email' ? 'text-[#FF9000]' : ''}`} />
@@ -797,15 +1019,15 @@ export function AuthModal({
                 <form onSubmit={handleLoginSubmit} className="space-y-4">
                   {authMethod === 'phone' ? (
                     <div className="space-y-1.5">
-                      <label className="block text-xs font-bold text-slate-900 dark:text-slate-200">
+                      <label className="block text-xs font-bold text-[#06142F] dark:text-white">
                         {lang === 'bn' ? 'মোবাইল নম্বর (দেশ ও কোড)' : 'Mobile Number (Country & Dial Code)'}
                       </label>
-                      <div className="flex items-center rounded-xl bg-slate-50 dark:bg-[#06142F] border border-[#CBD5E1] dark:border-[#263752] focus-within:border-[#FF9000] transition-colors overflow-hidden">
+                      <div className="flex items-center rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] focus-within:border-[#FF9000] transition-colors overflow-hidden">
                         <select
                           aria-label="Country dial code"
                           value={phoneCountryCode}
                           onChange={(e) => setPhoneCountryCode(e.target.value)}
-                          className="px-2.5 py-2.5 bg-slate-100 dark:bg-[#0B1933] text-slate-900 dark:text-white text-xs font-mono-num font-bold border-r border-[#CBD5E1] dark:border-[#263752] focus:outline-none max-w-[115px] shrink-0"
+                          className="px-2.5 py-2.5 bg-[#F5F8FD] dark:bg-[#0B1933] text-[#06142F] dark:text-white text-xs font-mono-num font-bold border-r border-[#D5E0F2] dark:border-[#263752] focus:outline-none max-w-[115px] shrink-0"
                         >
                           {GLOBAL_COUNTRIES.map((c) => (
                             <option key={c.code} value={c.code}>
@@ -820,7 +1042,7 @@ export function AuthModal({
                           value={phoneInput}
                           onChange={(e) => setPhoneInput(e.target.value)}
                           placeholder={selectedCountryInfo.code === 'BD' ? '017XXXXXXXX' : 'Phone number'}
-                          className="w-full px-3 py-2.5 bg-transparent text-sm font-mono-num text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"
+                          className="w-full px-3 py-2.5 bg-transparent text-sm font-mono-num text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70 focus:outline-none"
                         />
                       </div>
                       {normalizedPhone && (
@@ -831,7 +1053,7 @@ export function AuthModal({
                     </div>
                   ) : (
                     <div className="space-y-1.5">
-                      <label className="block text-xs font-bold text-slate-900 dark:text-slate-200">
+                      <label className="block text-xs font-bold text-[#06142F] dark:text-white">
                         {lang === 'bn' ? 'ইমেইল ঠিকানা' : 'Email Address'}
                       </label>
                       <div className="relative">
@@ -843,7 +1065,7 @@ export function AuthModal({
                           value={emailInput}
                           onChange={(e) => setEmailInput(e.target.value)}
                           placeholder="name@gmail.com"
-                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#06142F] border border-[#CBD5E1] dark:border-[#263752] focus:border-[#FF9000] text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none transition-colors"
+                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] focus:border-[#FF9000] text-sm text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70 focus:outline-none transition-colors"
                         />
                       </div>
                       {normalizedEmail && (
@@ -856,7 +1078,7 @@ export function AuthModal({
 
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <label className="block text-xs font-bold text-slate-900 dark:text-slate-200">
+                      <label className="block text-xs font-bold text-[#06142F] dark:text-white">
                         {lang === 'bn' ? 'পাসওয়ার্ড' : 'Password'}
                       </label>
                       <button
@@ -868,7 +1090,7 @@ export function AuthModal({
                       </button>
                     </div>
                     <div className="relative">
-                      <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <Lock className="w-4 h-4 text-[#52627A] dark:text-[#AAB4C5] absolute left-3.5 top-1/2 -translate-y-1/2" />
                       <input
                         type={showPassword ? 'text' : 'password'}
                         required
@@ -876,13 +1098,13 @@ export function AuthModal({
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder={lang === 'bn' ? 'আপনার পাসওয়ার্ড লিখুন' : 'Enter your password'}
-                        className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-[#06142F] border border-[#CBD5E1] dark:border-[#263752] focus:border-[#FF9000] text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none transition-colors"
+                        className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] focus:border-[#FF9000] text-sm text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70 focus:outline-none transition-colors"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword((v) => !v)}
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#52627A] dark:text-[#AAB4C5] hover:text-[#06142F] dark:hover:text-white cursor-pointer"
                       >
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -910,7 +1132,7 @@ export function AuthModal({
                     </span>
                   </button>
 
-                  <p className="text-center text-xs text-slate-500 dark:text-[#AAB4C5]">
+                  <p className="text-center text-xs text-[#52627A] dark:text-[#AAB4C5]">
                     {lang === 'bn' ? 'নতুন ব্যবহারকারী?' : "Don't have an account?"}{' '}
                     <button
                       type="button"
@@ -927,11 +1149,11 @@ export function AuthModal({
               {mode === 'register' && (
                 <form onSubmit={handleRegisterSubmit} className="space-y-3.5">
                   <div className="space-y-1">
-                    <label className="block text-xs font-bold text-slate-900 dark:text-slate-200">
+                    <label className="block text-xs font-bold text-[#06142F] dark:text-white">
                       {lang === 'bn' ? 'পূর্ণ নাম' : 'Full Name'}
                     </label>
                     <div className="relative">
-                      <UserIcon className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <UserIcon className="w-4 h-4 text-[#52627A] dark:text-[#AAB4C5] absolute left-3.5 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
                         required
@@ -941,24 +1163,24 @@ export function AuthModal({
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder={lang === 'bn' ? 'আপনার পূর্ণ নাম লিখুন' : 'Enter your full name'}
-                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#06142F] border border-[#CBD5E1] dark:border-[#263752] focus:border-[#FF9000] text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none transition-colors"
+                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] focus:border-[#FF9000] text-sm text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70 focus:outline-none transition-colors"
                       />
                     </div>
                   </div>
 
                   {authMethod === 'phone' ? (
                     <div className="space-y-1">
-                      <label className="block text-xs font-bold text-slate-900 dark:text-slate-200">
+                      <label className="block text-xs font-bold text-[#06142F] dark:text-white">
                         {lang === 'bn'
                           ? `মোবাইল নম্বর (${selectedCountryInfo.nameBn} ${selectedCountryInfo.dialCode})`
                           : `Mobile Number (${selectedCountryInfo.nameEn} ${selectedCountryInfo.dialCode})`}
                       </label>
-                      <div className="flex items-center rounded-xl bg-slate-50 dark:bg-[#06142F] border border-[#CBD5E1] dark:border-[#263752] focus-within:border-[#FF9000] transition-colors overflow-hidden">
+                      <div className="flex items-center rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] focus-within:border-[#FF9000] transition-colors overflow-hidden">
                         <select
                           aria-label="Country dial code"
                           value={phoneCountryCode}
                           onChange={(e) => setPhoneCountryCode(e.target.value)}
-                          className="px-2.5 py-2.5 bg-slate-100 dark:bg-[#0B1933] text-slate-900 dark:text-white text-xs font-mono-num font-bold border-r border-[#CBD5E1] dark:border-[#263752] focus:outline-none max-w-[115px] shrink-0"
+                          className="px-2.5 py-2.5 bg-[#F5F8FD] dark:bg-[#0B1933] text-[#06142F] dark:text-white text-xs font-mono-num font-bold border-r border-[#D5E0F2] dark:border-[#263752] focus:outline-none max-w-[115px] shrink-0"
                         >
                           {GLOBAL_COUNTRIES.map((c) => (
                             <option key={c.code} value={c.code}>
@@ -973,7 +1195,7 @@ export function AuthModal({
                           value={phoneInput}
                           onChange={(e) => setPhoneInput(e.target.value)}
                           placeholder={selectedCountryInfo.code === 'BD' ? '017XXXXXXXX' : 'Phone number'}
-                          className="w-full px-3 py-2.5 bg-transparent text-sm font-mono-num text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"
+                          className="w-full px-3 py-2.5 bg-transparent text-sm font-mono-num text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70 focus:outline-none"
                         />
                       </div>
                       {phoneInput.trim() && (
@@ -996,7 +1218,7 @@ export function AuthModal({
                     </div>
                   ) : (
                     <div className="space-y-1">
-                      <label className="block text-xs font-bold text-slate-900 dark:text-slate-200">
+                      <label className="block text-xs font-bold text-[#06142F] dark:text-white">
                         {lang === 'bn' ? 'ইমেইল ঠিকানা (Gmail বা যেকোনো বৈধ ইমেইল)' : 'Email Address'}
                       </label>
                       <div className="relative">
@@ -1008,7 +1230,7 @@ export function AuthModal({
                           value={emailInput}
                           onChange={(e) => setEmailInput(e.target.value)}
                           placeholder="name@gmail.com"
-                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#06142F] border border-[#CBD5E1] dark:border-[#263752] focus:border-[#FF9000] text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none transition-colors"
+                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] focus:border-[#FF9000] text-sm text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70 focus:outline-none transition-colors"
                         />
                       </div>
                       {emailInput.trim() && (
@@ -1028,7 +1250,7 @@ export function AuthModal({
                   )}
 
                   <div className="space-y-1">
-                    <label className="block text-xs font-bold text-slate-900 dark:text-slate-200">
+                    <label className="block text-xs font-bold text-[#06142F] dark:text-white">
                       {authMethod === 'email'
                         ? lang === 'bn'
                           ? 'পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর বা অক্ষর+সংখ্যা ৬+)'
@@ -1038,7 +1260,7 @@ export function AuthModal({
                           : 'Password (min 6 characters)'}
                     </label>
                     <div className="relative">
-                      <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <Lock className="w-4 h-4 text-[#52627A] dark:text-[#AAB4C5] absolute left-3.5 top-1/2 -translate-y-1/2" />
                       <input
                         type={showPassword ? 'text' : 'password'}
                         required
@@ -1047,13 +1269,13 @@ export function AuthModal({
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder={lang === 'bn' ? 'শক্তিশালী পাসওয়ার্ড দিন' : 'Create a password'}
-                        className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-[#06142F] border border-[#CBD5E1] dark:border-[#263752] focus:border-[#FF9000] text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none transition-colors"
+                        className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] focus:border-[#FF9000] text-sm text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70 focus:outline-none transition-colors"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword((v) => !v)}
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#52627A] dark:text-[#AAB4C5] hover:text-[#06142F] dark:hover:text-white cursor-pointer"
                       >
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -1065,25 +1287,25 @@ export function AuthModal({
                             <div
                               key={idx}
                               className={`h-1 rounded-full transition-colors ${
-                                idx <= strength.score ? strength.color : 'bg-slate-200 dark:bg-slate-700'
+                                idx <= strength.score ? strength.color : 'bg-[#D5E0F2] dark:bg-[#263752]'
                               }`}
                             />
                           ))}
                         </div>
-                        <p className="text-[11px] text-slate-500 dark:text-[#AAB4C5] font-semibold">
+                        <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] font-semibold">
                           {lang === 'bn' ? 'পাসওয়ার্ডের শক্তি:' : 'Password strength:'}{' '}
-                          <span className="text-slate-900 dark:text-white">{strength.label}</span>
+                          <span className="text-[#06142F] dark:text-white">{strength.label}</span>
                         </p>
                       </div>
                     )}
                   </div>
 
                   <div className="space-y-1">
-                    <label className="block text-xs font-bold text-slate-900 dark:text-slate-200">
+                    <label className="block text-xs font-bold text-[#06142F] dark:text-white">
                       {lang === 'bn' ? 'পাসওয়ার্ড নিশ্চিত করুন' : 'Confirm Password'}
                     </label>
                     <div className="relative">
-                      <ShieldCheck className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <ShieldCheck className="w-4 h-4 text-[#52627A] dark:text-[#AAB4C5] absolute left-3.5 top-1/2 -translate-y-1/2" />
                       <input
                         type={showConfirmPassword ? 'text' : 'password'}
                         required
@@ -1092,13 +1314,13 @@ export function AuthModal({
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         placeholder={lang === 'bn' ? 'পুনরায় পাসওয়ার্ড লিখুন' : 'Re-enter your password'}
-                        className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-[#06142F] border border-[#CBD5E1] dark:border-[#263752] focus:border-[#FF9000] text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none transition-colors"
+                        className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] focus:border-[#FF9000] text-sm text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70 focus:outline-none transition-colors"
                       />
                       <button
                         type="button"
                         onClick={() => setShowConfirmPassword((v) => !v)}
                         aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#52627A] dark:text-[#AAB4C5] hover:text-[#06142F] dark:hover:text-white cursor-pointer"
                       >
                         {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -1121,7 +1343,7 @@ export function AuthModal({
                   </div>
 
                   <div className="space-y-1">
-                    <label className="block text-xs font-bold text-slate-900 dark:text-slate-200 flex items-center gap-1">
+                    <label className="block text-xs font-bold text-[#06142F] dark:text-white flex items-center gap-1">
                       <Gift className="w-3.5 h-3.5 text-[#FF9000]" />
                       <span>{lang === 'bn' ? 'রেফারেল কোড (ঐচ্ছিক)' : 'Referral Code (Optional)'}</span>
                     </label>
@@ -1130,7 +1352,7 @@ export function AuthModal({
                       value={referralCode}
                       onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
                       placeholder={lang === 'bn' ? 'থাকলে কোড দিন (যেমন: DHXXXXXX)' : 'Optional code (e.g. DHXXXXXX)'}
-                      className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#06142F] border border-[#CBD5E1] dark:border-[#263752] focus:border-[#FF9000] text-xs font-mono-num uppercase text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none transition-colors"
+                      className="w-full px-3.5 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] focus:border-[#FF9000] text-xs font-mono-num uppercase text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70 focus:outline-none transition-colors"
                     />
                   </div>
 
@@ -1151,7 +1373,7 @@ export function AuthModal({
                     </span>
                   </button>
 
-                  <p className="text-center text-xs text-slate-500 dark:text-[#AAB4C5]">
+                  <p className="text-center text-xs text-[#52627A] dark:text-[#AAB4C5]">
                     {lang === 'bn' ? 'ইতিমধ্যে অ্যাকাউন্ট আছে?' : 'Already have an account?'}{' '}
                     <button
                       type="button"
@@ -1169,15 +1391,15 @@ export function AuthModal({
                 <form onSubmit={handleResetSubmit} className="space-y-3.5">
                   {authMethod === 'phone' ? (
                     <div className="space-y-1">
-                      <label className="block text-xs font-bold text-slate-900 dark:text-slate-200">
+                      <label className="block text-xs font-bold text-[#06142F] dark:text-white">
                         {lang === 'bn' ? 'নিবন্ধিত মোবাইল নম্বর' : 'Registered Mobile Number'}
                       </label>
-                      <div className="flex items-center rounded-xl bg-slate-50 dark:bg-[#06142F] border border-[#CBD5E1] dark:border-[#263752] focus-within:border-[#FF9000] overflow-hidden">
+                      <div className="flex items-center rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] focus-within:border-[#FF9000] overflow-hidden">
                         <select
                           aria-label="Country dial code"
                           value={phoneCountryCode}
                           onChange={(e) => setPhoneCountryCode(e.target.value)}
-                          className="px-2.5 py-2.5 bg-slate-100 dark:bg-[#0B1933] text-slate-900 dark:text-white text-xs font-mono-num font-bold border-r border-[#CBD5E1] dark:border-[#263752] focus:outline-none max-w-[115px] shrink-0"
+                          className="px-2.5 py-2.5 bg-[#F5F8FD] dark:bg-[#0B1933] text-[#06142F] dark:text-white text-xs font-mono-num font-bold border-r border-[#D5E0F2] dark:border-[#263752] focus:outline-none max-w-[115px] shrink-0"
                         >
                           {GLOBAL_COUNTRIES.map((c) => (
                             <option key={c.code} value={c.code}>
@@ -1191,13 +1413,13 @@ export function AuthModal({
                           value={phoneInput}
                           onChange={(e) => setPhoneInput(e.target.value)}
                           placeholder={selectedCountryInfo.code === 'BD' ? '017XXXXXXXX' : 'Phone number'}
-                          className="w-full px-3 py-2.5 bg-transparent text-sm font-mono-num text-slate-900 dark:text-white focus:outline-none"
+                          className="w-full px-3 py-2.5 bg-transparent text-sm font-mono-num text-[#06142F] dark:text-white focus:outline-none"
                         />
                       </div>
                     </div>
                   ) : (
                     <div className="space-y-1">
-                      <label className="block text-xs font-bold text-slate-900 dark:text-slate-200">
+                      <label className="block text-xs font-bold text-[#06142F] dark:text-white">
                         {lang === 'bn' ? 'নিবন্ধিত ইমেইল ঠিকানা' : 'Registered Email Address'}
                       </label>
                       <div className="relative">
@@ -1208,14 +1430,14 @@ export function AuthModal({
                           value={emailInput}
                           onChange={(e) => setEmailInput(e.target.value)}
                           placeholder="name@gmail.com"
-                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#06142F] border border-[#CBD5E1] dark:border-[#263752] focus:border-[#FF9000] text-sm text-slate-900 dark:text-white focus:outline-none"
+                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] focus:border-[#FF9000] text-sm text-[#06142F] dark:text-white focus:outline-none"
                         />
                       </div>
                     </div>
                   )}
 
                   <div className="space-y-1">
-                    <label className="block text-xs font-bold text-slate-900 dark:text-slate-200">
+                    <label className="block text-xs font-bold text-[#06142F] dark:text-white">
                       {lang === 'bn' ? 'ব্যাকআপ রিকভারি কোড' : 'Backup Recovery Code'}
                     </label>
                     <div className="relative">
@@ -1226,17 +1448,17 @@ export function AuthModal({
                         value={recoveryCodeInput}
                         onChange={(e) => setRecoveryCodeInput(e.target.value.toUpperCase())}
                         placeholder="DH-XXXX-XXXX"
-                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#06142F] border border-[#CBD5E1] dark:border-[#263752] focus:border-[#FF9000] text-sm font-mono-num uppercase text-slate-900 dark:text-white focus:outline-none"
+                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] focus:border-[#FF9000] text-sm font-mono-num uppercase text-[#06142F] dark:text-white focus:outline-none"
                       />
                     </div>
                   </div>
 
                   <div className="space-y-1">
-                    <label className="block text-xs font-bold text-slate-900 dark:text-slate-200">
+                    <label className="block text-xs font-bold text-[#06142F] dark:text-white">
                       {lang === 'bn' ? 'নতুন পাসওয়ার্ড' : 'New Password'}
                     </label>
                     <div className="relative">
-                      <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <Lock className="w-4 h-4 text-[#52627A] dark:text-[#AAB4C5] absolute left-3.5 top-1/2 -translate-y-1/2" />
                       <input
                         type={showPassword ? 'text' : 'password'}
                         required
@@ -1244,12 +1466,12 @@ export function AuthModal({
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder={lang === 'bn' ? 'কমপক্ষে ৬ অক্ষরের নতুন পাসওয়ার্ড' : 'New password (min 6 chars)'}
-                        className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-[#06142F] border border-[#CBD5E1] dark:border-[#263752] focus:border-[#FF9000] text-sm text-slate-900 dark:text-white focus:outline-none"
+                        className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] focus:border-[#FF9000] text-sm text-[#06142F] dark:text-white focus:outline-none"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword((v) => !v)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#52627A] dark:text-[#AAB4C5] hover:text-[#06142F] dark:hover:text-white cursor-pointer"
                       >
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -1257,11 +1479,11 @@ export function AuthModal({
                   </div>
 
                   <div className="space-y-1">
-                    <label className="block text-xs font-bold text-slate-900 dark:text-slate-200">
+                    <label className="block text-xs font-bold text-[#06142F] dark:text-white">
                       {lang === 'bn' ? 'নতুন পাসওয়ার্ড নিশ্চিত করুন' : 'Confirm New Password'}
                     </label>
                     <div className="relative">
-                      <ShieldCheck className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <ShieldCheck className="w-4 h-4 text-[#52627A] dark:text-[#AAB4C5] absolute left-3.5 top-1/2 -translate-y-1/2" />
                       <input
                         type={showConfirmPassword ? 'text' : 'password'}
                         required
@@ -1269,12 +1491,12 @@ export function AuthModal({
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         placeholder={lang === 'bn' ? 'পুনরায় নতুন পাসওয়ার্ড লিখুন' : 'Re-enter new password'}
-                        className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-[#06142F] border border-[#CBD5E1] dark:border-[#263752] focus:border-[#FF9000] text-sm text-slate-900 dark:text-white focus:outline-none"
+                        className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] focus:border-[#FF9000] text-sm text-[#06142F] dark:text-white focus:outline-none"
                       />
                       <button
                         type="button"
                         onClick={() => setShowConfirmPassword((v) => !v)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#52627A] dark:text-[#AAB4C5] hover:text-[#06142F] dark:hover:text-white cursor-pointer"
                       >
                         {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -1298,8 +1520,8 @@ export function AuthModal({
                     </span>
                   </button>
 
-                  <div className="p-3 rounded-2xl bg-slate-50 dark:bg-[#0B1933] border border-[#CBD5E1] dark:border-[#263752] text-[11px] text-slate-500 dark:text-[#AAB4C5] space-y-1.5">
-                    <p className="font-bold text-slate-900 dark:text-white">
+                  <div className="p-3 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[11px] text-[#52627A] dark:text-[#AAB4C5] space-y-1.5">
+                    <p className="font-bold text-[#06142F] dark:text-white">
                       {lang === 'bn' ? 'রিকভারি কোড হারিয়ে ফেলেছেন?' : 'Lost your recovery code?'}
                     </p>
                     <p>
@@ -1312,7 +1534,7 @@ export function AuthModal({
                         href={supportTelegramUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#192943] border border-[#CBD5E1] dark:border-[#263752] text-[#FF9000] font-bold hover:underline"
+                        className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#FF9000] font-bold hover:underline"
                       >
                         Telegram Support
                       </a>
@@ -1320,7 +1542,7 @@ export function AuthModal({
                         href={supportWhatsappUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#192943] border border-[#CBD5E1] dark:border-[#263752] text-emerald-600 dark:text-emerald-400 font-bold hover:underline"
+                        className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-emerald-600 dark:text-emerald-400 font-bold hover:underline"
                       >
                         WhatsApp Support
                       </a>
@@ -1330,7 +1552,7 @@ export function AuthModal({
               )}
 
               {/* Footer Security Note */}
-              <div className="pt-2 border-t border-[#CBD5E1] dark:border-[#263752] flex items-center justify-center gap-1.5 text-[11px] text-slate-500 dark:text-[#AAB4C5]">
+              <div className="pt-2 border-t border-[#D5E0F2] dark:border-[#263752] flex items-center justify-center gap-1.5 text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                 <span>
                   {lang === 'bn'

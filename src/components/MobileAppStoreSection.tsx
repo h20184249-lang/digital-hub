@@ -803,7 +803,7 @@ export function MobileAppStoreSection({
               className={`min-h-[34px] px-3 py-1.5 rounded-xl text-[11px] font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 active
                   ? 'bg-[#06142F] dark:bg-[#FF9000] text-white shadow-xs'
-                  : 'bg-[#F8FAFF] dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#475569] dark:text-[#AAB4C5] hover:border-[#FF9000]'
+                  : 'bg-[#F5F8FD] dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#52627A] dark:text-[#AAB4C5] hover:border-[#FF9000]'
               }`}
             >
               <Icon className={`w-3.5 h-3.5 ${df.id === 'favorites' && active ? 'fill-current' : ''}`} />
@@ -1066,7 +1066,7 @@ export function MobileAppStoreSection({
                       <button
                         type="button"
                         onClick={() => openDetails(app, '1_device')}
-                        className="min-h-[40px] px-3 py-2 rounded-xl bg-[#F3F6FF] dark:bg-[#0B1933] hover:bg-[#E7EEFC] dark:hover:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white text-xs font-bold whitespace-nowrap transition-colors cursor-pointer"
+                        className="min-h-[40px] px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] hover:bg-[#D5E0F2]/50 dark:hover:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white text-xs font-bold whitespace-nowrap transition-colors cursor-pointer"
                       >
                         {lang === 'bn' ? 'বিস্তারিত' : 'Details'}
                       </button>
@@ -1162,7 +1162,7 @@ export function MobileAppStoreSection({
                 type="button"
                 onClick={() => setDetailsApp(null)}
                 aria-label="Close modal"
-                className="p-2 rounded-xl bg-[#F3F6FF] dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5] hover:text-[#06142F] dark:hover:text-white cursor-pointer"
+                className="p-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5] hover:text-[#06142F] dark:hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1202,7 +1202,7 @@ export function MobileAppStoreSection({
               </div>
 
               {/* Version, Size, Downloads, Ratings & Favorite Strip */}
-              <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-[#F8FAFF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs">
                 <div className="flex flex-wrap items-center gap-3 font-mono-num">
                   {detailsApp.version && (
                     <span className="font-bold text-[#06142F] dark:text-white">v{detailsApp.version}</span>
@@ -1352,7 +1352,7 @@ export function MobileAppStoreSection({
                         className={`p-3.5 rounded-2xl border text-left transition-all flex items-center justify-between gap-3 cursor-pointer ${
                           selected
                             ? 'border-[#FF9000] bg-[#FFF7EE] dark:bg-[#FF9000]/15 ring-2 ring-[#FF9000]/20'
-                            : 'border-[#D5E0F2] dark:border-[#263752] bg-[#F8FAFF] dark:bg-[#0B1933] hover:border-[#FF9000]/50'
+                            : 'border-[#D5E0F2] dark:border-[#263752] bg-[#F5F8FD] dark:bg-[#0B1933] hover:border-[#FF9000]/50'
                         }`}
                       >
                         <div>
@@ -1385,7 +1385,7 @@ export function MobileAppStoreSection({
                   <span>{lang === 'bn' ? 'রেটিং ও ইউজার রিভিউ' : 'Ratings & User Reviews'}</span>
                 </p>
 
-                <form onSubmit={handleSubmitAppReview} className="p-3.5 rounded-2xl bg-[#F8FAFF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] space-y-2.5 text-xs">
+                <form onSubmit={handleSubmitAppReview} className="p-3.5 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] space-y-2.5 text-xs">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-[#06142F] dark:text-white">
                       {lang === 'bn' ? 'আপনার রেটিং দিন:' : 'Rate this app:'}
@@ -1396,7 +1396,7 @@ export function MobileAppStoreSection({
                           key={star}
                           type="button"
                           onClick={() => setReviewRating(star)}
-                          className={`p-1 cursor-pointer ${star <= reviewRating ? 'text-[#FF9000]' : 'text-slate-300 dark:text-[#263752]'}`}
+                          className={`p-1 cursor-pointer ${star <= reviewRating ? 'text-[#FF9000]' : 'text-[#D5E0F2] dark:text-[#263752]'}`}
                         >
                           <Star className="w-4 h-4 fill-current" />
                         </button>
@@ -1439,7 +1439,7 @@ export function MobileAppStoreSection({
                       {appReviews.slice(0, 6).map((rev) => (
                         <div
                           key={rev.id}
-                          className="p-3 rounded-2xl bg-[#F8FAFF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] space-y-1 text-xs"
+                          className="p-3 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] space-y-1 text-xs"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-bold text-[#06142F] dark:text-white">{rev.authorName}</span>
@@ -1458,7 +1458,7 @@ export function MobileAppStoreSection({
             </div>
 
             {/* Modal Footer */}
-            <div className="px-5 py-4 border-t border-[#D5E0F2] dark:border-[#263752] bg-[#F8FAFF] dark:bg-[#0B1933] flex items-center justify-between gap-3">
+            <div className="px-5 py-4 border-t border-[#D5E0F2] dark:border-[#263752] bg-[#F5F8FD] dark:bg-[#0B1933] flex items-center justify-between gap-3">
               <div>
                 <span className="block text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
                   {lang === 'bn' ? activeDetailsPlan.labelBn : activeDetailsPlan.labelEn}
@@ -1663,7 +1663,7 @@ export function MobileAppStoreSection({
                     <button
                       type="button"
                       onClick={() => setOrderApp(null)}
-                      className="min-h-[42px] px-5 py-2.5 rounded-xl bg-[#F3F6FF] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white text-xs sm:text-sm font-bold cursor-pointer"
+                      className="min-h-[42px] px-5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white text-xs sm:text-sm font-bold cursor-pointer"
                     >
                       {lang === 'bn' ? 'বন্ধ করুন' : 'Close'}
                     </button>
@@ -1688,7 +1688,7 @@ export function MobileAppStoreSection({
                             className={`p-3.5 rounded-2xl border text-left transition-all flex items-center justify-between gap-2 cursor-pointer ${
                               isSelected
                                 ? 'border-[#FF9000] bg-[#FFF7EE] dark:bg-[#FF9000]/15 ring-2 ring-[#FF9000]/20'
-                                : 'border-[#D5E0F2] dark:border-[#263752] bg-[#F8FAFF] dark:bg-[#0B1933] hover:border-[#FF9000]/50'
+                                : 'border-[#D5E0F2] dark:border-[#263752] bg-[#F5F8FD] dark:bg-[#0B1933] hover:border-[#FF9000]/50'
                             }`}
                           >
                             <div>
@@ -1723,7 +1723,7 @@ export function MobileAppStoreSection({
                           <button
                             type="button"
                             onClick={() => setOrderQty((q) => Math.max(1, q - 1))}
-                            className="w-7 h-7 rounded-lg bg-[#F3F6FF] dark:bg-[#0B1933] font-bold text-[#06142F] dark:text-white cursor-pointer"
+                            className="w-7 h-7 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] font-bold text-[#06142F] dark:text-white cursor-pointer"
                           >
                             -
                           </button>
@@ -1733,7 +1733,7 @@ export function MobileAppStoreSection({
                           <button
                             type="button"
                             onClick={() => setOrderQty((q) => Math.min(10, q + 1))}
-                            className="w-7 h-7 rounded-lg bg-[#F3F6FF] dark:bg-[#0B1933] font-bold text-[#06142F] dark:text-white cursor-pointer"
+                            className="w-7 h-7 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] font-bold text-[#06142F] dark:text-white cursor-pointer"
                           >
                             +
                           </button>

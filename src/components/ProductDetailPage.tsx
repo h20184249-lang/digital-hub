@@ -381,11 +381,11 @@ export function ProductDetailPage({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-[#AAB4C5] flex-wrap">
+        <div className="flex items-center gap-2 text-xs text-[#52627A] dark:text-[#AAB4C5] flex-wrap">
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-[#192943] border border-slate-200 dark:border-[#263752] text-slate-900 dark:text-slate-100 font-bold hover:border-[#FF9000] transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white font-bold hover:border-[#FF9000] transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5 text-[#FF9000]" />
             <span>{t(lang, 'backToStore')}</span>
@@ -403,7 +403,7 @@ export function ProductDetailPage({
             </>
           )}
           <span>/</span>
-          <span className="font-bold text-slate-900 dark:text-slate-100 truncate max-w-[260px]">
+          <span className="font-bold text-[#06142F] dark:text-white truncate max-w-[260px]">
             {lang === 'bn' ? product.titleBn : product.titleEn}
           </span>
         </div>
@@ -411,7 +411,7 @@ export function ProductDetailPage({
         <button
           type="button"
           onClick={handleShareLink}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-[#192943] border border-slate-200 dark:border-[#263752] text-xs font-bold text-slate-900 dark:text-slate-100 hover:border-[#FF9000]"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold text-[#06142F] dark:text-white hover:border-[#FF9000]"
         >
           {copiedShare ? (
             <Check className="w-3.5 h-3.5 text-emerald-500" />
@@ -431,7 +431,7 @@ export function ProductDetailPage({
         </div>
       )}
 
-      <div className="relative h-40 sm:h-52 lg:h-60 rounded-2xl overflow-hidden border border-slate-200 dark:border-[#263752] shadow-sm group bg-[#192943]">
+      <div className="relative h-40 sm:h-52 lg:h-60 rounded-2xl overflow-hidden border border-[#D5E0F2] dark:border-[#263752] shadow-sm group bg-[#192943]">
         <ProductVisualArtwork product={product} lang={lang} variant="banner" />
         <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 flex flex-wrap items-center justify-end gap-2">
           <span className="px-2.5 py-1 rounded-xl bg-black/60 backdrop-blur-xs border border-white/15 text-white text-[11px] font-bold flex items-center gap-1">
@@ -458,7 +458,7 @@ export function ProductDetailPage({
 
       <div className="dh-card rounded-2xl p-4 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
         <div className="lg:col-span-5 space-y-4">
-          <div className="relative aspect-[16/11] rounded-2xl overflow-hidden border border-slate-200 dark:border-[#263752] shadow-sm group">
+          <div className="relative aspect-[16/11] rounded-2xl overflow-hidden border border-[#D5E0F2] dark:border-[#263752] shadow-sm group">
             <ProductVisualArtwork product={product} lang={lang} variant="hero" />
             {!isProductOutOfStock && discountPct > 0 ? (
               <span className="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-extrabold font-mono-num shadow-sm">
@@ -467,7 +467,7 @@ export function ProductDetailPage({
             ) : null}
           </div>
 
-          <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#0B1933] border border-slate-200 dark:border-[#263752] flex items-center justify-between gap-3">
+          <div className="p-4 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <ServiceBrandLogo
                 brandKey={product.brandKey}
@@ -478,7 +478,7 @@ export function ProductDetailPage({
                 <p className="text-[11px] font-bold text-[#FF9000] uppercase tracking-wide">
                   {t(lang, 'officialBrandAsset')}
                 </p>
-                <p className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100 truncate">
+                <p className="text-xs sm:text-sm font-extrabold text-[#06142F] dark:text-white truncate">
                   {brandMeta?.label ||
                     (lang === 'bn'
                       ? product.subcategoryBn || 'DIGITAL HUB'
@@ -487,18 +487,18 @@ export function ProductDetailPage({
               </div>
             </div>
             <div className="text-right shrink-0">
-              <p className="text-[10px] font-bold text-slate-500 dark:text-[#AAB4C5] uppercase">
+              <p className="text-[10px] font-bold text-[#52627A] dark:text-[#AAB4C5] uppercase">
                 {t(lang, 'deliveryLabel')}
               </p>
-              <p className="text-xs font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-1 justify-end">
+              <p className="text-xs font-extrabold text-[#06142F] dark:text-white flex items-center gap-1 justify-end">
                 <Clock className="w-3.5 h-3.5 text-[#FF9000]" />
                 {lang === 'bn' ? product.deliveryDurationBn : product.deliveryDurationEn}
               </p>
             </div>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-white dark:bg-[#06142F] border border-slate-200 dark:border-[#263752] flex items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-slate-100">
+          <div className="p-3.5 rounded-xl bg-white dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2 font-bold text-[#06142F] dark:text-white">
               <PackageCheck className="w-4 h-4 text-[#FF9000]" />
               <span>{t(lang, 'stockAvailable')}</span>
             </div>
@@ -521,8 +521,8 @@ export function ProductDetailPage({
             </div>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-white dark:bg-[#06142F] border border-slate-200 dark:border-[#263752] flex items-center justify-between gap-2">
-            <span className="text-[11px] font-bold text-slate-500 dark:text-[#AAB4C5]">
+          <div className="p-3.5 rounded-xl bg-white dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold text-[#52627A] dark:text-[#AAB4C5]">
               {countryInfo.flag} {lang === 'bn' ? 'স্বীকৃত পেমেন্ট:' : 'Accepted:'}
             </span>
             <div className="flex items-center gap-2 flex-wrap justify-end">
@@ -552,11 +552,11 @@ export function ProductDetailPage({
               )}
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 leading-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#06142F] dark:text-white leading-tight">
               {lang === 'bn' ? product.titleBn : product.titleEn}
             </h1>
 
-            <p className="text-sm text-slate-600 dark:text-[#AAB4C5] leading-relaxed">
+            <p className="text-sm text-[#52627A] dark:text-[#AAB4C5] leading-relaxed">
               {lang === 'bn' ? product.descriptionBn : product.descriptionEn}
             </p>
 
@@ -565,7 +565,7 @@ export function ProductDetailPage({
                 {unitPricing.formattedPrice}
               </span>
               {unitPricing.formattedOriginalPrice && (
-                <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#0B1933] border border-slate-200 dark:border-[#263752] text-xs font-mono-num text-slate-500 dark:text-[#AAB4C5] line-through">
+                <span className="px-2 py-0.5 rounded-md bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs font-mono-num text-[#52627A] dark:text-[#AAB4C5] line-through">
                   {unitPricing.formattedOriginalPrice}
                 </span>
               )}
@@ -575,19 +575,19 @@ export function ProductDetailPage({
                 </span>
               )}
               {activePackage && (
-                <span className="px-2.5 py-1 rounded-lg bg-[#FFF7EE] dark:bg-[#0B1933] border border-[#FF9000]/35 dark:border-[#263752] text-slate-900 dark:text-slate-100 text-xs font-bold">
+                <span className="px-2.5 py-1 rounded-lg bg-[#FFF7EE] dark:bg-[#0B1933] border border-[#FF9000]/35 dark:border-[#263752] text-[#06142F] dark:text-white text-xs font-bold">
                   {lang === 'bn' ? activePackage.nameBn : activePackage.nameEn}
                 </span>
               )}
             </div>
 
             {(product.durationLabelBn || product.durationLabelEn || product.validityBn || product.validityEn) && (
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#0B1933] border border-slate-200 dark:border-[#263752] flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+              <div className="p-3 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-bold text-[#06142F] dark:text-white flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 text-[#FF9000]" />
                   {t(lang, 'validityLabel')}
                 </span>
-                <span className="font-semibold text-slate-800 dark:text-slate-200">
+                <span className="font-semibold text-[#06142F] dark:text-white">
                   {lang === 'bn'
                     ? product.durationLabelBn || product.validityBn || product.durationLabelEn || product.validityEn
                     : product.durationLabelEn || product.validityEn || product.durationLabelBn || product.validityBn}
@@ -597,11 +597,11 @@ export function ProductDetailPage({
 
             <div className="space-y-2.5 pt-2">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-xs font-extrabold text-slate-900 dark:text-slate-100 uppercase tracking-wide">
+                <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#06142F] dark:text-white uppercase tracking-wide">
                   <Layers className="w-4 h-4 text-[#FF9000]" />
                   <span>{t(lang, 'selectPackage')}</span>
                 </div>
-                <span className="text-[11px] font-bold text-slate-500 dark:text-[#AAB4C5] font-mono-num">
+                <span className="text-[11px] font-bold text-[#52627A] dark:text-[#AAB4C5] font-mono-num">
                   {packages.length} {t(lang, 'packagesAvailable')}
                 </span>
               </div>
@@ -627,7 +627,7 @@ export function ProductDetailPage({
                           ? 'border-red-200 dark:border-red-900/40 bg-red-50/40 dark:bg-red-950/20 opacity-65 cursor-not-allowed'
                           : isSel
                             ? 'border-[#FF9000] bg-[#FFF7EE]/70 dark:bg-[#0B1933] ring-1 ring-[#FF9000]/40'
-                            : 'border-slate-200 dark:border-[#263752] bg-slate-50 dark:bg-[#06142F] hover:border-[#FF9000]/60'
+                            : 'border-[#D5E0F2] dark:border-[#263752] bg-[#F5F8FD] dark:bg-[#06142F] hover:border-[#FF9000]/60'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-1 mb-1 min-h-[18px]">
@@ -647,22 +647,22 @@ export function ProductDetailPage({
                           <span />
                         )}
                       </div>
-                      <p className="text-xs font-bold text-slate-900 dark:text-slate-100 leading-snug">
+                      <p className="text-xs font-bold text-[#06142F] dark:text-white leading-snug">
                         {lang === 'bn' ? pkg.nameBn : pkg.nameEn}
                       </p>
                       {pkgDuration && (
-                        <p className="text-[10px] text-slate-500 dark:text-[#AAB4C5] mt-0.5 truncate">{pkgDuration}</p>
+                        <p className="text-[10px] text-[#52627A] dark:text-[#AAB4C5] mt-0.5 truncate">{pkgDuration}</p>
                       )}
                       <div className="flex items-baseline gap-1.5 mt-1">
                         <span
                           className={`text-sm font-extrabold font-mono-num ${
-                            pkgOut ? 'text-slate-400' : 'text-[#FF9000] dark:text-[#FFAA24]'
+                            pkgOut ? 'text-[#AAB4C5]' : 'text-[#FF9000] dark:text-[#FFAA24]'
                           }`}
                         >
                           {pkgPrice.formattedPrice}
                         </span>
                         {pkgPrice.formattedOriginalPrice && (
-                          <span className="text-[10px] font-mono-num text-slate-500 dark:text-[#AAB4C5] line-through">
+                          <span className="text-[10px] font-mono-num text-[#52627A] dark:text-[#AAB4C5] line-through">
                             {pkgPrice.formattedOriginalPrice}
                           </span>
                         )}
@@ -673,19 +673,19 @@ export function ProductDetailPage({
               </div>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B1933] border border-slate-200 dark:border-[#263752] space-y-1.5 text-xs">
+            <div className="p-3.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] space-y-1.5 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-bold text-slate-900 dark:text-slate-100">{t(lang, 'priceBreakdownLabel')}</span>
+                <span className="font-bold text-[#06142F] dark:text-white">{t(lang, 'priceBreakdownLabel')}</span>
                 {savingsDisplayFormatted && (
                   <span className="text-[11px] font-mono-num text-emerald-500 font-bold">
                     {lang === 'bn' ? `সাশ্রয়: ${savingsDisplayFormatted}` : `You save ${savingsDisplayFormatted}`}
                   </span>
                 )}
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200 dark:border-[#263752]">
-                <span className="font-semibold text-slate-600 dark:text-[#AAB4C5]">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#D5E0F2] dark:border-[#263752]">
+                <span className="font-semibold text-[#52627A] dark:text-[#AAB4C5]">
                   {t(lang, 'totalPayable')}:{' '}
-                  <span className="font-mono-num text-slate-900 dark:text-slate-100 font-bold">
+                  <span className="font-mono-num text-[#06142F] dark:text-white font-bold">
                     {unitPricing.formattedPrice} × {quantity}
                   </span>
                 </span>
@@ -702,12 +702,12 @@ export function ProductDetailPage({
               product.instructionsEn) && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
                 {(Boolean(product.features?.length) || product.benefitsBn || product.benefitsEn) && (
-                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B1933] border border-slate-200 dark:border-[#263752]">
-                    <p className="font-bold text-slate-900 dark:text-slate-100 mb-1.5">
+                  <div className="p-3.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752]">
+                    <p className="font-bold text-[#06142F] dark:text-white mb-1.5">
                       {lang === 'bn' ? 'প্যাকেজ ফিচার ও সুবিধাসমূহ' : 'Package Features & Benefits'}
                     </p>
                     {product.features && product.features.length > 0 ? (
-                      <ul className="space-y-1 text-slate-600 dark:text-slate-300">
+                      <ul className="space-y-1 text-[#52627A] dark:text-[#AAB4C5]">
                         {product.features.map((feat, i) => (
                           <li key={i} className="flex items-start gap-1.5 leading-snug">
                             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
@@ -716,18 +716,18 @@ export function ProductDetailPage({
                         ))}
                       </ul>
                     ) : (
-                      <p className="text-slate-600 dark:text-[#AAB4C5]">
+                      <p className="text-[#52627A] dark:text-[#AAB4C5]">
                         {lang === 'bn' ? product.benefitsBn : product.benefitsEn}
                       </p>
                     )}
                   </div>
                 )}
                 {(product.instructionsBn || product.instructionsEn) && (
-                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B1933] border border-slate-200 dark:border-[#263752]">
-                    <p className="font-bold text-slate-900 dark:text-slate-100 mb-1">
+                  <div className="p-3.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752]">
+                    <p className="font-bold text-[#06142F] dark:text-white mb-1">
                       {lang === 'bn' ? 'ডেলিভারি নির্দেশনা' : 'Delivery Instructions'}
                     </p>
-                    <p className="text-slate-600 dark:text-[#AAB4C5]">
+                    <p className="text-[#52627A] dark:text-[#AAB4C5]">
                       {lang === 'bn' ? product.instructionsBn : product.instructionsEn}
                     </p>
                   </div>
@@ -735,9 +735,9 @@ export function ProductDetailPage({
               </div>
             )}
 
-            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B1933] border border-slate-200 dark:border-[#263752] space-y-1.5 text-xs">
+            <div className="p-3.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] space-y-1.5 text-xs">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-extrabold text-slate-900 dark:text-slate-100">
+                <span className="font-extrabold text-[#06142F] dark:text-white">
                   {lang === 'bn' ? 'অর্ডারের জন্য প্রয়োজনীয় তথ্য' : 'Required Account Information'}
                 </span>
                 <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-500">
@@ -745,7 +745,7 @@ export function ProductDetailPage({
                   {lang === 'bn' ? 'পাসওয়ার্ড লাগবে না' : 'Zero Password Required'}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-600 dark:text-[#AAB4C5] leading-relaxed">
+              <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] leading-relaxed">
                 {formType === 'freefire'
                   ? lang === 'bn'
                     ? 'প্লেয়ার UID নম্বর এবং গেম সার্ভার (BD / Indonesia / Singapore)। শুধু Buy Now বাটনে ক্লিক করে লিখুন।'
@@ -777,19 +777,19 @@ export function ProductDetailPage({
             </div>
           </div>
 
-          <div className="pt-3 border-t border-slate-200 dark:border-[#263752] flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2 bg-slate-100 dark:bg-[#0B1933] px-3 py-2 rounded-xl border border-slate-200 dark:border-[#263752]">
-              <span className="text-[11px] font-bold text-slate-600 dark:text-[#AAB4C5] mr-1">
+          <div className="pt-3 border-t border-[#D5E0F2] dark:border-[#263752] flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-2 bg-[#F5F8FD] dark:bg-[#0B1933] px-3 py-2 rounded-xl border border-[#D5E0F2] dark:border-[#263752]">
+              <span className="text-[11px] font-bold text-[#52627A] dark:text-[#AAB4C5] mr-1">
                 {t(lang, 'quantityLabel')}
               </span>
               <button
                 type="button"
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                className="w-7 h-7 rounded-lg bg-white dark:bg-[#06142F] font-bold text-slate-900 dark:text-slate-100"
+                className="w-7 h-7 rounded-lg bg-white dark:bg-[#06142F] font-bold text-[#06142F] dark:text-white"
               >
                 -
               </button>
-              <span className="w-6 text-center text-sm font-bold font-mono-num text-slate-900 dark:text-slate-100">
+              <span className="w-6 text-center text-sm font-bold font-mono-num text-[#06142F] dark:text-white">
                 {quantity}
               </span>
               <button
@@ -797,7 +797,7 @@ export function ProductDetailPage({
                 onClick={() =>
                   setQuantity((q) => Math.min(Math.max(1, Math.min(20, stockCount || 20)), q + 1))
                 }
-                className="w-7 h-7 rounded-lg bg-white dark:bg-[#06142F] font-bold text-slate-900 dark:text-slate-100"
+                className="w-7 h-7 rounded-lg bg-white dark:bg-[#06142F] font-bold text-[#06142F] dark:text-white"
               >
                 +
               </button>
@@ -807,7 +807,7 @@ export function ProductDetailPage({
               type="button"
               disabled={!activePkgPurchasable}
               onClick={() => onAddToCart(product, quantity, activePackage)}
-              className="flex-1 min-w-[140px] py-2.5 px-4 rounded-xl bg-slate-800 dark:bg-[#0B1933] border border-slate-700 dark:border-[#263752] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 hover:bg-slate-700 dark:hover:border-[#FF9000] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 min-w-[140px] py-2.5 px-4 rounded-xl bg-[#0B1933] border border-[#263752] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 hover:bg-[#192943] dark:hover:border-[#FF9000] disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <ShoppingCart className="w-4 h-4" />
               <span>{!activePkgPurchasable ? t(lang, 'outOfStock') : t(lang, 'addToCart')}</span>
@@ -832,22 +832,22 @@ export function ProductDetailPage({
 
       <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="dh-card rounded-2xl p-5 space-y-2.5">
-          <h2 className="text-sm font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+          <h2 className="text-sm font-extrabold text-[#06142F] dark:text-white flex items-center gap-2">
             <FileText className="w-4 h-4 text-[#FF9000]" />
             <span>{t(lang, 'rulesAndConditions')}</span>
           </h2>
-          <ul className="space-y-1.5 text-xs text-slate-600 dark:text-[#AAB4C5] list-disc pl-4 leading-relaxed">
+          <ul className="space-y-1.5 text-xs text-[#52627A] dark:text-[#AAB4C5] list-disc pl-4 leading-relaxed">
             {rules.map((line, i) => (
               <li key={i}>{line}</li>
             ))}
           </ul>
         </div>
         <div className="dh-card rounded-2xl p-5 space-y-2.5">
-          <h2 className="text-sm font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+          <h2 className="text-sm font-extrabold text-[#06142F] dark:text-white flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-500" />
             <span>{t(lang, 'refundPolicyTitle')}</span>
           </h2>
-          <ul className="space-y-1.5 text-xs text-slate-600 dark:text-[#AAB4C5] list-disc pl-4 leading-relaxed">
+          <ul className="space-y-1.5 text-xs text-[#52627A] dark:text-[#AAB4C5] list-disc pl-4 leading-relaxed">
             {refundPolicy.map((line, i) => (
               <li key={i}>{line}</li>
             ))}
@@ -862,11 +862,11 @@ export function ProductDetailPage({
               <div className="w-14 h-14 rounded-full bg-emerald-500/15 text-emerald-500 flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
-              <h2 className="text-xl font-extrabold text-slate-900 dark:text-slate-100">
+              <h2 className="text-xl font-extrabold text-[#06142F] dark:text-white">
                 {lang === 'bn' ? 'অর্ডার জমা হয়েছে' : 'Order Submitted'}
               </h2>
               <p className="text-sm font-mono-num font-bold text-[#FF9000]">#{doneOrderNumber}</p>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-[#AAB4C5] max-w-md mx-auto">
+              <p className="text-xs sm:text-sm text-[#52627A] dark:text-[#AAB4C5] max-w-md mx-auto">
                 {method === 'wallet'
                   ? lang === 'bn'
                     ? 'ওয়ালেট পেমেন্ট সম্পন্ন হয়ে অর্ডার প্রসেসিং-এ আছে।'
@@ -885,12 +885,12 @@ export function ProductDetailPage({
             </div>
           ) : (
             <form onSubmit={handleSubmitOrder} className="space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-[#263752]">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#D5E0F2] dark:border-[#263752]">
                 <div>
-                  <h2 className="text-lg font-extrabold text-slate-900 dark:text-slate-100">
+                  <h2 className="text-lg font-extrabold text-[#06142F] dark:text-white">
                     {t(lang, 'checkoutTitle')}
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-[#AAB4C5]">
+                  <p className="text-xs text-[#52627A] dark:text-[#AAB4C5]">
                     {lang === 'bn' ? product.titleBn : product.titleEn}
                     {activePackage ? ` — ${lang === 'bn' ? activePackage.nameBn : activePackage.nameEn}` : ''} ×{' '}
                     {quantity}
@@ -901,7 +901,7 @@ export function ProductDetailPage({
                     {totalDisplayFormatted}
                   </span>
                   {unitPricing.displayCurrency !== 'BDT' && (
-                    <span className="text-[11px] font-mono-num text-slate-500 dark:text-[#AAB4C5]">
+                    <span className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
                       ≈ ৳{totalCostBdt}
                     </span>
                   )}
@@ -910,7 +910,7 @@ export function ProductDetailPage({
 
               {!user && (
                 <div className="p-3.5 rounded-xl bg-[#FFF7EE] dark:bg-[#0B1933] border border-[#FF9000]/35 dark:border-[#263752] flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                  <p className="text-xs font-bold text-[#06142F] dark:text-white">
                     {t(lang, 'loginRequiredDesc')}
                   </p>
                   <button
@@ -935,13 +935,13 @@ export function ProductDetailPage({
               />
 
               <div className="space-y-3">
-                <label className="block text-xs font-bold text-slate-900 dark:text-slate-100">
+                <label className="block text-xs font-bold text-[#06142F] dark:text-white">
                   {t(lang, 'selectPaymentMethod')} ({countryInfo.flag} {countryInfo.nameEn})
                 </label>
 
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
                   <div className="md:col-span-5">
-                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-[#AAB4C5] mb-1.5">
+                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#52627A] dark:text-[#AAB4C5] mb-1.5">
                       {lang === 'bn' ? 'অপশন ১ · ওয়ালেট পেমেন্ট' : 'Option 1 · Wallet Pay'}
                     </p>
                     <button
@@ -950,12 +950,12 @@ export function ProductDetailPage({
                       className={`w-full p-3 rounded-xl border text-left transition-all ${
                         method === 'wallet'
                           ? 'border-[#FF9000] bg-[#FFF7EE]/70 dark:bg-[#0B1933] ring-1 ring-[#FF9000]/40'
-                          : 'border-slate-200 dark:border-[#263752] bg-white dark:bg-[#06142F] hover:border-[#FF9000]/50'
+                          : 'border-[#D5E0F2] dark:border-[#263752] bg-white dark:bg-[#06142F] hover:border-[#FF9000]/50'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <PaymentProviderLogo method="wallet" compact settings={settings} />
-                        <span className="text-xs font-mono-num font-extrabold text-slate-900 dark:text-slate-100">
+                        <span className="text-xs font-mono-num font-extrabold text-[#06142F] dark:text-white">
                           {formatBdt(walletBalance)}
                         </span>
                       </div>
@@ -976,7 +976,7 @@ export function ProductDetailPage({
                   </div>
 
                   <div className="md:col-span-7">
-                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-[#AAB4C5] mb-1.5">
+                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#52627A] dark:text-[#AAB4C5] mb-1.5">
                       {lang === 'bn' ? 'অপশন ২ · ম্যানুয়াল / স্থানীয় পেমেন্ট' : 'Option 2 · Local / Manual Payment'}
                     </p>
                     <PaymentMethodCardsGrid
@@ -993,15 +993,15 @@ export function ProductDetailPage({
               </div>
 
               {method === 'wallet' ? (
-                <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#0B1933] border border-slate-200 dark:border-[#263752] flex flex-wrap items-center justify-between gap-3">
+                <div className="p-4 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 text-xs">
                     <Wallet className="w-5 h-5 text-[#FF9000] shrink-0" />
                     <div>
-                      <p className="font-bold text-slate-900 dark:text-slate-100">
+                      <p className="font-bold text-[#06142F] dark:text-white">
                         {lang === 'bn' ? 'যাচাইকৃত ওয়ালেট ব্যালেন্স:' : 'Verified Wallet Balance:'}{' '}
                         <span className="font-mono-num text-[#FF9000]">{formatBdt(walletBalance)}</span>
                       </p>
-                      <p className="text-slate-500 dark:text-[#AAB4C5]">
+                      <p className="text-[#52627A] dark:text-[#AAB4C5]">
                         {walletSufficient
                           ? lang === 'bn'
                             ? `কনফার্ম করলে ${totalDisplayFormatted} কেটে নেওয়া হবে।`
@@ -1036,7 +1036,7 @@ export function ProductDetailPage({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
+                      <label className="block text-xs font-bold text-[#06142F] dark:text-white mb-1">
                         {t(lang, 'senderNumberLabel')}
                       </label>
                       <input
@@ -1045,11 +1045,11 @@ export function ProductDetailPage({
                         value={senderNumber}
                         onChange={(e) => setSenderNumber(e.target.value)}
                         placeholder={countryInfo.dialCode === '+880' ? '01XXXXXXXXX' : `${countryInfo.dialCode}...`}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#06142F] border border-slate-200 dark:border-[#263752] text-xs font-mono-num text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#FF9000]"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-xs font-mono-num text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
+                      <label className="block text-xs font-bold text-[#06142F] dark:text-white mb-1">
                         {t(lang, 'txIdLabel')}
                       </label>
                       <input
@@ -1058,7 +1058,7 @@ export function ProductDetailPage({
                         value={txId}
                         onChange={(e) => setTxId(e.target.value.toUpperCase())}
                         placeholder="TXN9B72K..."
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#06142F] border border-slate-200 dark:border-[#263752] text-xs font-mono-num uppercase text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#FF9000]"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-xs font-mono-num uppercase text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
                       />
                     </div>
                   </div>
@@ -1124,23 +1124,23 @@ export function ProductDetailPage({
 
       {productReviews.length > 0 && (
         <section className="dh-card rounded-2xl p-5 sm:p-6 space-y-3">
-          <h2 className="text-lg font-extrabold text-slate-900 dark:text-slate-100">
+          <h2 className="text-lg font-extrabold text-[#06142F] dark:text-white">
             {t(lang, 'customerReviews')}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {productReviews.map((rev) => (
               <div
                 key={rev.id}
-                className="p-4 rounded-xl bg-slate-50 dark:bg-[#0B1933] border border-slate-200 dark:border-[#263752] text-xs space-y-1"
+                className="p-4 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs space-y-1"
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-slate-900 dark:text-slate-100">{rev.authorName}</span>
+                  <span className="font-bold text-[#06142F] dark:text-white">{rev.authorName}</span>
                   <span className="inline-flex items-center gap-0.5 text-[#FF9000] font-bold">
                     <Star className="w-3.5 h-3.5 fill-current" />
                     {rev.rating}/5
                   </span>
                 </div>
-                <p className="text-slate-600 dark:text-[#AAB4C5]">{rev.comment}</p>
+                <p className="text-[#52627A] dark:text-[#AAB4C5]">{rev.comment}</p>
               </div>
             ))}
           </div>
@@ -1149,7 +1149,7 @@ export function ProductDetailPage({
 
       {relatedProducts.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-lg font-extrabold text-slate-900 dark:text-slate-100">
+          <h2 className="text-lg font-extrabold text-[#06142F] dark:text-white">
             {t(lang, 'relatedServices')}
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">

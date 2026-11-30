@@ -964,14 +964,14 @@ export function AdminPackagesPanel({
             )}
           </div>
 
-          <div className="md:col-span-4">
+          <div className="md:col-span-4 flex items-center gap-2">
             <select
               value={categoryFilter}
               onChange={(e) => {
                 setCategoryFilter(e.target.value);
                 setPage(1);
               }}
-              className="w-full px-3 py-2.5 rounded-xl bg-[#0B1933] border border-[#263752] text-xs text-white focus:outline-none focus:border-[#FF9000]"
+              className="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-[#0B1933] border border-[#263752] text-xs text-white focus:outline-none focus:border-[#FF9000]"
             >
               <option value="ALL">
                 {lang === 'bn' ? `সব ক্যাটাগরি (${products.length})` : `All Categories (${products.length})`}
@@ -982,6 +982,21 @@ export function AdminPackagesPanel({
                 </option>
               ))}
             </select>
+            <button
+              type="button"
+              onClick={() => {
+                setCategoryFilter((prev) => (prev === 'cat_ff_membership' ? 'ALL' : 'cat_ff_membership'));
+                setPage(1);
+              }}
+              title="Filter FREE FIRE MEMBERSHIP & TOP UP"
+              className={`px-2.5 py-2.5 rounded-xl border text-[11px] font-extrabold shrink-0 transition-colors cursor-pointer ${
+                categoryFilter === 'cat_ff_membership'
+                  ? 'bg-[#FF9000] border-[#FF9000] text-white'
+                  : 'bg-[#0B1933] border-[#263752] text-[#FFAA24] hover:border-[#FF9000]'
+              }`}
+            >
+              FF Top Up
+            </button>
           </div>
 
           <div className="md:col-span-3">

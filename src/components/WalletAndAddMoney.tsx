@@ -246,10 +246,10 @@ export function WalletAndAddMoney({
           <div className="w-14 h-14 rounded-2xl bg-[#FF9000]/15 text-[#FF9000] flex items-center justify-center mx-auto">
             <Wallet className="w-7 h-7" />
           </div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-[#FFFFFF]">
+          <h2 className="text-xl font-bold text-[#06142F] dark:text-[#FFFFFF]">
             {t(lang, 'loginRequiredTitle')}
           </h2>
-          <p className="text-sm text-slate-500 dark:text-[#AAB4C5]">{t(lang, 'loginRequiredDesc')}</p>
+          <p className="text-sm text-[#52627A] dark:text-[#AAB4C5]">{t(lang, 'loginRequiredDesc')}</p>
           <button
             type="button"
             onClick={onOpenAuth}
@@ -414,7 +414,7 @@ export function WalletAndAddMoney({
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-[#FFFFFF]">
+          <h1 className="text-2xl font-extrabold text-[#06142F] dark:text-[#FFFFFF]">
             {tab === 'add-money'
               ? t(lang, 'navAddMoney')
               : tab === 'withdraw'
@@ -423,7 +423,7 @@ export function WalletAndAddMoney({
                   : 'Withdraw Funds'
                 : t(lang, 'navWallet')}
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-[#AAB4C5]">
+          <p className="text-xs sm:text-sm text-[#52627A] dark:text-[#AAB4C5]">
             {countryInfo.flag} {countryInfo.nameEn} ({currencyCode}) ·{' '}
             {lang === 'bn'
               ? 'ভেরিফায়েড ম্যানুয়াল ডিপোজিট, উইথড্রয়াল এবং স্বচ্ছ ওয়ালেট লেনদেন ইতিহাস'
@@ -431,7 +431,7 @@ export function WalletAndAddMoney({
           </p>
         </div>
 
-        <div className="inline-flex flex-wrap p-1 rounded-xl bg-white dark:bg-[#192943] border border-slate-200 dark:border-[#263752] gap-1">
+        <div className="inline-flex flex-wrap p-1 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] gap-1">
           <button
             type="button"
             onClick={() => {
@@ -442,7 +442,7 @@ export function WalletAndAddMoney({
             className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-colors ${
               tab === 'wallet'
                 ? 'dh-accent-gradient text-white'
-                : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#0B1933]'
+                : 'text-[#06142F] dark:text-[#AAB4C5] hover:bg-[#F5F8FD] dark:hover:bg-[#0B1933]'
             }`}
           >
             {t(lang, 'navWallet')}
@@ -457,7 +457,7 @@ export function WalletAndAddMoney({
             className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-colors ${
               tab === 'add-money'
                 ? 'dh-accent-gradient text-white'
-                : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#0B1933]'
+                : 'text-[#06142F] dark:text-[#AAB4C5] hover:bg-[#F5F8FD] dark:hover:bg-[#0B1933]'
             }`}
           >
             + {t(lang, 'navAddMoney')}
@@ -472,7 +472,7 @@ export function WalletAndAddMoney({
             className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-colors ${
               tab === 'withdraw'
                 ? 'dh-accent-gradient text-white'
-                : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#0B1933]'
+                : 'text-[#06142F] dark:text-[#AAB4C5] hover:bg-[#F5F8FD] dark:hover:bg-[#0B1933]'
             }`}
           >
             {lang === 'bn' ? 'উইথড্র করুন' : 'Withdraw'}
@@ -495,22 +495,22 @@ export function WalletAndAddMoney({
 
         <div className="dh-card rounded-2xl p-4">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold text-slate-500 dark:text-[#AAB4C5]">
+            <span className="text-xs font-semibold text-[#52627A] dark:text-[#AAB4C5]">
               {t(lang, 'promoCreditsLabel')}
             </span>
             <Gift className="w-4 h-4 text-[#FF9000]" />
           </div>
-          <p className="text-2xl font-extrabold font-mono-num text-slate-900 dark:text-[#FFFFFF]">
+          <p className="text-2xl font-extrabold font-mono-num text-[#06142F] dark:text-[#FFFFFF]">
             {formatBdt(promoCredits)}
           </p>
-          <p className="text-[11px] text-slate-500 dark:text-[#AAB4C5] mt-1">
+          <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] mt-1">
             {lang === 'bn' ? 'রেফারেল ও বোনাস ক্রেডিট (পৃথক)' : 'Separate referral/bonus credits'}
           </p>
         </div>
 
         <div className="dh-card rounded-2xl p-4">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold text-slate-500 dark:text-[#AAB4C5]">
+            <span className="text-xs font-semibold text-[#52627A] dark:text-[#AAB4C5]">
               {lang === 'bn' ? 'মোট অ্যাড মানি' : 'Total Added'}
             </span>
             <ArrowDownLeft className="w-4 h-4 text-emerald-500" />
@@ -522,12 +522,12 @@ export function WalletAndAddMoney({
 
         <div className="dh-card rounded-2xl p-4">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold text-slate-500 dark:text-[#AAB4C5]">
+            <span className="text-xs font-semibold text-[#52627A] dark:text-[#AAB4C5]">
               {lang === 'bn' ? 'মোট ব্যয়' : 'Total Spent'}
             </span>
-            <ArrowUpRight className="w-4 h-4 text-slate-700 dark:text-slate-200" />
+            <ArrowUpRight className="w-4 h-4 text-[#06142F] dark:text-white" />
           </div>
-          <p className="text-2xl font-extrabold font-mono-num text-slate-900 dark:text-[#FFFFFF]">
+          <p className="text-2xl font-extrabold font-mono-num text-[#06142F] dark:text-[#FFFFFF]">
             {formatBdt(wallet?.totalSpentBdt || 0)}
           </p>
         </div>
@@ -566,7 +566,7 @@ export function WalletAndAddMoney({
         <div className="dh-card rounded-2xl p-5 sm:p-6">
           <div className="flex items-center gap-2.5 mb-5">
             <PlusCircle className="w-5 h-5 text-[#FF9000]" />
-            <h2 className="text-lg font-bold text-slate-900 dark:text-[#FFFFFF]">
+            <h2 className="text-lg font-bold text-[#06142F] dark:text-[#FFFFFF]">
               {lang === 'bn' ? 'ম্যানুয়াল অ্যাড মানি (Send Money)' : 'Add Money via Verified Channel'}
             </h2>
           </div>
@@ -574,7 +574,7 @@ export function WalletAndAddMoney({
           <form onSubmit={handleDepositSubmit} className="space-y-4">
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1.5">
+                <label className="block text-xs font-bold text-[#06142F] dark:text-white mb-1.5">
                   {lang === 'bn' ? 'পরিমাণ (Base BDT ৳)' : 'Amount (Base BDT ৳)'}
                 </label>
                 <input
@@ -583,7 +583,7 @@ export function WalletAndAddMoney({
                   required
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#06142F] border border-slate-200 dark:border-[#263752] text-base font-bold font-mono-num text-slate-900 dark:text-[#FFFFFF] focus:outline-none focus:border-[#FF9000]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-base font-bold font-mono-num text-[#06142F] dark:text-[#FFFFFF] focus:outline-none focus:border-[#FF9000]"
                 />
                 <div className="flex flex-wrap gap-1.5 mt-2">
                   {[200, 500, 1000, 2000].map((preset) => (
@@ -594,7 +594,7 @@ export function WalletAndAddMoney({
                       className={`px-2.5 py-1 rounded-lg text-xs font-bold font-mono-num transition-colors ${
                         Number(amount) === preset
                           ? 'bg-[#FF9000] text-white'
-                          : 'bg-slate-100 dark:bg-[#0B1933] text-slate-700 dark:text-slate-300 hover:text-[#FF9000]'
+                          : 'bg-[#F5F8FD] dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5] hover:text-[#FF9000]'
                       }`}
                     >
                       {formatBdt(preset)}
@@ -604,7 +604,7 @@ export function WalletAndAddMoney({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-2">
+                <label className="block text-xs font-bold text-[#06142F] dark:text-white mb-2">
                   {t(lang, 'selectPaymentMethod')} ({countryInfo.flag} {countryInfo.nameEn})
                 </label>
                 <PaymentMethodCardsGrid
@@ -636,7 +636,7 @@ export function WalletAndAddMoney({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
+                    <label className="block text-xs font-bold text-[#06142F] dark:text-white mb-1">
                       {t(lang, 'senderNumberLabel')}
                     </label>
                     <input
@@ -645,11 +645,11 @@ export function WalletAndAddMoney({
                       value={senderNumber}
                       onChange={(e) => setSenderNumber(e.target.value)}
                       placeholder={countryInfo.dialCode === '+880' ? '01XXXXXXXXX' : `${countryInfo.dialCode}...`}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#06142F] border border-slate-200 dark:border-[#263752] text-sm font-mono-num text-slate-900 dark:text-[#FFFFFF] focus:outline-none focus:border-[#FF9000]"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-sm font-mono-num text-[#06142F] dark:text-[#FFFFFF] focus:outline-none focus:border-[#FF9000]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
+                    <label className="block text-xs font-bold text-[#06142F] dark:text-white mb-1">
                       {t(lang, 'txIdLabel')}
                     </label>
                     <input
@@ -658,7 +658,7 @@ export function WalletAndAddMoney({
                       value={txId}
                       onChange={(e) => setTxId(e.target.value.toUpperCase())}
                       placeholder="TXN7K21..."
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#06142F] border border-slate-200 dark:border-[#263752] text-sm font-mono-num uppercase text-slate-900 dark:text-[#FFFFFF] focus:outline-none focus:border-[#FF9000]"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-sm font-mono-num uppercase text-[#06142F] dark:text-[#FFFFFF] focus:outline-none focus:border-[#FF9000]"
                     />
                   </div>
                 </div>
@@ -712,7 +712,7 @@ export function WalletAndAddMoney({
             <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div className="flex items-center gap-2.5">
                 <ArrowUpRight className="w-5 h-5 text-[#FF9000]" />
-                <h2 className="text-lg font-bold text-slate-900 dark:text-[#FFFFFF]">
+                <h2 className="text-lg font-bold text-[#06142F] dark:text-[#FFFFFF]">
                   {lang === 'bn' ? 'ব্যালেন্স উইথড্রয়াল অনুরোধ' : 'Request Wallet Withdrawal'}
                 </h2>
               </div>
@@ -728,14 +728,14 @@ export function WalletAndAddMoney({
                   : 'Withdrawals are temporarily paused by the administrator.'}
               </div>
             ) : withdrawalMethods.length === 0 ? (
-              <div className="p-4 rounded-xl bg-[#FFF7EE] dark:bg-[#0B1933] border border-[#FF9000]/35 dark:border-[#263752] text-slate-700 dark:text-slate-300 text-xs font-medium flex items-center gap-2.5">
+              <div className="p-4 rounded-xl bg-[#FFF7EE] dark:bg-[#0B1933] border border-[#FF9000]/35 dark:border-[#263752] text-[#06142F] dark:text-[#AAB4C5] text-xs font-medium flex items-center gap-2.5">
                 <Globe2 className="w-4 h-4 text-[#FF9000] shrink-0" />
                 <span>{t(lang, 'noCountryMethodsNotice')}</span>
               </div>
             ) : (
               <form onSubmit={handleWithdrawSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-2">
+                  <label className="block text-xs font-bold text-[#06142F] dark:text-white mb-2">
                     {lang === 'bn' ? 'পেমেন্ট মাধ্যম নির্বাচন করুন' : 'Select Payout Method'}
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5">
@@ -753,7 +753,7 @@ export function WalletAndAddMoney({
                           className={`p-3 rounded-xl border text-left transition-all flex flex-col justify-between gap-1.5 ${
                             active
                               ? 'border-[#FF9000] bg-[#FFF7EE]/70 dark:bg-[#0B1933] ring-1 ring-[#FF9000]/40'
-                              : 'border-slate-200 dark:border-[#263752] bg-white dark:bg-[#06142F] hover:border-[#FF9000]/50'
+                              : 'border-[#D5E0F2] dark:border-[#263752] bg-white dark:bg-[#06142F] hover:border-[#FF9000]/50'
                           }`}
                         >
                           {isBrand ? (
@@ -765,12 +765,12 @@ export function WalletAndAddMoney({
                               ) : (
                                 <CreditCard className="w-5 h-5 text-[#FF9000] shrink-0" />
                               )}
-                              <span className="text-xs font-extrabold text-slate-900 dark:text-[#FFFFFF] truncate">
+                              <span className="text-xs font-extrabold text-[#06142F] dark:text-[#FFFFFF] truncate">
                                 {pm.name}
                               </span>
                             </div>
                           )}
-                          <span className="text-[11px] font-mono-num text-slate-500 dark:text-[#AAB4C5]">
+                          <span className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
                             Min {formatBdt(Math.max(Number(settings.minWithdrawalBdt ?? 50), pm.minAmount))} · Max{' '}
                             {formatBdt(pm.maxAmount)}
                           </span>
@@ -781,15 +781,15 @@ export function WalletAndAddMoney({
                 </div>
 
                 {selectedWithdrawPm && (selectedWithdrawPm.instructionsBn || selectedWithdrawPm.instructionsEn) && (
-                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#0B1933] border border-slate-200 dark:border-[#263752] text-xs text-slate-600 dark:text-slate-300 space-y-1">
-                    <p className="font-bold text-slate-900 dark:text-[#FFFFFF]">{selectedWithdrawPm.name}</p>
+                  <div className="p-3 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#52627A] dark:text-[#AAB4C5] space-y-1">
+                    <p className="font-bold text-[#06142F] dark:text-[#FFFFFF]">{selectedWithdrawPm.name}</p>
                     <p>
                       {lang === 'bn'
                         ? selectedWithdrawPm.instructionsBn || selectedWithdrawPm.instructionsEn
                         : selectedWithdrawPm.instructionsEn || selectedWithdrawPm.instructionsBn}
                     </p>
                     {(selectedWithdrawPm.requirementsBn || selectedWithdrawPm.requirementsEn) && (
-                      <p className="text-[11px] text-slate-500 dark:text-[#AAB4C5]">
+                      <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
                         {lang === 'bn' ? 'প্রয়োজনীয় তথ্য:' : 'Required:'}{' '}
                         {lang === 'bn'
                           ? selectedWithdrawPm.requirementsBn || selectedWithdrawPm.requirementsEn
@@ -801,7 +801,7 @@ export function WalletAndAddMoney({
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1.5">
+                    <label className="block text-xs font-bold text-[#06142F] dark:text-white mb-1.5">
                       {lang === 'bn'
                         ? `উইথড্রয়াল পরিমাণ (৳${effectiveMinWithdraw} – ৳${effectiveMaxWithdraw})`
                         : `Withdrawal Amount (৳${effectiveMinWithdraw} – ৳${effectiveMaxWithdraw})`}
@@ -816,12 +816,12 @@ export function WalletAndAddMoney({
                       required
                       value={withdrawAmount}
                       onChange={(e) => setWithdrawAmount(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#06142F] border border-slate-200 dark:border-[#263752] text-base font-bold font-mono-num text-slate-900 dark:text-[#FFFFFF] focus:outline-none focus:border-[#FF9000]"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-base font-bold font-mono-num text-[#06142F] dark:text-[#FFFFFF] focus:outline-none focus:border-[#FF9000]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1.5">
+                    <label className="block text-xs font-bold text-[#06142F] dark:text-white mb-1.5">
                       {selectedWithdrawPm?.type === 'bank_transfer'
                         ? lang === 'bn'
                           ? 'ব্যাংক অ্যাকাউন্ট নম্বর ও শাখা'
@@ -842,14 +842,14 @@ export function WalletAndAddMoney({
                             ? '01XXXXXXXXX'
                             : `${countryInfo.dialCode}...`
                       }
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#06142F] border border-slate-200 dark:border-[#263752] text-sm font-mono-num text-slate-900 dark:text-[#FFFFFF] focus:outline-none focus:border-[#FF9000]"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-sm font-mono-num text-[#06142F] dark:text-[#FFFFFF] focus:outline-none focus:border-[#FF9000]"
                     />
                   </div>
                 </div>
 
                 {(selectedWithdrawPm?.type === 'bank_transfer' || selectedWithdrawPm?.type === 'custom') && (
                   <div>
-                    <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
+                    <label className="block text-xs font-bold text-[#06142F] dark:text-white mb-1">
                       {lang === 'bn' ? 'অ্যাকাউন্টধারীর পূর্ণ নাম' : 'Account Holder Name'}
                     </label>
                     <input
@@ -858,7 +858,7 @@ export function WalletAndAddMoney({
                       value={accountHolderName}
                       onChange={(e) => setAccountHolderName(e.target.value)}
                       placeholder={lang === 'bn' ? 'ব্যাংক/অ্যাকাউন্টের নাম লিখুন' : 'Full name on account'}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#06142F] border border-slate-200 dark:border-[#263752] text-sm text-slate-900 dark:text-[#FFFFFF] focus:outline-none focus:border-[#FF9000]"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-sm text-[#06142F] dark:text-[#FFFFFF] focus:outline-none focus:border-[#FF9000]"
                     />
                   </div>
                 )}
@@ -900,11 +900,11 @@ export function WalletAndAddMoney({
           </div>
 
           <div className="dh-card rounded-2xl p-5 sm:p-6">
-            <h3 className="text-base font-bold text-slate-900 dark:text-[#FFFFFF] mb-3">
+            <h3 className="text-base font-bold text-[#06142F] dark:text-[#FFFFFF] mb-3">
               {lang === 'bn' ? 'উইথড্রয়াল ইতিহাস' : 'Withdrawal History'} ({withdrawals.length})
             </h3>
             {withdrawals.length === 0 ? (
-              <p className="text-xs text-slate-500 dark:text-[#AAB4C5] py-6 text-center">
+              <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] py-6 text-center">
                 {lang === 'bn' ? 'এখনো কোনো উইথড্রয়াল অনুরোধ নেই।' : 'No withdrawal requests yet.'}
               </p>
             ) : (
@@ -912,25 +912,25 @@ export function WalletAndAddMoney({
                 {withdrawals.map((w) => (
                   <div
                     key={w.id}
-                    className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B1933] border border-slate-200 dark:border-[#263752] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                    className="p-3.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
                   >
                     <div className="space-y-0.5">
-                      <p className="font-bold text-slate-900 dark:text-[#FFFFFF]">
+                      <p className="font-bold text-[#06142F] dark:text-[#FFFFFF]">
                         {w.methodName || w.method.toUpperCase()} · <span className="font-mono-num">{w.accountNumber}</span>
                         {w.accountHolderName ? ` (${w.accountHolderName})` : ''}
                       </p>
-                      <p className="text-slate-500 dark:text-[#AAB4C5] font-mono-num">
+                      <p className="text-[#52627A] dark:text-[#AAB4C5] font-mono-num">
                         ID: {w.id} · {formatDateShort(w.createdAt, lang)}
                         {w.payoutReference ? ` · Ref: ${w.payoutReference}` : ''}
                         {w.paidAt ? ` · Paid: ${formatDateShort(w.paidAt, lang)}` : ''}
                       </p>
-                      {w.adminNote && <p className="text-slate-600 dark:text-slate-300">Note: {w.adminNote}</p>}
+                      {w.adminNote && <p className="text-[#52627A] dark:text-[#AAB4C5]">Note: {w.adminNote}</p>}
                       {w.rejectionReason && (
                         <p className="text-rose-500 dark:text-red-400 font-semibold">{w.rejectionReason}</p>
                       )}
                     </div>
                     <div className="flex items-center gap-3 self-end sm:self-center shrink-0">
-                      <span className="text-sm font-extrabold font-mono-num text-slate-900 dark:text-[#FFFFFF]">
+                      <span className="text-sm font-extrabold font-mono-num text-[#06142F] dark:text-[#FFFFFF]">
                         {formatBdt(w.amountBdt)}
                       </span>
                       <span className={`px-2.5 py-1 rounded-lg text-[11px] font-bold ${getWithdrawalBadgeStyle(w.status)}`}>
@@ -946,14 +946,14 @@ export function WalletAndAddMoney({
       ) : (
         <div className="dh-card rounded-2xl p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <h2 className="text-lg font-bold text-slate-900 dark:text-[#FFFFFF]">
+            <h2 className="text-lg font-bold text-[#06142F] dark:text-[#FFFFFF]">
               {lang === 'bn' ? 'ওয়ালেট লেনদেনের ইতিহাস' : 'Wallet Transaction Ledger'}
             </h2>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setTab('withdraw')}
-                className="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-[#0B1933] border border-slate-200 dark:border-[#263752] text-slate-900 dark:text-[#FFFFFF] text-xs font-bold hover:border-[#FF9000]"
+                className="px-3.5 py-1.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-[#FFFFFF] text-xs font-bold hover:border-[#FF9000]"
               >
                 {lang === 'bn' ? 'উইথড্র' : 'Withdraw'}
               </button>
@@ -968,7 +968,7 @@ export function WalletAndAddMoney({
           </div>
 
           {walletTxs.length === 0 ? (
-            <p className="text-sm text-slate-500 dark:text-[#AAB4C5] py-8 text-center">
+            <p className="text-sm text-[#52627A] dark:text-[#AAB4C5] py-8 text-center">
               {lang === 'bn' ? 'এখনো কোনো ওয়ালেট লেনদেন নেই।' : 'No wallet transactions yet.'}
             </p>
           ) : (
@@ -1001,18 +1001,18 @@ export function WalletAndAddMoney({
                 return (
                   <div
                     key={tx.id}
-                    className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B1933] border border-slate-200 dark:border-[#263752] flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                    className="p-3.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                   >
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-bold uppercase text-slate-900 dark:text-[#FFFFFF]">
+                        <span className="text-xs font-bold uppercase text-[#06142F] dark:text-[#FFFFFF]">
                           {lang === 'bn' ? lbl.bn : lbl.en}
                         </span>
-                        <span className="text-[11px] font-mono-num text-slate-500 dark:text-[#AAB4C5]">
+                        <span className="text-[11px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
                           {tx.transactionId}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-500 dark:text-[#AAB4C5] mt-0.5">
+                      <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] mt-0.5">
                         {String(tx.method || '').toUpperCase()} · {formatDateShort(tx.createdAt, lang)}
                         {tx.note ? ` · ${tx.note}` : ''}
                         {tx.rejectionReason ? ` · ${tx.rejectionReason}` : ''}
@@ -1022,7 +1022,7 @@ export function WalletAndAddMoney({
                     <div className="flex items-center gap-3 self-end sm:self-center">
                       <span
                         className={`text-sm font-extrabold font-mono-num ${
-                          isDebit ? 'text-slate-900 dark:text-[#FFFFFF]' : 'text-emerald-500'
+                          isDebit ? 'text-[#06142F] dark:text-[#FFFFFF]' : 'text-emerald-500'
                         }`}
                       >
                         {isDebit ? '-' : '+'}
@@ -1047,9 +1047,9 @@ export function WalletAndAddMoney({
           )}
 
           {adRewardTransactions.length > 0 && (
-            <div className="mt-6 pt-5 border-t border-slate-200 dark:border-[#263752] space-y-2.5">
+            <div className="mt-6 pt-5 border-t border-[#D5E0F2] dark:border-[#263752] space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-extrabold text-slate-900 dark:text-[#FFFFFF] flex items-center gap-1.5">
+                <h3 className="text-sm font-extrabold text-[#06142F] dark:text-[#FFFFFF] flex items-center gap-1.5">
                   <Coins className="w-4 h-4 text-[#FF9000]" />
                   {lang === 'bn' ? 'ওয়াচ ও আর্ন কয়েন ইতিহাস' : 'Watch & Earn Coin History'} (
                   {adRewardTransactions.length})
@@ -1067,13 +1067,13 @@ export function WalletAndAddMoney({
               {adRewardTransactions.slice(0, 12).map((tx) => (
                 <div
                   key={tx.id}
-                  className="p-3 rounded-xl bg-slate-50 dark:bg-[#0B1933] border border-slate-200 dark:border-[#263752] flex items-center justify-between gap-2 text-xs"
+                  className="p-3 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between gap-2 text-xs"
                 >
                   <div className="min-w-0">
-                    <p className="font-bold text-slate-900 dark:text-[#FFFFFF] truncate">
+                    <p className="font-bold text-[#06142F] dark:text-[#FFFFFF] truncate">
                       {tx.note || tx.type} ({tx.provider})
                     </p>
-                    <p className="text-[11px] text-slate-500 dark:text-[#AAB4C5]">
+                    <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
                       {formatDateShort(tx.createdAt, lang)} · {tx.status}
                     </p>
                   </div>
@@ -1081,7 +1081,7 @@ export function WalletAndAddMoney({
                     <p className={`font-extrabold ${tx.coins >= 0 ? 'text-emerald-500' : 'text-[#FF9000]'}`}>
                       {tx.coins >= 0 ? `+${tx.coins}` : tx.coins} coins
                     </p>
-                    <p className="text-[11px] text-slate-500 dark:text-[#AAB4C5]">
+                    <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
                       {formatBdt(tx.bdtEquivalent)}
                     </p>
                   </div>

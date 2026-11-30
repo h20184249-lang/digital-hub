@@ -69,6 +69,7 @@ import { NativeAdRow } from './AutomaticAdEngine';
 
 interface ProductCheckoutModalProps {
   product: Product | null;
+  allProducts?: Product[];
   initialTab?: 'details' | 'checkout';
   initialPackageId?: string;
   onClose: () => void;
@@ -87,12 +88,14 @@ interface ProductCheckoutModalProps {
   onOrderSuccess: () => void;
 }
 
+const EMPTY_PRODUCTS_LIST: Product[] = [];
 const EMPTY_PAYMENT_METHODS: PaymentMethodConfig[] = [];
 const EMPTY_ADVERTISEMENTS: Advertisement[] = [];
 const EMPTY_AD_NETWORKS: AdNetworkConfig[] = [];
 
 export function ProductCheckoutModal({
-  product,
+  product: initialProduct,
+  allProducts = EMPTY_PRODUCTS_LIST,
   initialTab = 'details',
   initialPackageId,
   onClose,
@@ -112,6 +115,8 @@ export function ProductCheckoutModal({
 }: ProductCheckoutModalProps) {
   const { countryCode, countryInfo, currencyCode, formatBdt, formatAmount, resolvePrice } =
     useGlobalPreferences();
+  const [activeProductOverride, setActiveProductOverride] = useState<Product | null>(null);
+  const product = activeProductOverride || initialProduct;
   const [tab, setTab] = useState<'details' | 'checkout'>(initialTab);
   const [selectedPackage, setSelectedPackage] = useState<ProductPackage | null>(null);
   const [quantity, setQuantity] = useState(1);
@@ -119,7 +124,7 @@ export function ProductCheckoutModal({
   const [senderNumber, setSenderNumber] = useState('');
   const [txId, setTxId] = useState('');
   const [serviceValues, setServiceValues] = useState<ServiceOrderFieldValues>(() =>
-    createInitialServiceOrderValues(user?.email || '', product || undefined)
+    createInitialServiceOrderValues(user?.email || '', initialProduct || undefined)
   );
   const [referenceAttachmentUrl, setReferenceAttachmentUrl] = useState('');
   const [receiptDataUrl, setReceiptDataUrl] = useState('');
@@ -129,17 +134,18 @@ export function ProductCheckoutModal({
   const [doneOrderNumber, setDoneOrderNumber] = useState('');
 
   useEffect(() => {
-    const pkgs = product ? getNormalizedPackages(product) : [];
+    setActiveProductOverride(null);
+    const pkgs = initialProduct ? getNormalizedPackages(initialProduct) : [];
     const matchedPkg = initialPackageId ? pkgs.find((p) => p.id === initialPackageId) : undefined;
-    const defaultPkg = product ? getFirstAvailablePackage(product) || pkgs[0] || null : null;
+    const defaultPkg = initialProduct ? getFirstAvailablePackage(initialProduct) || pkgs[0] || null : null;
     setTab(initialTab);
     setQuantity(1);
     setError('');
     setDoneOrderNumber('');
     setReferenceAttachmentUrl('');
     setSelectedPackage(matchedPkg || defaultPkg);
-    setServiceValues(createInitialServiceOrderValues(user?.email || '', product || undefined));
-  }, [product?.id, initialTab, initialPackageId]);
+    setServiceValues(createInitialServiceOrderValues(user?.email || '', initialProduct || undefined));
+  }, [initialProduct?.id, initialTab, initialPackageId]);
 
   useEffect(() => {
     if (user?.email && !serviceValues.deliveryEmail) {
@@ -164,6 +170,22 @@ export function ProductCheckoutModal({
     () => (product ? reviews.filter((r) => r.productId === product.id && r.approved) : []),
     [reviews, product]
   );
+
+  const siblingFfPackages = useMemo(() => {
+    if (!product || product.categoryId !== 'cat_ff_membership') return [];
+    return allProducts
+      .filter(
+        (p) =>
+          p.active &&
+          p.categoryId === 'cat_ff_membership' &&
+          isProductAvailableInCountry(p, countryCode)
+      )
+      .sort((a, b) => {
+        const sortDiff = (a.sortOrder ?? 999) - (b.sortOrder ?? 999);
+        if (sortDiff !== 0) return sortDiff;
+        return (a.priceBdt || 0) - (b.priceBdt || 0);
+      });
+  }, [product, allProducts, countryCode]);
 
   if (!product) return null;
 
@@ -309,8 +331,8 @@ export function ProductCheckoutModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-[#06142F]/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-      <div className="w-full max-w-2xl bg-white dark:bg-[#192943] rounded-2xl border border-slate-200 dark:border-[#263752] shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-slate-200 dark:border-[#263752] bg-slate-50 dark:bg-[#0B1933] flex items-center justify-between gap-3">
+      <div className="w-full max-w-2xl bg-white dark:bg-[#192943] rounded-2xl border border-[#D5E0F2] dark:border-[#263752] shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-[#D5E0F2] dark:border-[#263752] bg-[#F5F8FD] dark:bg-[#0B1933] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -318,7 +340,7 @@ export function ProductCheckoutModal({
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                 tab === 'details'
                   ? 'dh-accent-gradient text-white'
-                  : 'bg-white dark:bg-[#06142F] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[#263752]'
+                  : 'bg-white dark:bg-[#06142F] text-[#06142F] dark:text-[#AAB4C5] border border-[#D5E0F2] dark:border-[#263752]'
               }`}
             >
               {lang === 'bn' ? 'সার্ভিস বিবরণ' : 'Details'}
@@ -329,7 +351,7 @@ export function ProductCheckoutModal({
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                 tab === 'checkout'
                   ? 'dh-accent-gradient text-white'
-                  : 'bg-white dark:bg-[#06142F] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[#263752]'
+                  : 'bg-white dark:bg-[#06142F] text-[#06142F] dark:text-[#AAB4C5] border border-[#D5E0F2] dark:border-[#263752]'
               }`}
             >
               {t(lang, 'buyNow')}
@@ -338,7 +360,7 @@ export function ProductCheckoutModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg bg-white dark:bg-[#06142F] border border-slate-200 dark:border-[#263752] text-slate-500 dark:text-[#AAB4C5] hover:text-slate-900 dark:hover:text-white"
+            className="p-2 rounded-lg bg-white dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-[#52627A] dark:text-[#AAB4C5] hover:text-[#06142F] dark:hover:text-white"
           >
             <X className="w-4 h-4" />
           </button>
@@ -350,11 +372,11 @@ export function ProductCheckoutModal({
               <div className="w-16 h-16 rounded-full bg-emerald-500/15 text-emerald-500 flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-9 h-9" />
               </div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+              <h3 className="text-xl font-bold text-[#06142F] dark:text-white">
                 {lang === 'bn' ? 'অর্ডার জমা হয়েছে' : 'Order Submitted'}
               </h3>
               <p className="text-sm font-mono-num font-bold text-[#FF9000]">#{doneOrderNumber}</p>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-[#AAB4C5] max-w-md mx-auto">
+              <p className="text-xs sm:text-sm text-[#52627A] dark:text-[#AAB4C5] max-w-md mx-auto">
                 {method === 'wallet'
                   ? lang === 'bn'
                     ? 'ওয়ালেট পেমেন্ট সম্পন্ন হয়ে অর্ডার প্রসেসিং-এ আছে।'
@@ -381,7 +403,7 @@ export function ProductCheckoutModal({
               )}
 
               <div className="flex flex-col sm:flex-row gap-4">
-                <div className="w-full sm:w-44 h-44 rounded-2xl overflow-hidden border border-slate-200 dark:border-[#263752] shrink-0">
+                <div className="w-full sm:w-44 h-44 rounded-2xl overflow-hidden border border-[#D5E0F2] dark:border-[#263752] shrink-0">
                   <ProductVisualArtwork product={product} lang={lang} variant="card" />
                 </div>
                 <div className="flex-1 space-y-2.5">
@@ -412,7 +434,7 @@ export function ProductCheckoutModal({
                           ? t(lang, 'limited')
                           : t(lang, 'inStock')}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-[#AAB4C5]">
+                    <span className="inline-flex items-center gap-1 text-xs text-[#52627A] dark:text-[#AAB4C5]">
                       <Clock className="w-3.5 h-3.5 text-[#FF9000]" />
                       {lang === 'bn' ? product.deliveryDurationBn : product.deliveryDurationEn}
                     </span>
@@ -426,7 +448,7 @@ export function ProductCheckoutModal({
                         size={42}
                       />
                     )}
-                    <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100 leading-snug">
+                    <h2 className="text-lg sm:text-xl font-bold text-[#06142F] dark:text-white leading-snug">
                       {lang === 'bn' ? product.titleBn : product.titleEn}
                     </h2>
                   </div>
@@ -436,32 +458,32 @@ export function ProductCheckoutModal({
                       {unitPricing.formattedPrice}
                     </span>
                     {unitPricing.formattedOriginalPrice && (
-                      <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#0B1933] border border-slate-200 dark:border-[#263752] text-xs font-mono-num text-slate-500 dark:text-[#AAB4C5] line-through">
+                      <span className="px-2 py-0.5 rounded-md bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs font-mono-num text-[#52627A] dark:text-[#AAB4C5] line-through">
                         {unitPricing.formattedOriginalPrice}
                       </span>
                     )}
                     {activePackage && (
-                      <span className="text-xs font-bold text-slate-800 dark:text-slate-200 bg-[#FFF7EE] dark:bg-[#0B1933] border border-[#FF9000]/35 dark:border-[#263752] px-2 py-0.5 rounded-md">
+                      <span className="text-xs font-bold text-[#06142F] dark:text-white bg-[#FFF7EE] dark:bg-[#0B1933] border border-[#FF9000]/35 dark:border-[#263752] px-2 py-0.5 rounded-md">
                         {lang === 'bn' ? activePackage.nameBn : activePackage.nameEn}
                       </span>
                     )}
                   </div>
 
                   {(product.validityBn || product.validityEn) && (
-                    <p className="text-xs font-semibold text-slate-800 dark:text-slate-200 bg-slate-50 dark:bg-[#0B1933] border border-slate-200 dark:border-[#263752] px-3 py-1.5 rounded-xl">
+                    <p className="text-xs font-semibold text-[#06142F] dark:text-white bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] px-3 py-1.5 rounded-xl">
                       {t(lang, 'validityLabel')}:{' '}
                       {lang === 'bn' ? product.validityBn || product.validityEn : product.validityEn || product.validityBn}
                     </p>
                   )}
 
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-[#AAB4C5] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#52627A] dark:text-[#AAB4C5] leading-relaxed">
                     {lang === 'bn' ? product.descriptionBn : product.descriptionEn}
                   </p>
                 </div>
               </div>
 
               <div className="space-y-2.5 pt-1">
-                <div className="flex items-center gap-1.5 text-xs font-extrabold text-slate-900 dark:text-slate-100 uppercase tracking-wide">
+                <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#06142F] dark:text-white uppercase tracking-wide">
                   <Layers className="w-4 h-4 text-[#FF9000]" />
                   <span>{t(lang, 'selectPackage')}</span>
                 </div>
@@ -486,7 +508,7 @@ export function ProductCheckoutModal({
                             ? 'border-red-200 dark:border-red-900/40 bg-red-50/40 dark:bg-red-950/20 opacity-65 cursor-not-allowed'
                             : isSel
                               ? 'border-[#FF9000] bg-[#FFF7EE]/70 dark:bg-[#0B1933] ring-1 ring-[#FF9000]/40'
-                              : 'border-slate-200 dark:border-[#263752] bg-slate-50 dark:bg-[#06142F] hover:border-[#FF9000]/60'
+                              : 'border-[#D5E0F2] dark:border-[#263752] bg-[#F5F8FD] dark:bg-[#06142F] hover:border-[#FF9000]/60'
                         }`}
                       >
                         <div className="mb-1 min-h-[16px]">
@@ -504,22 +526,22 @@ export function ProductCheckoutModal({
                             </span>
                           ) : null}
                         </div>
-                        <p className="text-xs font-bold text-slate-900 dark:text-slate-100 leading-snug">
+                        <p className="text-xs font-bold text-[#06142F] dark:text-white leading-snug">
                           {lang === 'bn' ? pkg.nameBn : pkg.nameEn}
                         </p>
                         {pkgDuration && (
-                          <p className="text-[10px] text-slate-500 dark:text-[#AAB4C5] mt-0.5 truncate">{pkgDuration}</p>
+                          <p className="text-[10px] text-[#52627A] dark:text-[#AAB4C5] mt-0.5 truncate">{pkgDuration}</p>
                         )}
                         <div className="flex items-baseline gap-1.5 mt-1">
                           <span
                             className={`text-sm font-extrabold font-mono-num ${
-                              pkgOut ? 'text-slate-400' : 'text-[#FF9000] dark:text-[#FFAA24]'
+                              pkgOut ? 'text-[#52627A] dark:text-[#AAB4C5]' : 'text-[#FF9000] dark:text-[#FFAA24]'
                             }`}
                           >
                             {pkgPrice.formattedPrice}
                           </span>
                           {pkgPrice.formattedOriginalPrice && (
-                            <span className="text-[10px] font-mono-num text-slate-500 dark:text-[#AAB4C5] line-through">
+                            <span className="text-[10px] font-mono-num text-[#52627A] dark:text-[#AAB4C5] line-through">
                               {pkgPrice.formattedOriginalPrice}
                             </span>
                           )}
@@ -533,21 +555,21 @@ export function ProductCheckoutModal({
               {(product.benefitsBn || product.benefitsEn || product.instructionsBn || product.instructionsEn) && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   {(product.benefitsBn || product.benefitsEn) && (
-                    <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B1933] border border-slate-200 dark:border-[#263752]">
-                      <p className="font-bold text-slate-900 dark:text-slate-100 mb-1">
+                    <div className="p-3.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752]">
+                      <p className="font-bold text-[#06142F] dark:text-white mb-1">
                         {lang === 'bn' ? 'সুবিধাসমূহ' : 'Key Benefits'}
                       </p>
-                      <p className="text-slate-600 dark:text-[#AAB4C5]">
+                      <p className="text-[#52627A] dark:text-[#AAB4C5]">
                         {lang === 'bn' ? product.benefitsBn : product.benefitsEn}
                       </p>
                     </div>
                   )}
                   {(product.instructionsBn || product.instructionsEn) && (
-                    <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B1933] border border-slate-200 dark:border-[#263752]">
-                      <p className="font-bold text-slate-900 dark:text-slate-100 mb-1">
+                    <div className="p-3.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752]">
+                      <p className="font-bold text-[#06142F] dark:text-white mb-1">
                         {lang === 'bn' ? 'ডেলিভারি নির্দেশনা' : 'Delivery Instructions'}
                       </p>
-                      <p className="text-slate-600 dark:text-[#AAB4C5]">
+                      <p className="text-[#52627A] dark:text-[#AAB4C5]">
                         {lang === 'bn' ? product.instructionsBn : product.instructionsEn}
                       </p>
                     </div>
@@ -556,23 +578,23 @@ export function ProductCheckoutModal({
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B1933] border border-slate-200 dark:border-[#263752] space-y-1.5">
-                  <p className="font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+                <div className="p-3.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] space-y-1.5">
+                  <p className="font-bold text-[#06142F] dark:text-white flex items-center gap-1.5">
                     <FileText className="w-3.5 h-3.5 text-[#FF9000]" />
                     {t(lang, 'rulesAndConditions')}
                   </p>
-                  <ul className="space-y-1 text-slate-600 dark:text-[#AAB4C5] list-disc pl-4">
+                  <ul className="space-y-1 text-[#52627A] dark:text-[#AAB4C5] list-disc pl-4">
                     {rules.slice(0, 2).map((r, i) => (
                       <li key={i}>{r}</li>
                     ))}
                   </ul>
                 </div>
-                <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B1933] border border-slate-200 dark:border-[#263752] space-y-1.5">
-                  <p className="font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+                <div className="p-3.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] space-y-1.5">
+                  <p className="font-bold text-[#06142F] dark:text-white flex items-center gap-1.5">
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
                     {t(lang, 'refundPolicyTitle')}
                   </p>
-                  <ul className="space-y-1 text-slate-600 dark:text-[#AAB4C5] list-disc pl-4">
+                  <ul className="space-y-1 text-[#52627A] dark:text-[#AAB4C5] list-disc pl-4">
                     {refundPolicy.slice(0, 2).map((r, i) => (
                       <li key={i}>{r}</li>
                     ))}
@@ -581,21 +603,21 @@ export function ProductCheckoutModal({
               </div>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
-                <div className="flex items-center gap-2 bg-slate-100 dark:bg-[#0B1933] px-3 py-1.5 rounded-xl border border-slate-200 dark:border-[#263752]">
+                <div className="flex items-center gap-2 bg-[#F5F8FD] dark:bg-[#0B1933] px-3 py-1.5 rounded-xl border border-[#D5E0F2] dark:border-[#263752]">
                   <button
                     type="button"
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                    className="w-7 h-7 rounded-lg bg-white dark:bg-[#06142F] font-bold text-slate-900 dark:text-slate-100"
+                    className="w-7 h-7 rounded-lg bg-white dark:bg-[#06142F] font-bold text-[#06142F] dark:text-white"
                   >
                     -
                   </button>
-                  <span className="w-6 text-center text-sm font-bold font-mono-num text-slate-900 dark:text-slate-100">
+                  <span className="w-6 text-center text-sm font-bold font-mono-num text-[#06142F] dark:text-white">
                     {quantity}
                   </span>
                   <button
                     type="button"
                     onClick={() => setQuantity((q) => Math.min(20, q + 1))}
-                    className="w-7 h-7 rounded-lg bg-white dark:bg-[#06142F] font-bold text-slate-900 dark:text-slate-100"
+                    className="w-7 h-7 rounded-lg bg-white dark:bg-[#06142F] font-bold text-[#06142F] dark:text-white"
                   >
                     +
                   </button>
@@ -608,7 +630,7 @@ export function ProductCheckoutModal({
                     onAddToCart(product, quantity, activePackage);
                     onClose();
                   }}
-                  className="flex-1 py-2.5 px-4 rounded-xl bg-slate-800 dark:bg-[#0B1933] border border-slate-700 dark:border-[#263752] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 hover:bg-slate-700 dark:hover:border-[#FF9000] disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-1 py-2.5 px-4 rounded-xl bg-[#0B1933] border border-[#263752] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 hover:border-[#FF9000] disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <ShoppingCart className="w-4 h-4" />
                   {!availableInCountry
@@ -648,22 +670,22 @@ export function ProductCheckoutModal({
 
               {productReviews.length > 0 && (
                 <div className="space-y-2.5 pt-2">
-                  <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                  <h4 className="text-sm font-bold text-[#06142F] dark:text-white">
                     {t(lang, 'customerReviews')}
                   </h4>
                   {productReviews.map((rev) => (
                     <div
                       key={rev.id}
-                      className="p-3 rounded-xl bg-slate-50 dark:bg-[#0B1933] border border-slate-200 dark:border-[#263752] text-xs"
+                      className="p-3 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs"
                     >
                       <div className="flex items-center justify-between mb-1">
-                        <span className="font-bold text-slate-900 dark:text-slate-100">{rev.authorName}</span>
+                        <span className="font-bold text-[#06142F] dark:text-white">{rev.authorName}</span>
                         <span className="inline-flex items-center gap-0.5 text-[#FF9000] font-bold">
                           <Star className="w-3.5 h-3.5 fill-current" />
                           {rev.rating}/5
                         </span>
                       </div>
-                      <p className="text-slate-600 dark:text-[#AAB4C5]">{rev.comment}</p>
+                      <p className="text-[#52627A] dark:text-[#AAB4C5]">{rev.comment}</p>
                     </div>
                   ))}
                 </div>
@@ -678,7 +700,8 @@ export function ProductCheckoutModal({
                 </div>
               )}
 
-              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B1933] border border-slate-200 dark:border-[#263752] flex items-center justify-between gap-2">
+              {/* Selected Package & Package Price Summary */}
+              <div className="p-3.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5 min-w-0">
                   {(product.brandKey || product.customLogoUrl) && (
                     <ServiceBrandLogo
@@ -688,33 +711,112 @@ export function ProductCheckoutModal({
                     />
                   )}
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
+                    <p className="text-xs font-bold text-[#06142F] dark:text-white truncate">
                       {lang === 'bn' ? product.titleBn : product.titleEn}
-                      {activePackage
+                      {activePackage && product.categoryId !== 'cat_ff_membership'
                         ? ` — ${lang === 'bn' ? activePackage.nameBn : activePackage.nameEn}`
                         : ''}{' '}
                       × {quantity}
                     </p>
-                    <p className="text-[11px] text-slate-500 dark:text-[#AAB4C5]">
+                    <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
                       {lang === 'bn' ? product.deliveryDurationBn : product.deliveryDurationEn}
                     </p>
                   </div>
                 </div>
                 <div className="text-right shrink-0">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#52627A] dark:text-[#AAB4C5]">
+                    {lang === 'bn' ? 'প্যাকেজ মূল্য' : 'Package Price'}
+                  </p>
                   <p className="text-xl font-extrabold font-mono-num text-[#FF9000] dark:text-[#FFAA24]">
                     {totalDisplayFormatted}
                   </p>
                   {unitPricing.displayCurrency !== 'BDT' && (
-                    <p className="text-[10px] font-mono-num text-slate-500 dark:text-[#AAB4C5]">
+                    <p className="text-[10px] font-mono-num text-[#52627A] dark:text-[#AAB4C5]">
                       ≈ ৳{totalCostBdt}
                     </p>
                   )}
                 </div>
               </div>
 
+              {/* Package Selection Switcher (for Free Fire Membership & Top Up or multi-tier products) */}
+              {siblingFfPackages.length > 1 ? (
+                <div className="space-y-2">
+                  <label className="block text-xs font-bold text-[#06142F] dark:text-white">
+                    {lang === 'bn' ? 'প্যাকেজ নির্বাচন (Package Selection)' : 'Package Selection'}
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {siblingFfPackages.map((sib) => {
+                      const isSel = sib.id === product.id;
+                      const sibPrice = resolvePrice(sib);
+                      return (
+                        <button
+                          key={sib.id}
+                          type="button"
+                          onClick={() => {
+                            setActiveProductOverride(sib);
+                            const pkgs = getNormalizedPackages(sib);
+                            setSelectedPackage(getFirstAvailablePackage(sib) || pkgs[0] || null);
+                          }}
+                          className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                            isSel
+                              ? 'border-[#FF9000] bg-[#FFF7EE] dark:bg-[#0B1933] ring-1 ring-[#FF9000]/40'
+                              : 'border-[#D5E0F2] dark:border-[#263752] bg-white dark:bg-[#06142F] hover:border-[#FF9000]/60'
+                          }`}
+                        >
+                          <p className="text-xs font-extrabold text-[#06142F] dark:text-white truncate">
+                            {lang === 'bn' ? sib.titleBn || sib.titleEn : sib.titleEn}
+                          </p>
+                          <p className="text-sm font-extrabold font-mono-num text-[#FF9000] dark:text-[#FFAA24] mt-0.5">
+                            {sibPrice.formattedPrice}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : packages.length > 1 ? (
+                <div className="space-y-2">
+                  <label className="block text-xs font-bold text-[#06142F] dark:text-white">
+                    {lang === 'bn' ? 'প্যাকেজ নির্বাচন (Package Selection)' : 'Package Selection'}
+                  </label>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {packages.map((pkg) => {
+                      const isSel = activePackage?.id === pkg.id;
+                      const pkgAvail = getPackageAvailability(pkg, product);
+                      const pkgOut = isProductOutOfStock || pkgAvail === 'out_of_stock';
+                      const pkgPrice = resolvePrice(product, pkg);
+                      return (
+                        <button
+                          key={pkg.id}
+                          type="button"
+                          disabled={pkgOut}
+                          onClick={() => {
+                            if (!pkgOut) setSelectedPackage(pkg);
+                          }}
+                          className={`p-2.5 rounded-xl border text-left transition-all ${
+                            pkgOut
+                              ? 'opacity-50 cursor-not-allowed border-red-300 dark:border-red-900/40'
+                              : isSel
+                                ? 'border-[#FF9000] bg-[#FFF7EE] dark:bg-[#0B1933] ring-1 ring-[#FF9000]/40 cursor-pointer'
+                                : 'border-[#D5E0F2] dark:border-[#263752] bg-white dark:bg-[#06142F] hover:border-[#FF9000]/60 cursor-pointer'
+                          }`}
+                        >
+                          <p className="text-[11px] font-extrabold text-[#06142F] dark:text-white truncate">
+                            {lang === 'bn' ? pkg.nameBn : pkg.nameEn}
+                          </p>
+                          <p className="text-xs font-extrabold font-mono-num text-[#FF9000] dark:text-[#FFAA24] mt-0.5">
+                            {pkgPrice.formattedPrice}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
+
               {!user && (
                 <div className="p-3 rounded-xl bg-[#FFF7EE] dark:bg-[#0B1933] border border-[#FF9000]/35 dark:border-[#263752] flex items-center justify-between gap-2 text-xs">
-                  <span className="font-bold text-slate-900 dark:text-slate-100">{t(lang, 'loginRequiredDesc')}</span>
+                  <span className="font-bold text-[#06142F] dark:text-white">{t(lang, 'loginRequiredDesc')}</span>
                   <button
                     type="button"
                     onClick={onOpenAuth}
@@ -737,7 +839,7 @@ export function ProductCheckoutModal({
               />
 
               <div className="space-y-2.5">
-                <label className="block text-xs font-bold text-slate-900 dark:text-slate-100">
+                <label className="block text-xs font-bold text-[#06142F] dark:text-white">
                   {t(lang, 'selectPaymentMethod')} ({countryInfo.flag} {countryInfo.nameEn})
                 </label>
 
@@ -748,12 +850,12 @@ export function ProductCheckoutModal({
                     className={`w-full p-2.5 rounded-xl border text-left transition-all ${
                       method === 'wallet'
                         ? 'border-[#FF9000] bg-[#FFF7EE]/70 dark:bg-[#0B1933] ring-1 ring-[#FF9000]/40'
-                        : 'border-slate-200 dark:border-[#263752] bg-white dark:bg-[#06142F] hover:border-[#FF9000]/50'
+                        : 'border-[#D5E0F2] dark:border-[#263752] bg-white dark:bg-[#06142F] hover:border-[#FF9000]/50'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <PaymentProviderLogo method="wallet" compact settings={settings} />
-                      <span className="text-xs font-mono-num font-bold text-slate-900 dark:text-slate-100">
+                      <span className="text-xs font-mono-num font-bold text-[#06142F] dark:text-white">
                         {formatBdt(walletBalance)}
                       </span>
                     </div>
@@ -772,9 +874,9 @@ export function ProductCheckoutModal({
               </div>
 
               {method === 'wallet' ? (
-                <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B1933] border border-slate-200 dark:border-[#263752] text-xs flex items-center gap-2.5">
+                <div className="p-3.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs flex items-center gap-2.5">
                   <Wallet className="w-4 h-4 text-[#FF9000] shrink-0" />
-                  <p className={walletSufficient ? 'text-slate-800 dark:text-slate-200' : 'text-rose-500 font-semibold'}>
+                  <p className={walletSufficient ? 'text-[#06142F] dark:text-white' : 'text-rose-500 font-semibold'}>
                     {walletSufficient
                       ? lang === 'bn'
                         ? `যাচাইকৃত ব্যালেন্স ${formatBdt(walletBalance)} থেকে ${totalDisplayFormatted} তাৎক্ষণিক পরিশোধ হবে।`
@@ -798,7 +900,7 @@ export function ProductCheckoutModal({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
+                      <label className="block text-xs font-bold text-[#06142F] dark:text-white mb-1">
                         {t(lang, 'senderNumberLabel')}
                       </label>
                       <input
@@ -807,11 +909,11 @@ export function ProductCheckoutModal({
                         value={senderNumber}
                         onChange={(e) => setSenderNumber(e.target.value)}
                         placeholder={countryInfo.dialCode === '+880' ? '01XXXXXXXXX' : `${countryInfo.dialCode}...`}
-                        className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#06142F] border border-slate-200 dark:border-[#263752] text-xs font-mono-num text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#FF9000]"
+                        className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-xs font-mono-num text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
+                      <label className="block text-xs font-bold text-[#06142F] dark:text-white mb-1">
                         {t(lang, 'txIdLabel')}
                       </label>
                       <input
@@ -820,7 +922,7 @@ export function ProductCheckoutModal({
                         value={txId}
                         onChange={(e) => setTxId(e.target.value.toUpperCase())}
                         placeholder="TXN9B72K..."
-                        className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#06142F] border border-slate-200 dark:border-[#263752] text-xs font-mono-num uppercase text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#FF9000]"
+                        className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] text-xs font-mono-num uppercase text-[#06142F] dark:text-white focus:outline-none focus:border-[#FF9000]"
                       />
                     </div>
                   </div>
@@ -848,13 +950,15 @@ export function ProductCheckoutModal({
               <button
                 type="submit"
                 disabled={submitting || !activePkgPurchasable || (method === 'wallet' && !walletSufficient)}
-                className="w-full py-3 rounded-xl dh-accent-gradient text-white font-bold text-sm shadow-md hover:opacity-95 disabled:opacity-60"
+                className="w-full py-3 rounded-xl dh-accent-gradient text-white font-bold text-sm shadow-md hover:opacity-95 disabled:opacity-60 cursor-pointer"
               >
                 {submitting
                   ? '...'
                   : !activePkgPurchasable
                     ? t(lang, 'outOfStock')
-                    : `${t(lang, 'submitPayment')} · ${totalDisplayFormatted}`}
+                    : lang === 'bn'
+                      ? `অর্ডার কনফার্ম করুন · ${totalDisplayFormatted}`
+                      : `Confirm Order · ${totalDisplayFormatted}`}
               </button>
             </form>
           )}

@@ -21,6 +21,10 @@ import ottBanglaCinemaImg from '../assets/images/ott_bangla_cinema_1794733166953
 import aiNeuralHologramImg from '../assets/images/ai_neural_hologram_1794733166943.jpg';
 import softwareWindowsOfficeImg from '../assets/images/software_windows_office_1794733168151.jpg';
 import telegramStarsVipImg from '../assets/images/telegram_stars_vip_1794733169136.jpg';
+import ffPromoPopupBannerImg from '../assets/images/ff_promo_popup_banner_1796051883760.jpg';
+import ffWeeklyLiteBadgeImg from '../assets/images/ff_weekly_lite_badge_1796051884721.jpg';
+import ffWeeklyPassBadgeImg from '../assets/images/ff_weekly_pass_badge_1796051884824.jpg';
+import ffMonthlyVipBadgeImg from '../assets/images/ff_monthly_vip_badge_1796051884511.jpg';
 
 export const STUDIO_IMAGES = {
   hero: heroImg,
@@ -46,6 +50,10 @@ export const STUDIO_IMAGES = {
   artClashFantasy: artClashFantasyImg,
   artWebCloudHosting: artWebCloudHostingImg,
   artAdobeCreativeStudio: artAdobeCreativeStudioImg,
+  ffPromoPopupBanner: ffPromoPopupBannerImg,
+  ffWeeklyLiteBadge: ffWeeklyLiteBadgeImg,
+  ffWeeklyPassBadge: ffWeeklyPassBadgeImg,
+  ffMonthlyVipBadge: ffMonthlyVipBadgeImg,
 } as const;
 
 const LEGACY_PATH_MAP: Record<string, string> = {
@@ -72,6 +80,10 @@ const LEGACY_PATH_MAP: Record<string, string> = {
   '/src/assets/images/ai_neural_hologram_1794733166943.jpg': aiNeuralHologramImg,
   '/src/assets/images/software_windows_office_1794733168151.jpg': softwareWindowsOfficeImg,
   '/src/assets/images/telegram_stars_vip_1794733169136.jpg': telegramStarsVipImg,
+  '/src/assets/images/ff_promo_popup_banner_1796051883760.jpg': ffPromoPopupBannerImg,
+  '/src/assets/images/ff_weekly_lite_badge_1796051884721.jpg': ffWeeklyLiteBadgeImg,
+  '/src/assets/images/ff_weekly_pass_badge_1796051884824.jpg': ffWeeklyPassBadgeImg,
+  '/src/assets/images/ff_monthly_vip_badge_1796051884511.jpg': ffMonthlyVipBadgeImg,
 };
 
 const STUDIO_BUNDLE_SET = new Set<string>([
@@ -98,6 +110,10 @@ const STUDIO_BUNDLE_SET = new Set<string>([
   artClashFantasyImg,
   artWebCloudHostingImg,
   artAdobeCreativeStudioImg,
+  ffPromoPopupBannerImg,
+  ffWeeklyLiteBadgeImg,
+  ffWeeklyPassBadgeImg,
+  ffMonthlyVipBadgeImg,
   ...Object.keys(LEGACY_PATH_MAP),
 ]);
 
@@ -126,6 +142,9 @@ export function resolveStudioImage(
   const bk = (brandKey || '').toLowerCase();
 
   // Specific Free Fire sub-products get distinct artwork
+  if (pid === 'prod_ff_mem_weekly_lite') return ffWeeklyLiteBadgeImg;
+  if (pid === 'prod_ff_mem_weekly') return ffWeeklyPassBadgeImg;
+  if (pid === 'prod_ff_mem_monthly') return ffMonthlyVipBadgeImg;
   if (pid === 'prod_ff_bd_diamonds' || bk === 'freefire') return ffDiamondsVaultImg;
   if (pid === 'prod_ff_weekly_monthly' || pid === 'prod_ff_weekly_lite' || bk === 'freefire_wm' || bk === 'freefire_wlite') {
     return ffMembershipPassImg;

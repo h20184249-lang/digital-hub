@@ -4,6 +4,7 @@ import {
   Bell,
   Calendar,
   CheckCircle2,
+  Copy,
   Edit3,
   Image as ImageIcon,
   KeyRound,
@@ -25,6 +26,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import {
+  AdminGoogleAuthConfig,
   AdminSecurityPayload,
   Announcement,
   AnnouncementType,
@@ -42,6 +44,10 @@ import {
   SupportTicket,
   UserProfile,
 } from '../../types/marketplace';
+import {
+  fetchAdminGoogleAuthConfig,
+  saveAdminGoogleAuthConfig,
+} from '../../lib/authClient';
 import {
   deleteAdminPushDevice,
   fetchAdminPushDevices,
@@ -1003,7 +1009,8 @@ export function AdminSettingsPanel({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5 text-xs">
+    <div className="space-y-5 text-xs">
+    <form onSubmit={handleSubmit} className="space-y-5">
       {/* Brand Identity */}
       <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-5 space-y-4">
         <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white">
@@ -1152,6 +1159,7 @@ export function AdminSettingsPanel({
             [
               ['maintenanceMode', 'Maintenance Mode (Admin bypass stays active)', true],
               ['registrationEnabled', 'Public Registration Enabled', false],
+              ['googleAuthEnabled', 'Google Sign-In / Sign-Up (OAuth 2.0)', false],
               ['emailAuthEnabled', 'Email + Password Auth Enabled', false],
               ['phoneAuthEnabled', 'Bangladesh Phone (+880) Auth Enabled', false],
               ['withdrawalsEnabled', 'User Withdrawals Enabled', false],
@@ -1400,6 +1408,230 @@ export function AdminSettingsPanel({
           await commitSave(draft);
         }}
       />
+    </form>
+
+    <AdminGoogleOAuthSettingsCard lang={lang} onSuccess={onSuccess} onError={onError} />
+    </div>
+  );
+}
+
+function AdminGoogleOAuthSettingsCard({
+  lang,
+  onSuccess,
+  onError,
+}: {
+  lang: Language;
+  onSuccess: (msg: string) => void;
+  onError: (msg: string) => void;
+}) {
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [config, setConfig] = useState<AdminGoogleAuthConfig | null>(null);
+  const [enabled, setEnabled] = useState(true);
+  const [clientId, setClientId] = useState('');
+  const [clientSecretInput, setClientSecretInput] = useState('');
+  const [clearSecret, setClearSecret] = useState(false);
+  const [redirectUri, setRedirectUri] = useState('');
+  const [copiedRedirect, setCopiedRedirect] = useState(false);
+
+  const loadConfig = async () => {
+    setLoading(true);
+    try {
+      const cfg = await fetchAdminGoogleAuthConfig();
+      setConfig(cfg);
+      setEnabled(cfg.enabled);
+      setClientId(cfg.clientId || '');
+      setRedirectUri(cfg.redirectUri || '');
+      setClientSecretInput('');
+      setClearSecret(false);
+    } catch (err) {
+      onError(err instanceof Error ? err.message : 'Failed to load Google OAuth config.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void loadConfig();
+  }, []);
+
+  const callbackToDisplay = config?.effectiveRedirectUri || `${window.location.origin}/api/auth/google/callback`;
+
+  const handleSave = async (e: FormEvent) => {
+    e.preventDefault();
+    if (saving) return;
+    setSaving(true);
+    try {
+      const updated = await saveAdminGoogleAuthConfig({
+        enabled,
+        clientId,
+        clientSecret: clientSecretInput,
+        clearClientSecret: clearSecret,
+        redirectUri,
+      });
+      setConfig(updated);
+      setClientSecretInput('');
+      setClearSecret(false);
+      onSuccess(
+        lang === 'bn'
+          ? 'Google OAuth 2.0 সেটিংস সফলভাবে সংরক্ষিত হয়েছে।'
+          : 'Google OAuth 2.0 configuration saved.'
+      );
+    } catch (err) {
+      onError(err instanceof Error ? err.message : 'Failed to save Google OAuth settings.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form
+      onSubmit={handleSave}
+      className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-5 space-y-4 text-xs"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-[#FF9000]" />
+            <span>
+              {lang === 'bn'
+                ? 'Google OAuth 2.0 / OpenID সেটিংস (Firebase ছাড়া)'
+                : 'Google OAuth 2.0 / OpenID Connect Settings (No Firebase)'}
+            </span>
+          </h3>
+          <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] mt-0.5">
+            {lang === 'bn'
+              ? 'সরাসরি Google Cloud OAuth 2.0 Client ID এবং Secret সেট করুন। Client Secret সার্ভার থেকে কখনো প্রদর্শিত হয় না।'
+              : 'Configure real Google Cloud OAuth 2.0 credentials. Client secrets remain write-only on the server.'}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span
+            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border ${
+              config?.configured && enabled
+                ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-[#16A34A]'
+                : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-[#FF9000]'
+            }`}
+          >
+            {loading
+              ? 'Checking...'
+              : config?.configured && enabled
+                ? `Active (${config.source.toUpperCase()})`
+                : !enabled
+                  ? 'Disabled'
+                  : 'Credentials Required'}
+          </span>
+          <label className="inline-flex items-center gap-1.5 font-bold cursor-pointer px-2.5 py-1 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752]">
+            <input
+              type="checkbox"
+              checked={enabled}
+              onChange={(e) => setEnabled(e.target.checked)}
+              className="accent-[#FF9000] w-3.5 h-3.5"
+            />
+            <span>{enabled ? 'ON' : 'OFF'}</span>
+          </label>
+        </div>
+      </div>
+
+      <div className="p-3 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="min-w-0">
+          <p className="font-bold text-[#06142F] dark:text-white text-[11px]">
+            Authorized Redirect URI (Add in Google Cloud Console)
+          </p>
+          <p className="font-mono-num text-[11px] text-[#FF9000] truncate">{callbackToDisplay}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            navigator.clipboard.writeText(callbackToDisplay).catch(() => {});
+            setCopiedRedirect(true);
+            setTimeout(() => setCopiedRedirect(false), 1800);
+          }}
+          className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer"
+        >
+          <Copy className="w-3.5 h-3.5 text-[#FF9000]" />
+          <span>{copiedRedirect ? 'Copied' : 'Copy URI'}</span>
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label className="block font-bold mb-1">Google OAuth Client ID</label>
+          <input
+            type="text"
+            value={clientId}
+            onChange={(e) => setClientId(e.target.value)}
+            placeholder="1234567890-xxxxx.apps.googleusercontent.com"
+            className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
+          />
+        </div>
+        <div>
+          <div className="flex items-center justify-between mb-1">
+            <label className="font-bold">Google OAuth Client Secret (Write-Only)</label>
+            {config?.hasClientSecret && (
+              <span className="text-[10px] font-bold text-[#16A34A]">
+                Saved ({config.clientSecretPreview})
+              </span>
+            )}
+          </div>
+          <input
+            type="password"
+            value={clientSecretInput}
+            onChange={(e) => {
+              setClientSecretInput(e.target.value);
+              if (e.target.value) setClearSecret(false);
+            }}
+            placeholder={
+              config?.hasClientSecret
+                ? 'Leave blank to keep existing secret'
+                : 'GOCSPX-...'
+            }
+            className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
+          />
+        </div>
+        <div className="sm:col-span-2">
+          <label className="block font-bold mb-1">
+            Custom Redirect URI Override (Optional — leave blank for automatic domain callback)
+          </label>
+          <input
+            type="url"
+            value={redirectUri}
+            onChange={(e) => setRedirectUri(e.target.value)}
+            placeholder={`${window.location.origin}/api/auth/google/callback`}
+            className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] font-mono-num text-[#06142F] dark:text-white"
+          />
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {config?.hasClientSecret && config.source !== 'env' ? (
+          <label className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#DC2626] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={clearSecret}
+              onChange={(e) => {
+                setClearSecret(e.target.checked);
+                if (e.target.checked) setClientSecretInput('');
+              }}
+              className="accent-[#DC2626] w-3.5 h-3.5"
+            />
+            <span>Clear stored DB secret</span>
+          </label>
+        ) : (
+          <span className="text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
+            Env secrets (`GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`) work automatically as fallback.
+          </span>
+        )}
+        <button
+          type="submit"
+          disabled={saving || loading}
+          className="px-4 py-2 rounded-xl dh-accent-gradient text-white font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
+        >
+          <Save className="w-3.5 h-3.5" />
+          <span>{saving ? 'Saving...' : 'Save Google OAuth Config'}</span>
+        </button>
+      </div>
     </form>
   );
 }

@@ -311,6 +311,7 @@ export function CategoryCatalogPage({
   }, [initialCatalogSection]);
 
   const routeCatMap: Partial<Record<AppRoute, string>> = {
+    'free-fire-topup': 'cat_ff_membership',
     'gaming-store': 'cat_gaming',
     'gift-cards': 'cat_giftcards',
     'streaming-store': 'cat_streaming',
