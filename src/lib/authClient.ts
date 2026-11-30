@@ -1,4 +1,10 @@
-import { apiUrl } from './apiClient';
+import {
+  apiFetch,
+  clearCachedAuthHint,
+  publishAuthSync,
+  refreshAuthSession,
+  writeCachedAuthHint,
+} from './apiClient';
 import {
   AdminGoogleAuthConfig,
   AuthUser,
@@ -89,17 +95,21 @@ export function normalizeEmailAddressClient(raw: string): string | null {
   return normalized;
 }
 
-async function postAuthJson<T>(path: string, body?: Record<string, unknown>): Promise<T> {
+async function postAuthJson<T>(
+  path: string,
+  body?: Record<string, unknown>,
+  options?: { skipAutoRefresh?: boolean }
+): Promise<T> {
   let resp: Response;
   try {
-    resp = await fetch(apiUrl(path), {
+    resp = await apiFetch(path, {
       method: 'POST',
-      credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
       },
       body: body !== undefined ? JSON.stringify(body) : '{}',
+      skipAutoRefresh: options?.skipAutoRefresh,
     });
   } catch {
     throw new AuthApiError(
@@ -145,17 +155,24 @@ export async function registerWithPhone(input: {
   countryCode?: string;
   preferredCurrency?: string;
 }): Promise<RegisterAuthResult> {
-  return postAuthJson<RegisterAuthResult>('/api/auth/register', {
-    authMethod: 'phone',
-    fullName: input.fullName.trim(),
-    phone: input.phone.trim(),
-    password: input.password,
-    confirmPassword: input.confirmPassword,
-    referralCode: (input.referralCode || '').trim(),
-    language: input.language || 'bn',
-    ...(input.countryCode ? { countryCode: input.countryCode } : {}),
-    ...(input.preferredCurrency ? { preferredCurrency: input.preferredCurrency } : {}),
-  });
+  const res = await postAuthJson<RegisterAuthResult>(
+    '/api/auth/register',
+    {
+      authMethod: 'phone',
+      fullName: input.fullName.trim(),
+      phone: input.phone.trim(),
+      password: input.password,
+      confirmPassword: input.confirmPassword,
+      referralCode: (input.referralCode || '').trim(),
+      language: input.language || 'bn',
+      ...(input.countryCode ? { countryCode: input.countryCode } : {}),
+      ...(input.preferredCurrency ? { preferredCurrency: input.preferredCurrency } : {}),
+    },
+    { skipAutoRefresh: true }
+  );
+  writeCachedAuthHint(res.user, res.profile);
+  publishAuthSync('LOGIN', { user: res.user, profile: res.profile });
+  return res;
 }
 
 export async function registerWithEmail(input: {
@@ -168,17 +185,24 @@ export async function registerWithEmail(input: {
   countryCode?: string;
   preferredCurrency?: string;
 }): Promise<RegisterAuthResult> {
-  return postAuthJson<RegisterAuthResult>('/api/auth/register', {
-    authMethod: 'email',
-    fullName: input.fullName.trim(),
-    email: input.email.trim().toLowerCase(),
-    password: input.password,
-    confirmPassword: input.confirmPassword,
-    referralCode: (input.referralCode || '').trim(),
-    language: input.language || 'bn',
-    ...(input.countryCode ? { countryCode: input.countryCode } : {}),
-    ...(input.preferredCurrency ? { preferredCurrency: input.preferredCurrency } : {}),
-  });
+  const res = await postAuthJson<RegisterAuthResult>(
+    '/api/auth/register',
+    {
+      authMethod: 'email',
+      fullName: input.fullName.trim(),
+      email: input.email.trim().toLowerCase(),
+      password: input.password,
+      confirmPassword: input.confirmPassword,
+      referralCode: (input.referralCode || '').trim(),
+      language: input.language || 'bn',
+      ...(input.countryCode ? { countryCode: input.countryCode } : {}),
+      ...(input.preferredCurrency ? { preferredCurrency: input.preferredCurrency } : {}),
+    },
+    { skipAutoRefresh: true }
+  );
+  writeCachedAuthHint(res.user, res.profile);
+  publishAuthSync('LOGIN', { user: res.user, profile: res.profile });
+  return res;
 }
 
 export interface LoginAuthResult {
@@ -194,26 +218,43 @@ export async function loginWithPhone(input: {
   password: string;
   countryCode?: string;
 }): Promise<LoginAuthResult> {
-  return postAuthJson<LoginAuthResult>('/api/auth/login', {
-    authMethod: 'phone',
-    phone: input.phone.trim(),
-    password: input.password,
-    ...(input.countryCode ? { countryCode: input.countryCode } : {}),
-  });
+  const res = await postAuthJson<LoginAuthResult>(
+    '/api/auth/login',
+    {
+      authMethod: 'phone',
+      phone: input.phone.trim(),
+      password: input.password,
+      ...(input.countryCode ? { countryCode: input.countryCode } : {}),
+    },
+    { skipAutoRefresh: true }
+  );
+  writeCachedAuthHint(res.user, res.profile);
+  publishAuthSync('LOGIN', { user: res.user, profile: res.profile });
+  return res;
 }
 
 export async function loginWithEmail(input: {
   email: string;
   password: string;
 }): Promise<LoginAuthResult> {
-  return postAuthJson<LoginAuthResult>('/api/auth/login', {
-    authMethod: 'email',
-    email: input.email.trim().toLowerCase(),
-    password: input.password,
-  });
+  const res = await postAuthJson<LoginAuthResult>(
+    '/api/auth/login',
+    {
+      authMethod: 'email',
+      email: input.email.trim().toLowerCase(),
+      password: input.password,
+    },
+    { skipAutoRefresh: true }
+  );
+  writeCachedAuthHint(res.user, res.profile);
+  publishAuthSync('LOGIN', { user: res.user, profile: res.profile });
+  return res;
 }
 
+export type SessionCheckStatus = 'authenticated' | 'unauthenticated' | 'network_error';
+
 export interface CurrentSessionResult {
+  status: SessionCheckStatus;
   authenticated: boolean;
   user: AuthUser | null;
   profile: UserProfile | null;
@@ -222,48 +263,114 @@ export interface CurrentSessionResult {
 
 export async function fetchCurrentSession(): Promise<CurrentSessionResult> {
   try {
-    const resp = await fetch(apiUrl('/api/auth/me'), {
+    let resp = await apiFetch('/api/auth/me', {
       method: 'GET',
-      credentials: 'include',
       headers: { Accept: 'application/json' },
     });
-    if (!resp.ok) {
-      return { authenticated: false, user: null, profile: null, isAdmin: false };
+
+    if (resp.status === 401) {
+      const outcome = await refreshAuthSession(true);
+      if (outcome === 'refreshed') {
+        resp = await apiFetch('/api/auth/me', {
+          method: 'GET',
+          headers: { Accept: 'application/json' },
+          skipAutoRefresh: true,
+        });
+      } else if (outcome === 'invalid') {
+        clearCachedAuthHint();
+        return {
+          status: 'unauthenticated',
+          authenticated: false,
+          user: null,
+          profile: null,
+          isAdmin: false,
+        };
+      } else {
+        return {
+          status: 'network_error',
+          authenticated: false,
+          user: null,
+          profile: null,
+          isAdmin: false,
+        };
+      }
     }
-    const data = (await resp.json().catch(() => ({}))) as {
+
+    if (!resp.ok) {
+      return {
+        status: 'network_error',
+        authenticated: false,
+        user: null,
+        profile: null,
+        isAdmin: false,
+      };
+    }
+
+    const data = (await resp.json().catch(() => null)) as {
       authenticated?: boolean;
       user?: AuthUser | null;
       profile?: UserProfile | null;
       role?: string;
       adminRole?: string;
-    };
-    if (!data.authenticated || !data.user) {
-      return { authenticated: false, user: null, profile: null, isAdmin: false };
+    } | null;
+
+    if (!data) {
+      return {
+        status: 'network_error',
+        authenticated: false,
+        user: null,
+        profile: null,
+        isAdmin: false,
+      };
     }
+
+    if (!data.authenticated || !data.user) {
+      clearCachedAuthHint();
+      return {
+        status: 'unauthenticated',
+        authenticated: false,
+        user: null,
+        profile: null,
+        isAdmin: false,
+      };
+    }
+
     const isAdmin =
       data.user.role === 'admin' ||
       data.user.role === 'super_admin' ||
       data.role === 'admin' ||
       data.adminRole === 'admin' ||
       data.adminRole === 'super_admin';
+
+    writeCachedAuthHint(data.user, data.profile || null);
+
     return {
+      status: 'authenticated',
       authenticated: true,
       user: data.user,
       profile: data.profile || null,
       isAdmin,
     };
   } catch {
-    return { authenticated: false, user: null, profile: null, isAdmin: false };
+    return {
+      status: 'network_error',
+      authenticated: false,
+      user: null,
+      profile: null,
+      isAdmin: false,
+    };
   }
 }
 
 export async function logoutSession(): Promise<void> {
+  clearCachedAuthHint();
+  publishAuthSync('LOGOUT');
   try {
-    await fetch(apiUrl('/api/auth/logout'), {
+    await apiFetch('/api/auth/logout', {
       method: 'POST',
-      credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: '{}',
+      skipAutoRefresh: true,
     });
   } catch {
     // Non-fatal
@@ -271,7 +378,10 @@ export async function logoutSession(): Promise<void> {
 }
 
 export async function logoutAllSessions(): Promise<{ ok: true; revokedAt?: number }> {
-  return postAuthJson<{ ok: true; revokedAt?: number }>('/api/auth/logout-all');
+  const res = await postAuthJson<{ ok: true; revokedAt?: number }>('/api/auth/logout-all');
+  clearCachedAuthHint();
+  publishAuthSync('LOGOUT');
+  return res;
 }
 
 export async function changePasswordWithCurrent(input: {
@@ -313,19 +423,21 @@ export async function resetPasswordWithRecoveryCode(input: {
 }
 
 export async function fetchGoogleAuthConfig(): Promise<GoogleAuthPublicConfig> {
+  const originFallback =
+    typeof window !== 'undefined' && window.location ? window.location.origin : '';
   try {
-    const resp = await fetch(apiUrl('/api/auth/google/config'), {
+    const resp = await apiFetch('/api/auth/google/config', {
       method: 'GET',
-      credentials: 'include',
       headers: { Accept: 'application/json' },
+      skipAutoRefresh: true,
     });
     if (!resp.ok) {
       return {
         enabled: true,
         configured: false,
         clientId: '',
-        redirectUri: `${window.location.origin}/api/auth/google/callback`,
-        defaultCallbackUrl: `${window.location.origin}/api/auth/google/callback`,
+        redirectUri: `${originFallback}/api/auth/google/callback`,
+        defaultCallbackUrl: `${originFallback}/api/auth/google/callback`,
       };
     }
     const data = (await resp.json().catch(() => ({}))) as Partial<GoogleAuthPublicConfig>;
@@ -336,19 +448,19 @@ export async function fetchGoogleAuthConfig(): Promise<GoogleAuthPublicConfig> {
       redirectUri:
         typeof data.redirectUri === 'string'
           ? data.redirectUri
-          : `${window.location.origin}/api/auth/google/callback`,
+          : `${originFallback}/api/auth/google/callback`,
       defaultCallbackUrl:
         typeof data.defaultCallbackUrl === 'string'
           ? data.defaultCallbackUrl
-          : `${window.location.origin}/api/auth/google/callback`,
+          : `${originFallback}/api/auth/google/callback`,
     };
   } catch {
     return {
       enabled: true,
       configured: false,
       clientId: '',
-      redirectUri: `${window.location.origin}/api/auth/google/callback`,
-      defaultCallbackUrl: `${window.location.origin}/api/auth/google/callback`,
+      redirectUri: `${originFallback}/api/auth/google/callback`,
+      defaultCallbackUrl: `${originFallback}/api/auth/google/callback`,
     };
   }
 }
@@ -360,15 +472,19 @@ export async function requestGoogleAuthUrl(input: {
   countryCode?: string;
   preferredCurrency?: string;
 }): Promise<{ ok: true; authUrl: string; redirectUri: string }> {
-  return postAuthJson<{ ok: true; authUrl: string; redirectUri: string }>('/api/auth/google/url', {
-    mode: input.mode,
-    referralCode: (input.referralCode || '').trim().toUpperCase(),
-    language: input.language || 'bn',
-    ...(input.countryCode ? { countryCode: input.countryCode } : {}),
-    ...(input.preferredCurrency ? { preferredCurrency: input.preferredCurrency } : {}),
-    redirectUri: `${window.location.origin}/api/auth/google/callback`,
-    openerOrigin: window.location.origin,
-  });
+  return postAuthJson<{ ok: true; authUrl: string; redirectUri: string }>(
+    '/api/auth/google/url',
+    {
+      mode: input.mode,
+      referralCode: (input.referralCode || '').trim().toUpperCase(),
+      language: input.language || 'bn',
+      ...(input.countryCode ? { countryCode: input.countryCode } : {}),
+      ...(input.preferredCurrency ? { preferredCurrency: input.preferredCurrency } : {}),
+      redirectUri: `${window.location.origin}/api/auth/google/callback`,
+      openerOrigin: window.location.origin,
+    },
+    { skipAutoRefresh: true }
+  );
 }
 
 export interface GoogleCompleteAuthResult {
@@ -379,15 +495,21 @@ export interface GoogleCompleteAuthResult {
 }
 
 export async function completeGoogleOAuthTicket(ticket: string): Promise<GoogleCompleteAuthResult> {
-  return postAuthJson<GoogleCompleteAuthResult>('/api/auth/google/complete', {
-    ticket: ticket.trim(),
-  });
+  const res = await postAuthJson<GoogleCompleteAuthResult>(
+    '/api/auth/google/complete',
+    {
+      ticket: ticket.trim(),
+    },
+    { skipAutoRefresh: true }
+  );
+  writeCachedAuthHint(res.user, res.profile);
+  publishAuthSync('LOGIN', { user: res.user, profile: res.profile });
+  return res;
 }
 
 export async function fetchAdminGoogleAuthConfig(): Promise<AdminGoogleAuthConfig> {
-  const resp = await fetch(apiUrl('/api/admin/google-auth-config'), {
+  const resp = await apiFetch('/api/admin/google-auth-config', {
     method: 'GET',
-    credentials: 'include',
     headers: { Accept: 'application/json' },
   });
   const data = (await resp.json().catch(() => ({}))) as {

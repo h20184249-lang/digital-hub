@@ -1,11 +1,18 @@
 import type express from 'express';
+import { getRuntimeEnvVar } from './db.ts';
 
 const PBKDF2_ITERATIONS = 100000;
 const PBKDF2_HASH_BYTES = 32;
 const PBKDF2_SALT_BYTES = 16;
 
+export const ACCESS_COOKIE_NAME = 'dh_access';
+export const ACCESS_TTL_SECONDS = 60 * 15; // 15 minutes
+export const REFRESH_COOKIE_NAME = 'dh_refresh';
+export const REFRESH_TTL_SECONDS = 60 * 60 * 24 * 180; // 180 days (sliding persistent login)
+
+// Legacy session cookie name preserved for seamless migration & cleanup
 export const SESSION_COOKIE_NAME = 'dh_session';
-export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
+export const SESSION_TTL_SECONDS = REFRESH_TTL_SECONDS;
 
 const BENGALI_DIGITS_MAP: Record<string, string> = {
   '০': '0',
@@ -248,6 +255,93 @@ export async function runDummyPasswordWork(password: string): Promise<void> {
   await verifySecretPbkdf2(password, DUMMY_PBKDF2_HASH).catch(() => false);
 }
 
+export interface AccessTokenPayload {
+  sid: string;
+  uid: string;
+  iat: number;
+  exp: number;
+}
+
+function utf8ToBase64Url(input: string): string {
+  return bytesToBase64Url(new TextEncoder().encode(input));
+}
+
+function base64UrlToUtf8(input: string): string {
+  return new TextDecoder().decode(base64UrlToBytes(input));
+}
+
+async function importHmacKey(secret: string): Promise<CryptoKey> {
+  return globalThis.crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+}
+
+export async function signAccessToken(
+  payload: AccessTokenPayload,
+  secret: string
+): Promise<string> {
+  const headerAndPayload = `dh1.${utf8ToBase64Url(JSON.stringify(payload))}`;
+  const key = await importHmacKey(secret);
+  const sigBuf = await globalThis.crypto.subtle.sign(
+    'HMAC',
+    key,
+    new TextEncoder().encode(headerAndPayload)
+  );
+  return `${headerAndPayload}.${bytesToBase64Url(new Uint8Array(sigBuf))}`;
+}
+
+export async function verifyAccessToken(
+  token: string,
+  secret: string
+): Promise<AccessTokenPayload | null> {
+  if (!token || typeof token !== 'string' || !secret) return null;
+  const parts = token.split('.');
+  if (parts.length !== 3 || parts[0] !== 'dh1' || !parts[1] || !parts[2]) {
+    return null;
+  }
+  try {
+    const signingInput = `${parts[0]}.${parts[1]}`;
+    const key = await importHmacKey(secret);
+    const expectedSigBuf = await globalThis.crypto.subtle.sign(
+      'HMAC',
+      key,
+      new TextEncoder().encode(signingInput)
+    );
+    const expectedSig = new Uint8Array(expectedSigBuf);
+    const actualSig = base64UrlToBytes(parts[2]);
+    if (!timingSafeEqualBytes(actualSig, expectedSig)) {
+      return null;
+    }
+    const parsed = JSON.parse(base64UrlToUtf8(parts[1])) as Partial<AccessTokenPayload>;
+    if (
+      !parsed ||
+      typeof parsed.sid !== 'string' ||
+      !parsed.sid ||
+      typeof parsed.uid !== 'string' ||
+      !parsed.uid ||
+      typeof parsed.iat !== 'number' ||
+      typeof parsed.exp !== 'number'
+    ) {
+      return null;
+    }
+    if (parsed.exp <= Date.now()) {
+      return null;
+    }
+    return {
+      sid: parsed.sid,
+      uid: parsed.uid,
+      iat: parsed.iat,
+      exp: parsed.exp,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export function parseCookies(cookieHeader: string | undefined): Record<string, string> {
   const result: Record<string, string> = {};
   if (!cookieHeader) return result;
@@ -267,24 +361,121 @@ export function parseCookies(cookieHeader: string | undefined): Record<string, s
   return result;
 }
 
+function getRequestHost(req: express.Request): string {
+  return String(req.headers['x-forwarded-host'] || req.headers.host || '')
+    .split(',')[0]
+    .trim()
+    .toLowerCase();
+}
+
+function isLocalhostHost(host: string): boolean {
+  return (
+    host === 'localhost' ||
+    host.startsWith('localhost:') ||
+    host === '127.0.0.1' ||
+    host.startsWith('127.0.0.1:') ||
+    host === '[::1]' ||
+    host.startsWith('[::1]:')
+  );
+}
+
 function isHttpsRequest(req: express.Request): boolean {
-  if (req.secure) return true;
+  if (req.secure || req.protocol === 'https') return true;
   const forwardedProto = String(req.headers['x-forwarded-proto'] || '')
     .split(',')[0]
     .trim()
     .toLowerCase();
   if (forwardedProto === 'https') return true;
-  const origin = String(req.headers.origin || '').toLowerCase();
-  if (origin.startsWith('https://')) return true;
   const cfVisitor = String(req.headers['cf-visitor'] || '');
   if (cfVisitor.includes('"https"')) return true;
+  const origin = String(req.headers.origin || '').toLowerCase();
+  if (origin.startsWith('https://')) return true;
+  const referer = String(req.headers.referer || '').toLowerCase();
+  if (referer.startsWith('https://')) return true;
+  const host = getRequestHost(req);
+  if (host && !isLocalhostHost(host) && getRuntimeEnvVar('APP_URL').startsWith('https://')) {
+    return true;
+  }
   return false;
 }
 
-function isEmbeddedPreviewHost(req: express.Request): boolean {
-  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').toLowerCase();
-  const origin = String(req.headers.origin || '').toLowerCase();
-  return host.includes('.run.app') || origin.includes('.run.app');
+function isCrossSiteOrEmbeddedRequest(req: express.Request): boolean {
+  const host = getRequestHost(req);
+  const origin = String(req.headers.origin || '').trim().toLowerCase();
+  if (host.includes('.run.app') || origin.includes('.run.app')) return true;
+  if (origin.startsWith('capacitor://')) return true;
+  const secFetchSite = String(req.headers['sec-fetch-site'] || '').trim().toLowerCase();
+  if (secFetchSite === 'cross-site') return true;
+  const secFetchDest = String(req.headers['sec-fetch-dest'] || '').trim().toLowerCase();
+  if (secFetchDest === 'iframe') return true;
+  if (origin && host) {
+    try {
+      const originHost = new URL(origin).host.toLowerCase();
+      if (originHost !== host) return true;
+    } catch {
+      // ignore malformed origin
+    }
+  }
+  return false;
+}
+
+function buildCookieString(
+  req: express.Request,
+  name: string,
+  value: string,
+  maxAgeSeconds: number
+): string {
+  const isHttps = isHttpsRequest(req);
+  const crossSite = isHttps && isCrossSiteOrEmbeddedRequest(req);
+  const clampedMaxAge = Math.max(0, Math.floor(maxAgeSeconds));
+  const expiresUtc =
+    clampedMaxAge <= 0
+      ? 'Thu, 01 Jan 1970 00:00:00 GMT'
+      : new Date(Date.now() + clampedMaxAge * 1000).toUTCString();
+
+  const parts = [
+    `${name}=${clampedMaxAge <= 0 ? '' : encodeURIComponent(value)}`,
+    'Path=/',
+    'HttpOnly',
+    `Max-Age=${clampedMaxAge}`,
+    `Expires=${expiresUtc}`,
+  ];
+  if (crossSite) {
+    parts.push('SameSite=None', 'Secure', 'Partitioned');
+  } else {
+    parts.push('SameSite=Lax');
+    if (isHttps) parts.push('Secure');
+  }
+  return parts.join('; ');
+}
+
+export function setAccessCookieOnly(
+  req: express.Request,
+  res: express.Response,
+  accessToken: string,
+  maxAgeSeconds = ACCESS_TTL_SECONDS
+): void {
+  res.append('Set-Cookie', buildCookieString(req, ACCESS_COOKIE_NAME, accessToken, maxAgeSeconds));
+}
+
+export function setAuthCookies(
+  req: express.Request,
+  res: express.Response,
+  accessToken: string,
+  refreshToken: string,
+  accessMaxAgeSeconds = ACCESS_TTL_SECONDS,
+  refreshMaxAgeSeconds = REFRESH_TTL_SECONDS
+): void {
+  res.append('Set-Cookie', buildCookieString(req, ACCESS_COOKIE_NAME, accessToken, accessMaxAgeSeconds));
+  res.append('Set-Cookie', buildCookieString(req, REFRESH_COOKIE_NAME, refreshToken, refreshMaxAgeSeconds));
+  // Clear legacy single-cookie name if present so future requests use dh_access + dh_refresh cleanly
+  res.append('Set-Cookie', buildCookieString(req, SESSION_COOKIE_NAME, '', 0));
+}
+
+export function clearAuthCookies(req: express.Request, res: express.Response): void {
+  res.append('Set-Cookie', buildCookieString(req, ACCESS_COOKIE_NAME, '', 0));
+  res.append('Set-Cookie', buildCookieString(req, REFRESH_COOKIE_NAME, '', 0));
+  res.append('Set-Cookie', buildCookieString(req, SESSION_COOKIE_NAME, '', 0));
 }
 
 export function setSessionCookie(
@@ -293,38 +484,9 @@ export function setSessionCookie(
   rawToken: string,
   maxAgeSeconds = SESSION_TTL_SECONDS
 ): void {
-  const isHttps = isHttpsRequest(req);
-  const embeddedPreview = isHttps && isEmbeddedPreviewHost(req);
-  const parts = [
-    `${SESSION_COOKIE_NAME}=${encodeURIComponent(rawToken)}`,
-    'Path=/',
-    'HttpOnly',
-    `Max-Age=${maxAgeSeconds}`,
-  ];
-  if (embeddedPreview) {
-    parts.push('SameSite=None', 'Secure', 'Partitioned');
-  } else {
-    parts.push('SameSite=Lax');
-    if (isHttps) parts.push('Secure');
-  }
-  res.append('Set-Cookie', parts.join('; '));
+  res.append('Set-Cookie', buildCookieString(req, SESSION_COOKIE_NAME, rawToken, maxAgeSeconds));
 }
 
 export function clearSessionCookie(req: express.Request, res: express.Response): void {
-  const isHttps = isHttpsRequest(req);
-  const embeddedPreview = isHttps && isEmbeddedPreviewHost(req);
-  const parts = [
-    `${SESSION_COOKIE_NAME}=`,
-    'Path=/',
-    'HttpOnly',
-    'Max-Age=0',
-    'Expires=Thu, 01 Jan 1970 00:00:00 GMT',
-  ];
-  if (embeddedPreview) {
-    parts.push('SameSite=None', 'Secure', 'Partitioned');
-  } else {
-    parts.push('SameSite=Lax');
-    if (isHttps) parts.push('Secure');
-  }
-  res.append('Set-Cookie', parts.join('; '));
+  clearAuthCookies(req, res);
 }

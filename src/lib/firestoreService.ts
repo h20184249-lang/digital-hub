@@ -8,7 +8,7 @@ import {
   Unsubscribe,
 } from 'firebase/firestore';
 import { db } from './firebase';
-import { apiUrl } from './apiClient';
+import { apiFetch, apiUrl, refreshAuthSession } from './apiClient';
 import {
   logoutAllSessions,
   normalizeBangladeshPhoneClient,
@@ -188,9 +188,8 @@ async function apiJson<T>(
   options: { method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; body?: unknown } = {}
 ): Promise<T> {
   const method = options.method || 'GET';
-  const resp = await fetch(apiUrl(path), {
+  const resp = await apiFetch(path, {
     method,
-    credentials: 'include',
     headers: {
       Accept: 'application/json',
       ...(options.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
@@ -1000,9 +999,8 @@ export async function fetchCustomerDashboardServer(force = false): Promise<Custo
 
 export async function verifyOwnerAdminServer(): Promise<boolean> {
   try {
-    const resp = await fetch(apiUrl('/api/admin/verify'), {
+    const resp = await apiFetch('/api/admin/verify', {
       method: 'GET',
-      credentials: 'include',
       headers: { Accept: 'application/json' },
     });
     if (!resp.ok) return false;
@@ -1432,9 +1430,8 @@ export async function completeWatchEarnSessionServer(params: {
   dailyCoinLimit: number;
   message: string;
 }> {
-  const resp = await fetch(apiUrl('/api/watch-earn/session/complete'), {
+  const resp = await apiFetch('/api/watch-earn/session/complete', {
     method: 'POST',
-    credentials: 'include',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify(params),
   });
@@ -1484,9 +1481,8 @@ export async function verifyWatchEarnSessionServer(sessionId: string): Promise<{
   coinsAwarded: number;
   message: string;
 }> {
-  const resp = await fetch(apiUrl('/api/watch-earn/session/verify'), {
+  const resp = await apiFetch('/api/watch-earn/session/verify', {
     method: 'POST',
-    credentials: 'include',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({ sessionId }),
   });
@@ -1556,9 +1552,8 @@ const EMPTY_WATCH_EARN_SUMMARY: WatchEarnSummaryPayload = {
 
 export async function getWatchEarnSummaryServer(): Promise<WatchEarnSummaryPayload> {
   try {
-    const resp = await fetch(apiUrl('/api/watch-earn/summary'), {
+    const resp = await apiFetch('/api/watch-earn/summary', {
       method: 'GET',
-      credentials: 'include',
       headers: { Accept: 'application/json' },
     });
     if (!resp.ok) {
@@ -2535,53 +2530,71 @@ export async function adminUploadMediaAsset(
   byteSize: number;
 }> {
   if (typeof XMLHttpRequest !== 'undefined' && onProgress) {
-    const res = await new Promise<{
-      ok: true;
-      id: string;
-      url: string;
-      mimeType: string;
-      byteSize: number;
-    }>((resolve, reject) => {
-      const xhr = new XMLHttpRequest();
-      xhr.open('POST', apiUrl('/api/admin/media/upload'), true);
-      xhr.withCredentials = true;
-      xhr.setRequestHeader('Content-Type', 'application/json');
-      xhr.setRequestHeader('Accept', 'application/json');
-      xhr.upload.onprogress = (evt) => {
-        if (evt.lengthComputable && evt.total > 0) {
-          const pct = Math.min(96, Math.round(60 + (evt.loaded / evt.total) * 36));
-          onProgress(pct);
-        }
-      };
-      xhr.onload = () => {
-        try {
-          const parsed = JSON.parse(xhr.responseText || '{}') as {
-            ok?: boolean;
-            id?: string;
-            url?: string;
-            mimeType?: string;
-            byteSize?: number;
-            error?: string;
-          };
-          if (xhr.status >= 200 && xhr.status < 300 && parsed.ok && parsed.id && parsed.url) {
-            onProgress(100);
-            resolve({
-              ok: true,
-              id: parsed.id,
-              url: parsed.url,
-              mimeType: parsed.mimeType || 'image/webp',
-              byteSize: Number(parsed.byteSize || 0),
-            });
-          } else {
-            reject(new Error(parsed.error || `Upload failed (${xhr.status})`));
+    const sendUploadXhr = () =>
+      new Promise<{
+        ok: true;
+        id: string;
+        url: string;
+        mimeType: string;
+        byteSize: number;
+      }>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', apiUrl('/api/admin/media/upload'), true);
+        xhr.withCredentials = true;
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.setRequestHeader('Accept', 'application/json');
+        xhr.upload.onprogress = (evt) => {
+          if (evt.lengthComputable && evt.total > 0) {
+            const pct = Math.min(96, Math.round(60 + (evt.loaded / evt.total) * 36));
+            onProgress(pct);
           }
-        } catch {
-          reject(new Error(`Upload failed (${xhr.status})`));
-        }
-      };
-      xhr.onerror = () => reject(new Error('Network error during media upload.'));
-      xhr.send(JSON.stringify({ dataUrl }));
-    });
+        };
+        xhr.onload = () => {
+          try {
+            const parsed = JSON.parse(xhr.responseText || '{}') as {
+              ok?: boolean;
+              id?: string;
+              url?: string;
+              mimeType?: string;
+              byteSize?: number;
+              error?: string;
+            };
+            if (xhr.status >= 200 && xhr.status < 300 && parsed.ok && parsed.id && parsed.url) {
+              onProgress(100);
+              resolve({
+                ok: true,
+                id: parsed.id,
+                url: parsed.url,
+                mimeType: parsed.mimeType || 'image/webp',
+                byteSize: Number(parsed.byteSize || 0),
+              });
+            } else {
+              const err = new Error(parsed.error || `Upload failed (${xhr.status})`) as Error & {
+                status?: number;
+              };
+              err.status = xhr.status;
+              reject(err);
+            }
+          } catch {
+            const err = new Error(`Upload failed (${xhr.status})`) as Error & { status?: number };
+            err.status = xhr.status;
+            reject(err);
+          }
+        };
+        xhr.onerror = () => reject(new Error('Network error during media upload.'));
+        xhr.send(JSON.stringify({ dataUrl }));
+      });
+
+    let res: { ok: true; id: string; url: string; mimeType: string; byteSize: number };
+    try {
+      res = await sendUploadXhr();
+    } catch (err) {
+      if ((err as { status?: number })?.status === 401 && (await refreshAuthSession(true)) === 'refreshed') {
+        res = await sendUploadXhr();
+      } else {
+        throw err;
+      }
+    }
     notifyDashboardInvalidation();
     return {
       id: res.id,
@@ -2678,9 +2691,8 @@ export async function adminUnlockAuthAttempt(key: string): Promise<void> {
 
 export async function fetchServerAdAnalytics(): Promise<ServerAdAnalytics> {
   try {
-    const resp = await fetch(apiUrl('/api/ads/analytics'), {
+    const resp = await apiFetch('/api/ads/analytics', {
       method: 'GET',
-      credentials: 'include',
       headers: { Accept: 'application/json' },
     });
     if (!resp.ok) {
@@ -3282,9 +3294,8 @@ export async function claimDailyRewardServer(): Promise<{
   message?: string;
   error?: string;
 }> {
-  const resp = await fetch(apiUrl('/api/rewards/daily-claim'), {
+  const resp = await apiFetch('/api/rewards/daily-claim', {
     method: 'POST',
-    credentials: 'include',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({}),
   });

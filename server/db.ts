@@ -187,6 +187,8 @@ const SCHEMA_STATEMENTS: string[] = [
     id TEXT PRIMARY KEY,
     user_id TEXT NOT NULL,
     token_hash TEXT NOT NULL UNIQUE,
+    prev_token_hash TEXT NOT NULL DEFAULT '',
+    rotated_at INTEGER NOT NULL DEFAULT 0,
     ip_address TEXT NOT NULL DEFAULT '',
     user_agent TEXT NOT NULL DEFAULT '',
     created_at INTEGER NOT NULL,
@@ -196,8 +198,15 @@ const SCHEMA_STATEMENTS: string[] = [
     FOREIGN KEY (user_id) REFERENCES users(uid) ON DELETE CASCADE
   )`,
   `CREATE UNIQUE INDEX IF NOT EXISTS idx_sessions_token_hash ON sessions(token_hash)`,
+  `CREATE INDEX IF NOT EXISTS idx_sessions_prev_token_hash ON sessions(prev_token_hash)`,
   `CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id)`,
   `CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at)`,
+  `CREATE TABLE IF NOT EXISTS app_secrets (
+    secret_key TEXT PRIMARY KEY,
+    secret_value TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  )`,
   `CREATE TABLE IF NOT EXISTS auth_attempts (
     attempt_key TEXT PRIMARY KEY,
     attempts INTEGER NOT NULL DEFAULT 0,
@@ -742,6 +751,17 @@ async function ensureSchema(db: AppDatabase): Promise<void> {
   }
   await db.run(`CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_normalized ON users(email_normalized)`);
   await db.run(`CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_sub ON users(google_sub)`);
+
+  // Non-destructive upgrade for dual-token refresh rotation grace columns on sessions
+  const sessionCols = await db.all<{ name: string }>('PRAGMA table_info(sessions)');
+  const sessionColNames = new Set(sessionCols.map((c) => c.name));
+  if (!sessionColNames.has('prev_token_hash')) {
+    await db.run(`ALTER TABLE sessions ADD COLUMN prev_token_hash TEXT NOT NULL DEFAULT ''`);
+  }
+  if (!sessionColNames.has('rotated_at')) {
+    await db.run(`ALTER TABLE sessions ADD COLUMN rotated_at INTEGER NOT NULL DEFAULT 0`);
+  }
+  await db.run(`CREATE INDEX IF NOT EXISTS idx_sessions_prev_token_hash ON sessions(prev_token_hash)`);
 
   // Non-destructive upgrade for payment_methods country filtering columns
   const pmCols = await db.all<{ name: string }>('PRAGMA table_info(payment_methods)');

@@ -1,5 +1,8 @@
 import express from 'express';
 import {
+  ACCESS_COOKIE_NAME,
+  ACCESS_TTL_SECONDS,
+  clearAuthCookies,
   clearSessionCookie,
   evaluatePasswordStrength,
   generateRecoveryCode,
@@ -12,11 +15,17 @@ import {
   normalizeInternationalPhone,
   normalizeRecoveryCodeInput,
   parseCookies,
+  REFRESH_COOKIE_NAME,
+  REFRESH_TTL_SECONDS,
   runDummyPasswordWork,
   SESSION_COOKIE_NAME,
   SESSION_TTL_SECONDS,
+  setAccessCookieOnly,
+  setAuthCookies,
   setSessionCookie,
   sha256Hex,
+  signAccessToken,
+  verifyAccessToken,
   verifySecretPbkdf2,
 } from './authCrypto.ts';
 import {
@@ -544,68 +553,71 @@ async function clearAttemptLimit(db: AppDatabase, key: string): Promise<void> {
   await db.run('DELETE FROM auth_attempts WHERE attempt_key = ?', [key]);
 }
 
-async function createSessionForUser(
-  db: AppDatabase,
-  userId: string,
-  req: express.Request,
-  res: express.Response
-): Promise<string> {
-  const rawToken = generateSessionToken();
-  const tokenHash = await sha256Hex(rawToken);
-  const sessionId = generateSecureId('sess', 12);
+const AUTH_SECRET_KEY_NAME = 'auth_token_hmac_secret';
+const REFRESH_GRACE_WINDOW_MS = 30 * 1000;
+const cachedAuthSigningSecretByDb = new WeakMap<AppDatabase, string>();
+
+async function getOrCreateAuthSigningSecret(db: AppDatabase): Promise<string> {
+  const fromEnv = getRuntimeEnvVar('AUTH_TOKEN_SECRET').trim();
+  if (fromEnv && fromEnv.length >= 16) {
+    return fromEnv;
+  }
+  const cached = cachedAuthSigningSecretByDb.get(db);
+  if (cached) return cached;
+
+  const existing = await db
+    .first<{ secret_value: string }>(
+      'SELECT secret_value FROM app_secrets WHERE secret_key = ? LIMIT 1',
+      [AUTH_SECRET_KEY_NAME]
+    )
+    .catch(() => null);
+  if (existing?.secret_value && existing.secret_value.length >= 32) {
+    cachedAuthSigningSecretByDb.set(db, existing.secret_value);
+    return existing.secret_value;
+  }
+
   const now = Date.now();
-  const expiresAt = now + SESSION_TTL_SECONDS * 1000;
-  const ip = getClientIp(req);
-  const userAgent = String(req.headers['user-agent'] || '').slice(0, 240);
-
-  await db.run(
-    `INSERT INTO sessions (id, user_id, token_hash, ip_address, user_agent, created_at, last_seen_at, expires_at, revoked_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)`,
-    [sessionId, userId, tokenHash, ip, userAgent, now, now, expiresAt]
-  );
-
-  // Opportunistic cleanup of expired sessions for this user
+  const generated = `${generateSessionToken()}${generateSessionToken()}`;
   await db
-    .run('DELETE FROM sessions WHERE user_id = ? AND (expires_at < ? OR revoked_at > 0)', [userId, now])
+    .run(
+      `INSERT OR IGNORE INTO app_secrets (secret_key, secret_value, created_at, updated_at)
+       VALUES (?, ?, ?, ?)`,
+      [AUTH_SECRET_KEY_NAME, generated, now, now]
+    )
     .catch(() => {});
 
-  setSessionCookie(req, res, rawToken, SESSION_TTL_SECONDS);
-  return sessionId;
+  const canonical = await db
+    .first<{ secret_value: string }>(
+      'SELECT secret_value FROM app_secrets WHERE secret_key = ? LIMIT 1',
+      [AUTH_SECRET_KEY_NAME]
+    )
+    .catch(() => null);
+  const finalSecret = canonical?.secret_value || generated;
+  cachedAuthSigningSecretByDb.set(db, finalSecret);
+  return finalSecret;
 }
 
-export async function resolveSessionFromRequest(
-  req: express.Request,
-  res?: express.Response
+type SessionJoinedRow = UserRow & {
+  session_id: string;
+  session_token_hash: string;
+  session_prev_token_hash: string;
+  session_rotated_at: number;
+  session_expires_at: number;
+  session_revoked_flag: number;
+  session_created_at: number;
+  session_last_seen_at: number;
+};
+
+async function buildResolvedSession(
+  db: AppDatabase,
+  row: SessionJoinedRow,
+  now: number
 ): Promise<{ db: AppDatabase; user: SessionAuthUser; rawRow: UserRow } | null> {
-  const cookies = parseCookies(req.headers.cookie);
-  const rawToken = (cookies[SESSION_COOKIE_NAME] || '').trim();
-  if (!rawToken || rawToken.length < 20) return null;
-
-  const db = await getAppDatabase();
-  const tokenHash = await sha256Hex(rawToken);
-  const now = Date.now();
-
-  const row = await db.first<
-    UserRow & {
-      session_id: string;
-      session_expires_at: number;
-      session_revoked_flag: number;
-      session_created_at: number;
-      session_last_seen_at: number;
-    }
-  >(
-    `SELECT u.*, s.id AS session_id, s.expires_at AS session_expires_at,
-            s.revoked_at AS session_revoked_flag, s.created_at AS session_created_at,
-            s.last_seen_at AS session_last_seen_at
-     FROM sessions s
-     INNER JOIN users u ON u.uid = s.user_id
-     WHERE s.token_hash = ?
-     LIMIT 1`,
-    [tokenHash]
-  );
-
-  if (!row) return null;
   if (row.session_revoked_flag > 0 || row.session_expires_at <= now) return null;
+  if (Number(row.session_revoked_at || 0) > Number(row.session_created_at || 0)) {
+    return null;
+  }
+
   const publicPhone = extractPublicPhone(row.phone_e164);
   const publicEmail = (row.email_normalized || row.email || '').trim().toLowerCase();
   const effectiveRole = resolveUserRole(publicPhone, publicEmail, row.role);
@@ -613,7 +625,12 @@ export async function resolveSessionFromRequest(
   // Protect Super Admin from ever being suspended and keep DB role synced with env config
   if (effectiveRole === 'super_admin' && row.status === 'suspended') {
     await db
-      .run('UPDATE users SET status = ?, role = ?, updated_at = ? WHERE uid = ?', ['active', 'super_admin', now, row.uid])
+      .run('UPDATE users SET status = ?, role = ?, updated_at = ? WHERE uid = ?', [
+        'active',
+        'super_admin',
+        now,
+        row.uid,
+      ])
       .catch(() => {});
     row.status = 'active';
     row.role = 'super_admin';
@@ -626,26 +643,6 @@ export async function resolveSessionFromRequest(
       .run('UPDATE users SET role = ?, updated_at = ? WHERE uid = ?', [effectiveRole, now, row.uid])
       .catch(() => {});
     row.role = effectiveRole;
-  }
-
-  // Sliding permanent session renewal: extend active sessions across visits until explicit logout
-  const renewThresholdMs = SESSION_TTL_SECONDS * 1000 - 12 * 60 * 60 * 1000;
-  if (row.session_expires_at - now < renewThresholdMs) {
-    const extendedExpiresAt = now + SESSION_TTL_SECONDS * 1000;
-    await db
-      .run('UPDATE sessions SET last_seen_at = ?, expires_at = ? WHERE id = ?', [
-        now,
-        extendedExpiresAt,
-        row.session_id,
-      ])
-      .catch(() => {});
-    if (res) {
-      setSessionCookie(req, res, rawToken, SESSION_TTL_SECONDS);
-    }
-  } else if (now - row.session_last_seen_at > 5 * 60 * 1000) {
-    await db
-      .run('UPDATE sessions SET last_seen_at = ? WHERE id = ?', [now, row.session_id])
-      .catch(() => {});
   }
 
   return {
@@ -679,6 +676,222 @@ export async function resolveSessionFromRequest(
       sessionId: row.session_id,
     },
   };
+}
+
+async function issueSignedAccessToken(
+  db: AppDatabase,
+  sessionId: string,
+  userId: string,
+  now: number
+): Promise<string> {
+  const secret = await getOrCreateAuthSigningSecret(db);
+  return signAccessToken(
+    {
+      sid: sessionId,
+      uid: userId,
+      iat: now,
+      exp: now + ACCESS_TTL_SECONDS * 1000,
+    },
+    secret
+  );
+}
+
+async function createSessionForUser(
+  db: AppDatabase,
+  userId: string,
+  req: express.Request,
+  res: express.Response
+): Promise<string> {
+  const rawRefreshToken = generateSessionToken();
+  const tokenHash = await sha256Hex(rawRefreshToken);
+  const sessionId = generateSecureId('sess', 12);
+  const now = Date.now();
+  const expiresAt = now + REFRESH_TTL_SECONDS * 1000;
+  const ip = getClientIp(req);
+  const userAgent = String(req.headers['user-agent'] || '').slice(0, 240);
+
+  await db.run(
+    `INSERT INTO sessions (
+      id, user_id, token_hash, prev_token_hash, rotated_at, ip_address, user_agent,
+      created_at, last_seen_at, expires_at, revoked_at
+    ) VALUES (?, ?, ?, '', 0, ?, ?, ?, ?, ?, 0)`,
+    [sessionId, userId, tokenHash, ip, userAgent, now, now, expiresAt]
+  );
+
+  // Opportunistic cleanup of expired sessions for this user
+  await db
+    .run('DELETE FROM sessions WHERE user_id = ? AND (expires_at < ? OR revoked_at > 0)', [userId, now])
+    .catch(() => {});
+
+  const accessToken = await issueSignedAccessToken(db, sessionId, userId, now);
+  setAuthCookies(req, res, accessToken, rawRefreshToken, ACCESS_TTL_SECONDS, REFRESH_TTL_SECONDS);
+  return sessionId;
+}
+
+async function validateAndRefreshSession(
+  req: express.Request,
+  res: express.Response,
+  options?: { rotateRefresh?: boolean }
+): Promise<
+  | { ok: true; data: { db: AppDatabase; user: SessionAuthUser; rawRow: UserRow } }
+  | { ok: false; reason: 'missing' | 'invalid' }
+> {
+  const cookies = parseCookies(req.headers.cookie);
+  const rawRefresh = (cookies[REFRESH_COOKIE_NAME] || cookies[SESSION_COOKIE_NAME] || '').trim();
+  if (!rawRefresh || rawRefresh.length < 20) {
+    return { ok: false, reason: 'missing' };
+  }
+
+  const db = await getAppDatabase();
+  const refreshHash = await sha256Hex(rawRefresh);
+  const now = Date.now();
+
+  const row = await db.first<SessionJoinedRow>(
+    `SELECT u.*, s.id AS session_id, s.token_hash AS session_token_hash,
+            s.prev_token_hash AS session_prev_token_hash, s.rotated_at AS session_rotated_at,
+            s.expires_at AS session_expires_at, s.revoked_at AS session_revoked_flag,
+            s.created_at AS session_created_at, s.last_seen_at AS session_last_seen_at
+     FROM sessions s
+     INNER JOIN users u ON u.uid = s.user_id
+     WHERE s.token_hash = ? OR s.prev_token_hash = ?
+     LIMIT 1`,
+    [refreshHash, refreshHash]
+  );
+
+  if (!row) {
+    return { ok: false, reason: 'invalid' };
+  }
+
+  const resolved = await buildResolvedSession(db, row, now);
+  if (!resolved) {
+    return { ok: false, reason: 'invalid' };
+  }
+
+  const matchedCurrent = row.session_token_hash === refreshHash;
+  const matchedPrev = !matchedCurrent && row.session_prev_token_hash === refreshHash;
+
+  if (matchedPrev) {
+    // Allow concurrent requests/tabs carrying the just-rotated refresh token within 30s grace window
+    if (now - Number(row.session_rotated_at || 0) <= REFRESH_GRACE_WINDOW_MS) {
+      const accessToken = await issueSignedAccessToken(db, row.session_id, row.uid, now);
+      setAccessCookieOnly(req, res, accessToken, ACCESS_TTL_SECONDS);
+      return { ok: true, data: resolved };
+    }
+    return { ok: false, reason: 'invalid' };
+  }
+
+  const shouldRotate =
+    options?.rotateRefresh !== false && now - Number(row.session_rotated_at || 0) > 5000;
+
+  if (shouldRotate) {
+    const nextRawRefresh = generateSessionToken();
+    const nextHash = await sha256Hex(nextRawRefresh);
+    const extendedExpiresAt = now + REFRESH_TTL_SECONDS * 1000;
+    const upd = await db.run(
+      `UPDATE sessions
+       SET prev_token_hash = ?, token_hash = ?, rotated_at = ?, last_seen_at = ?, expires_at = ?
+       WHERE id = ? AND token_hash = ? AND revoked_at = 0`,
+      [row.session_token_hash, nextHash, now, now, extendedExpiresAt, row.session_id, row.session_token_hash]
+    );
+    const accessToken = await issueSignedAccessToken(db, row.session_id, row.uid, now);
+    if (upd.changes === 1) {
+      setAuthCookies(req, res, accessToken, nextRawRefresh, ACCESS_TTL_SECONDS, REFRESH_TTL_SECONDS);
+      return { ok: true, data: resolved };
+    }
+    // Lost concurrent rotation race — check if winner stored our hash into prev_token_hash within grace window
+    const raceRow = await db.first<{ prev_token_hash: string; rotated_at: number }>(
+      'SELECT prev_token_hash, rotated_at FROM sessions WHERE id = ? LIMIT 1',
+      [row.session_id]
+    );
+    if (
+      raceRow &&
+      raceRow.prev_token_hash === refreshHash &&
+      now - Number(raceRow.rotated_at || 0) <= REFRESH_GRACE_WINDOW_MS
+    ) {
+      setAccessCookieOnly(req, res, accessToken, ACCESS_TTL_SECONDS);
+      return { ok: true, data: resolved };
+    }
+    return { ok: false, reason: 'invalid' };
+  }
+
+  // Within 5s cooldown or non-rotating check: extend sliding session TTL & mint fresh access token
+  const renewThresholdMs = REFRESH_TTL_SECONDS * 1000 - 12 * 60 * 60 * 1000;
+  if (row.session_expires_at - now < renewThresholdMs) {
+    const extendedExpiresAt = now + REFRESH_TTL_SECONDS * 1000;
+    await db
+      .run('UPDATE sessions SET last_seen_at = ?, expires_at = ? WHERE id = ?', [
+        now,
+        extendedExpiresAt,
+        row.session_id,
+      ])
+      .catch(() => {});
+  } else if (now - row.session_last_seen_at > 5 * 60 * 1000) {
+    await db
+      .run('UPDATE sessions SET last_seen_at = ? WHERE id = ?', [now, row.session_id])
+      .catch(() => {});
+  }
+
+  const accessToken = await issueSignedAccessToken(db, row.session_id, row.uid, now);
+  if (cookies[SESSION_COOKIE_NAME] && !cookies[REFRESH_COOKIE_NAME]) {
+    setAuthCookies(req, res, accessToken, rawRefresh, ACCESS_TTL_SECONDS, REFRESH_TTL_SECONDS);
+  } else {
+    setAccessCookieOnly(req, res, accessToken, ACCESS_TTL_SECONDS);
+  }
+  return { ok: true, data: resolved };
+}
+
+export async function resolveSessionFromRequest(
+  req: express.Request,
+  res?: express.Response,
+  options?: { allowRefresh?: boolean }
+): Promise<{ db: AppDatabase; user: SessionAuthUser; rawRow: UserRow } | null> {
+  const cookies = parseCookies(req.headers.cookie);
+  const authHeader = String(req.headers.authorization || '').trim();
+  const bearerToken = authHeader.toLowerCase().startsWith('bearer ')
+    ? authHeader.slice(7).trim()
+    : '';
+  const rawAccess = (cookies[ACCESS_COOKIE_NAME] || bearerToken || '').trim();
+  const db = await getAppDatabase();
+  const now = Date.now();
+
+  if (rawAccess) {
+    const secret = await getOrCreateAuthSigningSecret(db);
+    const payload = await verifyAccessToken(rawAccess, secret);
+    if (payload) {
+      const row = await db.first<SessionJoinedRow>(
+        `SELECT u.*, s.id AS session_id, s.token_hash AS session_token_hash,
+                s.prev_token_hash AS session_prev_token_hash, s.rotated_at AS session_rotated_at,
+                s.expires_at AS session_expires_at, s.revoked_at AS session_revoked_flag,
+                s.created_at AS session_created_at, s.last_seen_at AS session_last_seen_at
+         FROM sessions s
+         INNER JOIN users u ON u.uid = s.user_id
+         WHERE s.id = ? AND s.user_id = ?
+         LIMIT 1`,
+        [payload.sid, payload.uid]
+      );
+      if (row) {
+        const resolved = await buildResolvedSession(db, row, now);
+        if (resolved) {
+          if (now - Number(row.session_last_seen_at || 0) > 5 * 60 * 1000) {
+            await db
+              .run('UPDATE sessions SET last_seen_at = ? WHERE id = ?', [now, row.session_id])
+              .catch(() => {});
+          }
+          return resolved;
+        }
+      }
+    }
+  }
+
+  // Transparently validate refresh / legacy session cookie when explicitly enabled (e.g., /auth/me)
+  if (options?.allowRefresh && res) {
+    const refreshed = await validateAndRefreshSession(req, res, { rotateRefresh: true });
+    if (refreshed.ok) {
+      return refreshed.data;
+    }
+  }
+
+  return null;
 }
 
 async function ensureWalletAccount(db: AppDatabase, uid: string): Promise<{
@@ -1762,8 +1975,12 @@ export function createPhoneAuthAndAppRouter(): express.Router {
   // =========================================================================
   const handleGetSession = async (req: express.Request, res: express.Response) => {
     try {
-      const resolved = await resolveSessionFromRequest(req, res);
+      const resolved = await resolveSessionFromRequest(req, res, { allowRefresh: true });
       if (!resolved) {
+        const cookies = parseCookies(req.headers.cookie);
+        if (cookies[ACCESS_COOKIE_NAME] || cookies[REFRESH_COOKIE_NAME] || cookies[SESSION_COOKIE_NAME]) {
+          clearAuthCookies(req, res);
+        }
         res.json({
           ok: true,
           authenticated: false,
@@ -1791,7 +2008,7 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         res.status(503).json({ ok: false, authenticated: false, code: err.code, error: err.message });
         return;
       }
-      res.json({ ok: true, authenticated: false, user: null, profile: null });
+      res.status(500).json({ ok: false, authenticated: false, error: 'Session verification temporarily unavailable.' });
     }
   };
 
@@ -1799,30 +2016,74 @@ export function createPhoneAuthAndAppRouter(): express.Router {
   router.post('/auth/session', handleGetSession);
 
   // =========================================================================
+  // 3B. REFRESH TOKEN ROTATION & ACCESS TOKEN ISSUANCE (POST /api/auth/refresh)
+  // =========================================================================
+  router.post('/auth/refresh', async (req, res) => {
+    try {
+      const result = await validateAndRefreshSession(req, res, { rotateRefresh: true });
+      if (!result.ok) {
+        if (result.reason === 'invalid') {
+          clearAuthCookies(req, res);
+        }
+        res.status(401).json({
+          ok: false,
+          authenticated: false,
+          sessionInvalidated: true,
+          code: result.reason === 'missing' ? 'auth/no-refresh-token' : 'auth/refresh-expired',
+          error: 'আপনার সেশনের মেয়াদ শেষ হয়েছে বা লগআউট করা হয়েছে। অনুগ্রহ করে আবার লগইন করুন।',
+        });
+        return;
+      }
+      const { user, rawRow } = result.data;
+      res.json({
+        ok: true,
+        authenticated: true,
+        isAdmin: user.role === 'admin' || user.role === 'super_admin',
+        user: toClientAuthUser(rawRow),
+        profile: toClientUserProfile(rawRow),
+      });
+    } catch (err) {
+      handleRouteError(res, err, 'সেশন রিফ্রেশ করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।');
+    }
+  });
+
+  // =========================================================================
   // 4. LOGOUT & LOGOUT ALL DEVICES
   // =========================================================================
   router.post('/auth/logout', async (req, res) => {
     try {
       const cookies = parseCookies(req.headers.cookie);
-      const rawToken = (cookies[SESSION_COOKIE_NAME] || '').trim();
-      if (rawToken) {
-        const db = await getAppDatabase();
-        const tokenHash = await sha256Hex(rawToken);
-        await db.run('DELETE FROM sessions WHERE token_hash = ?', [tokenHash]);
+      const rawRefresh = (cookies[REFRESH_COOKIE_NAME] || cookies[SESSION_COOKIE_NAME] || '').trim();
+      const rawAccess = (cookies[ACCESS_COOKIE_NAME] || '').trim();
+      const db = await getAppDatabase();
+
+      if (rawRefresh) {
+        const tokenHash = await sha256Hex(rawRefresh);
+        await db.run('DELETE FROM sessions WHERE token_hash = ? OR prev_token_hash = ?', [
+          tokenHash,
+          tokenHash,
+        ]);
       }
-      clearSessionCookie(req, res);
+      if (rawAccess) {
+        const secret = await getOrCreateAuthSigningSecret(db);
+        const payload = await verifyAccessToken(rawAccess, secret);
+        if (payload?.sid) {
+          await db.run('DELETE FROM sessions WHERE id = ?', [payload.sid]);
+        }
+      }
+      clearAuthCookies(req, res);
       res.json({ ok: true });
     } catch (err) {
-      clearSessionCookie(req, res);
+      clearAuthCookies(req, res);
       handleRouteError(res, err, 'লগআউট সম্পন্ন করা যায়নি।');
     }
   });
 
   const handleLogoutAll = async (req: express.Request, res: express.Response) => {
     try {
-      const resolved = await resolveSessionFromRequest(req);
+      const resolved = await resolveSessionFromRequest(req, res, { allowRefresh: true });
       if (!resolved) {
-        clearSessionCookie(req, res);
+        clearAuthCookies(req, res);
         res.status(401).json({ ok: false, error: 'লগইন প্রয়োজন।' });
         return;
       }
@@ -1833,7 +2094,7 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         now,
         resolved.user.uid,
       ]);
-      clearSessionCookie(req, res);
+      clearAuthCookies(req, res);
       res.json({ ok: true, revokedAt: now });
     } catch (err) {
       handleRouteError(res, err, 'সব ডিভাইস থেকে লগআউট করা যায়নি।');
@@ -5250,8 +5511,12 @@ export function createPhoneAuthAndAppRouter(): express.Router {
     res: express.Response
   ): Promise<{ db: AppDatabase; user: SessionAuthUser } | null> {
     const resolved = await resolveSessionFromRequest(req);
-    if (!resolved || (resolved.user.role !== 'admin' && resolved.user.role !== 'super_admin')) {
-      res.status(403).json({ ok: false, error: 'অ্যাডমিন অনুমোদন প্রয়োজন।' });
+    if (!resolved) {
+      res.status(401).json({ ok: false, code: 'auth/unauthenticated', error: 'অ্যাডমিন অনুমোদন প্রয়োজন।' });
+      return null;
+    }
+    if (resolved.user.role !== 'admin' && resolved.user.role !== 'super_admin') {
+      res.status(403).json({ ok: false, code: 'auth/forbidden', error: 'অ্যাডমিন অনুমোদন প্রয়োজন।' });
       return null;
     }
     return { db: resolved.db, user: resolved.user };
@@ -5259,9 +5524,13 @@ export function createPhoneAuthAndAppRouter(): express.Router {
 
   router.get('/admin/verify', async (req, res) => {
     try {
-      const resolved = await resolveSessionFromRequest(req);
-      if (!resolved || (resolved.user.role !== 'admin' && resolved.user.role !== 'super_admin')) {
-        res.status(403).json({ ok: false, isAdmin: false });
+      const resolved = await resolveSessionFromRequest(req, res, { allowRefresh: true });
+      if (!resolved) {
+        res.status(401).json({ ok: false, isAdmin: false, code: 'auth/unauthenticated' });
+        return;
+      }
+      if (resolved.user.role !== 'admin' && resolved.user.role !== 'super_admin') {
+        res.status(403).json({ ok: false, isAdmin: false, code: 'auth/forbidden' });
         return;
       }
       res.json({
@@ -5274,7 +5543,7 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         superAdminEmail: getConfiguredSuperAdminEmail(),
       });
     } catch {
-      res.status(403).json({ ok: false, isAdmin: false });
+      res.status(500).json({ ok: false, isAdmin: false });
     }
   });
 

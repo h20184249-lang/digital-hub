@@ -1,4 +1,4 @@
-import { apiUrl } from './apiClient';
+import { apiFetch } from './apiClient';
 import { PushDeviceRecord, PushNotificationPreferences } from '../types/marketplace';
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
@@ -55,10 +55,10 @@ export async function getExistingSubscription(): Promise<PushSubscription | null
 }
 
 export async function fetchVapidPublicKey(): Promise<string> {
-  const resp = await fetch(apiUrl('/api/push/public-key'), {
+  const resp = await apiFetch('/api/push/public-key', {
     method: 'GET',
-    credentials: 'include',
     headers: { Accept: 'application/json' },
+    skipAutoRefresh: true,
   });
   const data = (await resp.json().catch(() => ({}))) as { ok?: boolean; publicKey?: string; error?: string };
   if (!resp.ok || !data.publicKey) {
@@ -118,9 +118,8 @@ export async function requestAndSubscribePush(options?: {
       ? 'Admin Desktop Browser'
       : 'Customer Desktop';
 
-  const resp = await fetch(apiUrl('/api/push/subscribe'), {
+  const resp = await apiFetch('/api/push/subscribe', {
     method: 'POST',
-    credentials: 'include',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({
       endpoint,
@@ -148,18 +147,16 @@ export async function unsubscribePush(): Promise<void> {
   if (existing) {
     await existing.unsubscribe().catch(() => {});
   }
-  await fetch(apiUrl('/api/push/subscribe'), {
+  await apiFetch('/api/push/subscribe', {
     method: 'DELETE',
-    credentials: 'include',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({ endpoint }),
   });
 }
 
 export async function fetchPushPreferences(): Promise<PushNotificationPreferences> {
-  const resp = await fetch(apiUrl('/api/push/preferences'), {
+  const resp = await apiFetch('/api/push/preferences', {
     method: 'GET',
-    credentials: 'include',
     headers: { Accept: 'application/json' },
   });
   const data = (await resp.json().catch(() => ({}))) as {
@@ -176,9 +173,8 @@ export async function fetchPushPreferences(): Promise<PushNotificationPreference
 export async function savePushPreferences(
   prefs: Partial<Omit<PushNotificationPreferences, 'userId' | 'updatedAt'>>
 ): Promise<PushNotificationPreferences> {
-  const resp = await fetch(apiUrl('/api/push/preferences'), {
+  const resp = await apiFetch('/api/push/preferences', {
     method: 'POST',
-    credentials: 'include',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify(prefs),
   });
@@ -194,9 +190,8 @@ export async function savePushPreferences(
 }
 
 export async function fetchAdminPushDevices(): Promise<PushDeviceRecord[]> {
-  const resp = await fetch(apiUrl('/api/admin/push/devices'), {
+  const resp = await apiFetch('/api/admin/push/devices', {
     method: 'GET',
-    credentials: 'include',
     headers: { Accept: 'application/json' },
   });
   const data = (await resp.json().catch(() => ({}))) as {
@@ -211,9 +206,8 @@ export async function fetchAdminPushDevices(): Promise<PushDeviceRecord[]> {
 }
 
 export async function sendAdminTestPush(): Promise<{ sent: number; failed: number; deactivated: number }> {
-  const resp = await fetch(apiUrl('/api/admin/push/test'), {
+  const resp = await apiFetch('/api/admin/push/test', {
     method: 'POST',
-    credentials: 'include',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({}),
   });
@@ -235,9 +229,8 @@ export async function sendAdminTestPush(): Promise<{ sent: number; failed: numbe
 }
 
 export async function deleteAdminPushDevice(id: string): Promise<void> {
-  const resp = await fetch(apiUrl(`/api/admin/push/devices/${encodeURIComponent(id)}`), {
+  const resp = await apiFetch(`/api/admin/push/devices/${encodeURIComponent(id)}`, {
     method: 'DELETE',
-    credentials: 'include',
     headers: { Accept: 'application/json' },
   });
   if (!resp.ok) {

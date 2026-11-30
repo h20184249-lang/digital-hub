@@ -28,6 +28,14 @@ import {
   Zap,
 } from 'lucide-react';
 import { testConnection } from './lib/firebase';
+import {
+  clearCachedAuthHint,
+  onSessionInvalidated,
+  publishAuthSync,
+  readCachedAuthHint,
+  subscribeAuthSync,
+  writeCachedAuthHint,
+} from './lib/apiClient';
 import { completeGoogleOAuthTicket, fetchCurrentSession, logoutSession } from './lib/authClient';
 import {
   AdNetworkConfig,
@@ -198,11 +206,17 @@ export default function App() {
   const [previousRoute, setPreviousRoute] = useState<AppRoute>('services');
   const [modalInitialTab, setModalInitialTab] = useState<'details' | 'checkout'>('details');
   const [lang, setLang] = useState<Language>('bn');
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const initialAuthHintRef = useRef<ReturnType<typeof readCachedAuthHint> | undefined>(undefined);
+  if (initialAuthHintRef.current === undefined) {
+    initialAuthHintRef.current = readCachedAuthHint();
+  }
+  const [user, setUser] = useState<AuthUser | null>(() => initialAuthHintRef.current?.user ?? null);
+  const [profile, setProfile] = useState<UserProfile | null>(
+    () => initialAuthHintRef.current?.profile ?? null
+  );
   const [wallet, setWallet] = useState<WalletAccount | null>(null);
   const [walletTxs, setWalletTxs] = useState<WalletTransaction[]>([]);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [isAdmin, setIsAdmin] = useState<boolean>(() => Boolean(initialAuthHintRef.current?.isAdmin));
 
   const [categories, setCategories] = useState<Category[]>(DEFAULT_CATEGORIES);
   const [products, setProducts] = useState<Product[]>(DEFAULT_PRODUCTS);
@@ -534,6 +548,7 @@ export default function App() {
   }, [capturedReferral]);
 
   const clearAuthState = useCallback(() => {
+    clearCachedAuthHint();
     setUser(null);
     setProfile(null);
     setWallet(null);
@@ -567,6 +582,7 @@ export default function App() {
   const refreshCustomerDashboard = useCallback(async () => {
     const data = await fetchCustomerDashboardServer();
     if (!data) return;
+    writeCachedAuthHint(data.user, data.profile);
     setUser(data.user);
     setProfile(data.profile);
     setIsAdmin(data.user.role === 'admin' || data.user.role === 'super_admin');
@@ -592,6 +608,33 @@ export default function App() {
   // Restore HTTP-only cookie session on initial page load / refresh (and complete fallback Google OAuth ticket if present)
   useEffect(() => {
     let active = true;
+    const syncSessionFromServer = async () => {
+      const session = await fetchCurrentSession();
+      if (!active) return;
+      if (session.status === 'authenticated' && session.user) {
+        setUser(session.user);
+        setProfile(session.profile);
+        setIsAdmin(session.isAdmin);
+        const path = window.location.pathname;
+        if (session.user.role === 'super_admin') {
+          setAuthModalOpen(false);
+          setRoute((prev) =>
+            prev === 'home' || path === '/login' || path === '/register' || path === '/admin'
+              ? 'admin'
+              : prev
+          );
+        } else if (!session.isAdmin) {
+          setRoute((prev) => (prev === 'admin' ? 'account' : prev));
+          if (path === '/login' || path === '/register') {
+            setAuthModalOpen(false);
+          }
+        }
+      } else if (session.status === 'unauthenticated') {
+        clearAuthState();
+      }
+      // On 'network_error', intentionally keep existing/cached UI session state intact
+    };
+
     const initSession = async () => {
       try {
         const searchParams = new URLSearchParams(window.location.search);
@@ -615,6 +658,8 @@ export default function App() {
             const res = await completeGoogleOAuthTicket(googleTicket);
             if (!active) return;
             const adminFlag = res.user.role === 'admin' || res.user.role === 'super_admin';
+            writeCachedAuthHint(res.user, res.profile);
+            publishAuthSync('LOGIN', { user: res.user, profile: res.profile });
             setUser(res.user);
             setProfile(res.profile);
             setIsAdmin(adminFlag);
@@ -636,36 +681,65 @@ export default function App() {
           }
         }
 
-        const session = await fetchCurrentSession();
-        if (!active) return;
-        if (session.authenticated && session.user) {
-          setUser(session.user);
-          setProfile(session.profile);
-          setIsAdmin(session.isAdmin);
-          const path = window.location.pathname;
-          if (session.user.role === 'super_admin') {
-            setAuthModalOpen(false);
-            setRoute((prev) =>
-              prev === 'home' || path === '/login' || path === '/register' || path === '/admin'
-                ? 'admin'
-                : prev
-            );
-          } else if (!session.isAdmin) {
-            setRoute((prev) => (prev === 'admin' ? 'account' : prev));
-            if (path === '/login' || path === '/register') {
-              setAuthModalOpen(false);
-            }
-          }
-        } else {
-          clearAuthState();
-        }
+        await syncSessionFromServer();
       } catch {
-        // Non-fatal
+        // Non-fatal: preserve current auth state on transient error
       }
     };
     void initSession();
+
+    const unsubInvalidated = onSessionInvalidated(() => {
+      if (!active) return;
+      clearAuthState();
+      setRoute((prev) =>
+        prev === 'admin' || prev === 'orders' || prev === 'account' || prev === 'wallet' || prev === 'add-money'
+          ? 'home'
+          : prev
+      );
+    });
+
+    const unsubAuthSync = subscribeAuthSync((evt) => {
+      if (!active) return;
+      if (evt.type === 'LOGOUT') {
+        clearAuthState();
+        setRoute((prev) =>
+          prev === 'admin' || prev === 'orders' || prev === 'account' || prev === 'wallet' || prev === 'add-money'
+            ? 'home'
+            : prev
+        );
+        return;
+      }
+      if (evt.user?.uid) {
+        setUser(evt.user);
+        setProfile(evt.profile || null);
+        setIsAdmin(evt.user.role === 'admin' || evt.user.role === 'super_admin');
+        setAuthModalOpen(false);
+      }
+      if (evt.type === 'LOGIN') {
+        void syncSessionFromServer();
+      }
+    });
+
+    let lastVisibilityCheckAt = Date.now();
+    const onOnline = () => {
+      lastVisibilityCheckAt = Date.now();
+      void syncSessionFromServer();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastVisibilityCheckAt > 30_000) {
+        lastVisibilityCheckAt = Date.now();
+        void syncSessionFromServer();
+      }
+    };
+    window.addEventListener('online', onOnline);
+    document.addEventListener('visibilitychange', onVisibility);
+
     return () => {
       active = false;
+      unsubInvalidated();
+      unsubAuthSync();
+      window.removeEventListener('online', onOnline);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [clearAuthState]);
 
@@ -2393,6 +2467,8 @@ export default function App() {
         onAuthSuccess={(signedInUser, signedInProfile, isNewAccount, keepModalOpen) => {
           const adminFlag =
             signedInUser.role === 'admin' || signedInUser.role === 'super_admin';
+          writeCachedAuthHint(signedInUser, signedInProfile);
+          publishAuthSync('LOGIN', { user: signedInUser, profile: signedInProfile });
           setUser(signedInUser);
           setProfile(signedInProfile);
           setIsAdmin(adminFlag);

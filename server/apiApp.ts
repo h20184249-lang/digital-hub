@@ -169,11 +169,14 @@ export function createApiApp(): express.Express {
   // Strict allowlisted CORS with HTTP-only cookie credentials + CSRF origin validation on /api/*
   app.use('/api', (req, res, next) => {
     const origin = req.headers.origin;
-    const hostHeader = String(req.headers['x-forwarded-host'] || req.headers.host || '');
+    const hostHeader = String(req.headers['x-forwarded-host'] || req.headers.host || '')
+      .split(',')[0]
+      .trim()
+      .toLowerCase();
     let isSameHostOrigin = false;
     if (origin && hostHeader) {
       try {
-        isSameHostOrigin = new URL(origin).host === hostHeader;
+        isSameHostOrigin = new URL(origin).host.toLowerCase() === hostHeader;
       } catch {
         isSameHostOrigin = false;
       }
@@ -187,6 +190,16 @@ export function createApiApp(): express.Express {
       res.setHeader('Vary', 'Origin');
       res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PATCH,DELETE,OPTIONS');
       res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
+    }
+
+    if (
+      req.path.startsWith('/auth') ||
+      req.path.startsWith('/me') ||
+      req.path.startsWith('/admin')
+    ) {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
     }
 
     if (req.method === 'OPTIONS') {
@@ -233,11 +246,11 @@ export function createApiApp(): express.Express {
     };
   };
 
-  app.use('/api/payments', applyApiRateLimit('payments', 40, 60000));
-  app.use('/api/orders', applyApiRateLimit('orders', 40, 60000));
-  app.use('/api/auth', applyApiRateLimit('auth', 60, 60000));
-  app.use('/api/admin', applyApiRateLimit('admin', 180, 60000));
-  app.use('/api', applyApiRateLimit('general', 320, 60000));
+  app.use('/api/payments', applyApiRateLimit('payments', 60, 60000));
+  app.use('/api/orders', applyApiRateLimit('orders', 60, 60000));
+  app.use('/api/auth', applyApiRateLimit('auth', 240, 60000));
+  app.use('/api/admin', applyApiRateLimit('admin', 240, 60000));
+  app.use('/api', applyApiRateLimit('general', 360, 60000));
 
   app.get('/api/health', (_req, res) => {
     res.json({
