@@ -413,8 +413,7 @@ function isAuthBypassEndpoint(path: string): boolean {
     clean === '/api/auth/register' ||
     clean === '/api/auth/forgot-password/reset' ||
     clean === '/api/auth/refresh' ||
-    clean === '/api/auth/logout' ||
-    clean === '/api/auth/google/complete'
+    clean === '/api/auth/logout'
   );
 }
 

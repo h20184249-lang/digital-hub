@@ -38,7 +38,7 @@ import {
   subscribeAuthSync,
   writeCachedAuthHint,
 } from './lib/apiClient';
-import { completeGoogleOAuthTicket, fetchCurrentSession, logoutSession } from './lib/authClient';
+import { fetchCurrentSession, logoutSession } from './lib/authClient';
 import {
   AdNetworkConfig,
   AdRewardTransaction,
@@ -778,7 +778,7 @@ export default function App() {
     }
   }, []);
 
-  // Restore HTTP-only cookie session on initial page load / refresh (and complete fallback Google OAuth ticket if present)
+  // Restore HTTP-only cookie session on initial page load / refresh
   useEffect(() => {
     let active = true;
     const syncSessionFromServer = async () => {
@@ -810,50 +810,6 @@ export default function App() {
 
     const initSession = async () => {
       try {
-        const searchParams = new URLSearchParams(window.location.search);
-        const googleTicket = (searchParams.get('google_ticket') || '').trim();
-        const googleError = (searchParams.get('google_error') || '').trim();
-
-        if (googleTicket || googleError) {
-          searchParams.delete('google_ticket');
-          searchParams.delete('google_error');
-          const nextSearch = searchParams.toString();
-          const cleanUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`;
-          window.history.replaceState({}, '', cleanUrl);
-        }
-
-        if (googleError) {
-          showToast(googleError);
-        }
-
-        if (googleTicket) {
-          try {
-            const res = await completeGoogleOAuthTicket(googleTicket);
-            if (!active) return;
-            const adminFlag = res.user.role === 'admin' || res.user.role === 'super_admin';
-            writeCachedAuthHint(res.user, res.profile);
-            publishAuthSync('LOGIN', { user: res.user, profile: res.profile });
-            setUser(res.user);
-            setProfile(res.profile);
-            setIsAdmin(adminFlag);
-            setAuthModalOpen(false);
-            setRoute(res.user.role === 'super_admin' ? 'admin' : 'home');
-            showToast(
-              res.isNewAccount
-                ? langRef.current === 'bn'
-                  ? 'অভিনন্দন! আপনার Google অ্যাকাউন্ট দিয়ে Digital Hub অ্যাকাউন্ট তৈরি ও লগইন হয়েছে।'
-                  : 'Welcome! Your DIGITAL HUB account is ready with Google.'
-                : langRef.current === 'bn'
-                  ? 'স্বাগতম! Google দিয়ে সফলভাবে লগইন সম্পন্ন হয়েছে।'
-                  : 'Welcome back! Signed in with Google.'
-            );
-            return;
-          } catch (err) {
-            if (!active) return;
-            showToast(err instanceof Error ? err.message : 'Google authentication failed.');
-          }
-        }
-
         await syncSessionFromServer();
       } catch {
         // Non-fatal: preserve current auth state on transient error

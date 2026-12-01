@@ -52,12 +52,12 @@ let statusNotifyScheduled = false;
 let ownerNotifyScheduled = false;
 
 function notifyScriptOwnersChanged(): void {
-  if (ownerNotifyScheduled) return;
+  if (ownerNotifyScheduled || typeof window === 'undefined') return;
   ownerNotifyScheduled = true;
-  queueMicrotask(() => {
+  window.setTimeout(() => {
     ownerNotifyScheduled = false;
     scriptOwnerListeners.forEach((fn) => fn());
-  });
+  }, 0);
 }
 
 function claimScriptSlotLock(scriptUrl: string, instanceKey: string): boolean {
@@ -104,12 +104,12 @@ export function reportManagedUnitStatus(
     error,
     updatedAt: new Date().toISOString(),
   });
-  if (statusNotifyScheduled) return;
+  if (statusNotifyScheduled || typeof window === 'undefined') return;
   statusNotifyScheduled = true;
-  queueMicrotask(() => {
+  window.setTimeout(() => {
     statusNotifyScheduled = false;
     statusListeners.forEach((fn) => fn());
-  });
+  }, 0);
 }
 
 export function getManagedUnitStatusSnapshot(): Record<string, ManagedUnitRuntimeStatus> {
@@ -412,7 +412,10 @@ export function AdUnitCardOrBanner({
   }, [unit.id, slot, unit.format]);
 
   useEffect(() => {
-    if (unit.format === 'direct_link' || duplicateSkipped) {
+    if (duplicateSkipped) {
+      return;
+    }
+    if (unit.format === 'direct_link') {
       setStatus((prev) => (prev === 'loaded' ? prev : 'loaded'));
       reportManagedUnitStatus(unit.id, 'loaded');
       onStatusChange?.(unit.id, 'loaded');
@@ -708,7 +711,7 @@ export function AdUnitCardOrBanner({
 const SLOT_UNIT_PREFERENCE: Partial<Record<AdPlacementSlot, string[]>> = {
   top_header: ['UNIT_09', 'UNIT_07', 'UNIT_05'],
   home_main: ['UNIT_05', 'UNIT_08', 'UNIT_07', 'UNIT_09', 'UNIT_01'],
-  in_page: ['UNIT_08', 'UNIT_03', 'UNIT_12', 'UNIT_16'],
+  in_page: ['UNIT_03', 'UNIT_08', 'UNIT_12', 'UNIT_16'],
   product_page: ['UNIT_05', 'UNIT_08', 'UNIT_03', 'UNIT_14'],
   dashboard: ['UNIT_07', 'UNIT_08', 'UNIT_13', 'UNIT_23'],
   watch_earn: ['UNIT_07', 'UNIT_08', 'UNIT_05', 'UNIT_09'],
@@ -742,19 +745,13 @@ export function ManagedPlacementSlot({
   const [slideIdx, setSlideIdx] = useState(0);
   const [activeSlotFilter, setActiveSlotFilter] = useState<'all' | AdSlotCategory>('all');
   const [ownerRevision, setOwnerRevision] = useState(0);
+  const activeUnitRef = useRef<ManagedAdUnitConfig | null>(null);
+  const lastBlockedKeyRef = useRef<string>('');
 
   useEffect(() => {
     const onResize = () => setIsMobile(window.innerWidth < 768);
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
-  }, []);
-
-  useEffect(() => {
-    const listener = () => setOwnerRevision((r) => r + 1);
-    scriptOwnerListeners.add(listener);
-    return () => {
-      scriptOwnerListeners.delete(listener);
-    };
   }, []);
 
   const candidates = useMemo(() => {
@@ -794,26 +791,72 @@ export function ManagedPlacementSlot({
       });
   }, [adsEnabled, units, placement, isMobile]);
 
-  // Select first candidate whose script URL is NOT already active elsewhere on the same page
+  // Select candidates whose script URL is NOT already claimed by a different slot on the same page
   const unclaimedCandidates = useMemo(() => {
-    if (placement === 'available_ads') return candidates;
-    const free = candidates.filter((u) => {
+    if (placement === 'available_ads' || variant === 'grid') return candidates;
+    return candidates.filter((u) => {
       if (u.format === 'direct_link') return true;
       return !isScriptClaimedElsewhere(u.originalUrl, `${u.id}_${placement}_${slotInstanceKey}`);
     });
-    return free;
-  }, [candidates, placement, slotInstanceKey, ownerRevision]);
+  }, [candidates, placement, variant, slotInstanceKey, ownerRevision]);
+
+  const currentDisplayUnit =
+    variant === 'grid' || unclaimedCandidates.length === 0
+      ? null
+      : unclaimedCandidates[slideIdx % unclaimedCandidates.length];
+  activeUnitRef.current = currentDisplayUnit;
 
   useEffect(() => {
-    const list = unclaimedCandidates.length > 0 ? unclaimedCandidates : candidates;
+    if (variant === 'grid' || placement === 'available_ads' || !adsEnabled) {
+      return;
+    }
+    const listener = () => {
+      const current = activeUnitRef.current;
+      // If this slot already renders a direct_link or holds its own script lock, never churn/re-render it
+      if (current && current.format === 'direct_link') {
+        return;
+      }
+      if (current) {
+        const myKey = `${current.id}_${placement}_${slotInstanceKey}`;
+        if (!isScriptClaimedElsewhere(current.originalUrl, myKey)) {
+          return;
+        }
+        // Only trigger a re-pick once per blocked (unit, owner) state
+        const blockedSig = `${current.id}:${activeScriptOwners.get(current.originalUrl.trim()) || ''}`;
+        if (lastBlockedKeyRef.current === blockedSig) {
+          return;
+        }
+        lastBlockedKeyRef.current = blockedSig;
+        setOwnerRevision((r) => r + 1);
+        return;
+      }
+      // If this slot was previously empty because all candidates were claimed, re-check once if any freed up
+      const anyFreeNow = candidates.some(
+        (u) =>
+          u.format === 'direct_link' ||
+          !isScriptClaimedElsewhere(u.originalUrl, `${u.id}_${placement}_${slotInstanceKey}`)
+      );
+      if (anyFreeNow) {
+        setOwnerRevision((r) => r + 1);
+      }
+    };
+    scriptOwnerListeners.add(listener);
+    return () => {
+      scriptOwnerListeners.delete(listener);
+    };
+  }, [variant, placement, adsEnabled, slotInstanceKey, candidates]);
+
+  useEffect(() => {
+    if (variant === 'grid') return;
+    const list = unclaimedCandidates;
     if (list.length <= 1) return;
     const active = list[slideIdx % list.length];
     const sec = Math.max(12, active?.rotationSeconds || 25);
-    const timer = setInterval(() => {
+    const timer = window.setInterval(() => {
       setSlideIdx((prev) => (prev + 1) % list.length);
     }, sec * 1000);
-    return () => clearInterval(timer);
-  }, [unclaimedCandidates, candidates, slideIdx]);
+    return () => window.clearInterval(timer);
+  }, [variant, unclaimedCandidates.length, slideIdx]);
 
   if (!adsEnabled || candidates.length === 0) return null;
 

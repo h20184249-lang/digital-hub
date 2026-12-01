@@ -18,18 +18,14 @@ import {
   UserPlus,
   X,
 } from 'lucide-react';
-import { AuthUser, GoogleAuthPublicConfig, Language, SiteSettings, UserProfile } from '../types/marketplace';
+import { AuthUser, Language, SiteSettings, UserProfile } from '../types/marketplace';
 import {
   AuthApiError,
-  completeGoogleOAuthTicket,
-  fetchGoogleAuthConfig,
   loginWithEmail,
   loginWithPhone,
   normalizeEmailAddressClient,
   normalizePhoneForCountryClient,
-  registerWithEmail,
-  registerWithPhone,
-  requestGoogleAuthUrl,
+  registerAccount,
   resetPasswordWithRecoveryCode,
 } from '../lib/authClient';
 import { GLOBAL_COUNTRIES, getCountryInfo } from '../lib/globalCatalog';
@@ -127,8 +123,6 @@ export function AuthModal({
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [busy, setBusy] = useState(false);
-  const [googleBusy, setGoogleBusy] = useState(false);
-  const [googleConfig, setGoogleConfig] = useState<GoogleAuthPublicConfig | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [errorCode, setErrorCode] = useState('');
 
@@ -148,7 +142,6 @@ export function AuthModal({
       setPhoneCountryCode(globalPrefs.countryCode || 'BD');
       setErrorMsg('');
       setErrorCode('');
-      setGoogleBusy(false);
       setIssuedRecoveryCode('');
       setIssuedKind(null);
       setCopiedCode(false);
@@ -160,15 +153,6 @@ export function AuthModal({
       if (initialReferralCode) {
         setReferralCode(initialReferralCode);
       }
-      let active = true;
-      fetchGoogleAuthConfig()
-        .then((cfg) => {
-          if (active) setGoogleConfig(cfg);
-        })
-        .catch(() => {});
-      return () => {
-        active = false;
-      };
     }
   }, [open, initialMode, initialReferralCode, registrationAllowed, phoneAuthAllowed, emailAuthAllowed, globalPrefs.countryCode]);
 
@@ -179,9 +163,6 @@ export function AuthModal({
   );
   const normalizedEmail = useMemo(() => normalizeEmailAddressClient(emailInput), [emailInput]);
   const strength = useMemo(() => getPasswordStrength(password, lang), [password, lang]);
-
-  const googleButtonVisible =
-    settings?.googleAuthEnabled !== false && (googleConfig ? googleConfig.enabled : true);
 
   if (!open) return null;
 
@@ -201,164 +182,6 @@ export function AuthModal({
     setAuthMethod(next);
     setErrorMsg('');
     setErrorCode('');
-  };
-
-  const handleGoogleSignInClick = async () => {
-    if (busy || googleBusy) return;
-    setErrorMsg('');
-    setErrorCode('');
-
-    const cleanRef = referralCode.trim().toUpperCase();
-    if (cleanRef) {
-      onReferralCapture(cleanRef);
-    }
-
-    const inIframe = (() => {
-      try {
-        return window.self !== window.top;
-      } catch {
-        return true;
-      }
-    })();
-
-    const width = 480;
-    const height = 640;
-    const left = Math.max(0, Math.round((window.screen?.width || 1200) / 2 - width / 2));
-    const top = Math.max(0, Math.round((window.screen?.height || 800) / 2 - height / 2));
-
-    let popup: Window | null = null;
-    if (inIframe || typeof window.open === 'function') {
-      popup = window.open(
-        'about:blank',
-        'dh_google_oauth',
-        `width=${width},height=${height},left=${left},top=${top},menubar=no,toolbar=no,location=yes,resizable=yes,scrollbars=yes`
-      );
-    }
-
-    setGoogleBusy(true);
-    let settled = false;
-    let pollTimer: number | null = null;
-
-    const cleanup = () => {
-      if (pollTimer !== null) {
-        window.clearInterval(pollTimer);
-        pollTimer = null;
-      }
-      window.removeEventListener('message', onPopupMessage);
-    };
-
-    const onPopupMessage = async (event: MessageEvent) => {
-      if (event.origin !== window.location.origin) return;
-      if (popup && event.source !== popup) return;
-      const data = event.data as
-        | { type?: string; ticket?: string; code?: string; error?: string }
-        | undefined;
-      if (!data || (data.type !== 'DH_GOOGLE_AUTH_SUCCESS' && data.type !== 'DH_GOOGLE_AUTH_ERROR')) {
-        return;
-      }
-      settled = true;
-      cleanup();
-      try {
-        popup?.close();
-      } catch {
-        // ignore close restriction
-      }
-
-      if (data.type === 'DH_GOOGLE_AUTH_ERROR') {
-        setGoogleBusy(false);
-        setErrorCode(data.code || 'auth/google-failed');
-        setErrorMsg(
-          data.error ||
-            (lang === 'bn'
-              ? 'Google সাইন-ইন সম্পন্ন করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।'
-              : 'Google sign-in could not be completed. Please try again.')
-        );
-        return;
-      }
-
-      const ticket = typeof data.ticket === 'string' ? data.ticket.trim() : '';
-      if (!ticket) {
-        setGoogleBusy(false);
-        setErrorMsg(lang === 'bn' ? 'Google সেশন টোকেন পাওয়া যায়নি।' : 'Missing Google login ticket.');
-        return;
-      }
-
-      try {
-        const res = await completeGoogleOAuthTicket(ticket);
-        onAuthSuccess(res.user, res.profile, res.isNewAccount, false);
-        onClose();
-      } catch (err) {
-        if (err instanceof AuthApiError) {
-          setErrorCode(err.code);
-          setErrorMsg(err.message);
-        } else {
-          setErrorMsg(
-            lang === 'bn'
-              ? 'Google সেশন সম্পন্ন করা যায়নি।'
-              : 'Unable to complete Google sign-in.'
-          );
-        }
-      } finally {
-        setGoogleBusy(false);
-      }
-    };
-
-    window.addEventListener('message', onPopupMessage);
-
-    try {
-      const res = await requestGoogleAuthUrl({
-        mode: mode === 'register' ? 'register' : 'login',
-        referralCode: cleanRef,
-        language: lang,
-        countryCode: selectedCountryInfo.code,
-        preferredCurrency: globalPrefs.currencyCode || selectedCountryInfo.defaultCurrency,
-      });
-
-      if (!popup || popup.closed) {
-        cleanup();
-        if (!inIframe) {
-          window.location.assign(res.authUrl);
-          return;
-        }
-        setGoogleBusy(false);
-        setErrorMsg(
-          lang === 'bn'
-            ? 'ব্রাউজার পপআপ ব্লক করেছে। অনুগ্রহ করে এই সাইটের জন্য পপআপ অনুমতি দিয়ে আবার ক্লিক করুন।'
-            : 'Popup was blocked by your browser. Please allow popups for this site and try again.'
-        );
-        return;
-      }
-
-      popup.location.href = res.authUrl;
-
-      pollTimer = window.setInterval(() => {
-        if (!popup || popup.closed) {
-          if (!settled) {
-            settled = true;
-            cleanup();
-            setGoogleBusy(false);
-          }
-        }
-      }, 450);
-    } catch (err) {
-      cleanup();
-      try {
-        popup?.close();
-      } catch {
-        // ignore
-      }
-      setGoogleBusy(false);
-      if (err instanceof AuthApiError) {
-        setErrorCode(err.code);
-        setErrorMsg(err.message);
-      } else {
-        setErrorMsg(
-          lang === 'bn'
-            ? 'Google অথেনটিকেশন শুরু করা যায়নি। অনুগ্রহ করে কনফিগারেশন পরীক্ষা করুন।'
-            : 'Unable to start Google authentication. Please verify OAuth configuration.'
-        );
-      }
-    }
   };
 
   const handleCopyRecoveryCode = () => {
@@ -473,72 +296,8 @@ export function AuthModal({
       return;
     }
 
-    if (authMethod === 'email') {
-      const normalized = normalizeEmailAddressClient(emailInput);
-      if (!normalized) {
-        setErrorMsg(
-          lang === 'bn'
-            ? 'সঠিক ইমেইল ঠিকানা লিখুন (যেমন: name@gmail.com)।'
-            : 'Please enter a valid email address (e.g. name@gmail.com).'
-        );
-        setErrorCode('auth/invalid-email');
-        return;
-      }
-      if (password.length < 6) {
-        setErrorMsg(
-          lang === 'bn'
-            ? 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।'
-            : 'Password must be at least 6 characters long.'
-        );
-        return;
-      }
-      if (password !== confirmPassword) {
-        setErrorMsg(
-          lang === 'bn'
-            ? 'পাসওয়ার্ড এবং কনফার্ম পাসওয়ার্ড মেলেনি।'
-            : 'Password and Confirm Password do not match.'
-        );
-        return;
-      }
-
-      if (referralCode.trim()) {
-        onReferralCapture(referralCode.trim().toUpperCase());
-      }
-
-      setBusy(true);
-      try {
-        const res = await registerWithEmail({
-          fullName: cleanName,
-          email: normalized,
-          password,
-          confirmPassword,
-          referralCode: referralCode.trim().toUpperCase(),
-          language: lang,
-          countryCode: selectedCountryInfo.code,
-          preferredCurrency: globalPrefs.currencyCode || selectedCountryInfo.defaultCurrency,
-        });
-        onAuthSuccess(res.user, res.profile, true, true);
-        setIssuedRecoveryCode(res.recoveryCode);
-        setIssuedKind('register');
-      } catch (err) {
-        if (err instanceof AuthApiError) {
-          setErrorCode(err.code);
-          setErrorMsg(err.message);
-        } else {
-          setErrorMsg(
-            lang === 'bn'
-              ? 'অ্যাকাউন্ট তৈরি করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।'
-              : 'Could not create account. Please try again.'
-          );
-        }
-      } finally {
-        setBusy(false);
-      }
-      return;
-    }
-
-    const normalized = normalizePhoneForCountryClient(phoneInput, selectedCountryInfo.dialCode);
-    if (!normalized) {
+    const normalizedPhoneVal = normalizePhoneForCountryClient(phoneInput, selectedCountryInfo.dialCode);
+    if (!normalizedPhoneVal) {
       setErrorMsg(
         selectedCountryInfo.code === 'BD'
           ? lang === 'bn'
@@ -549,6 +308,17 @@ export function AuthModal({
             : `Please enter a valid mobile number for ${selectedCountryInfo.nameEn} (${selectedCountryInfo.dialCode}).`
       );
       setErrorCode('auth/invalid-phone-number');
+      return;
+    }
+
+    const normalizedEmailVal = normalizeEmailAddressClient(emailInput);
+    if (!normalizedEmailVal) {
+      setErrorMsg(
+        lang === 'bn'
+          ? 'সঠিক ইমেইল ঠিকানা লিখুন (যেমন: name@gmail.com)।'
+          : 'Please enter a valid email address (e.g. name@gmail.com).'
+      );
+      setErrorCode('auth/invalid-email');
       return;
     }
 
@@ -576,9 +346,10 @@ export function AuthModal({
 
     setBusy(true);
     try {
-      const res = await registerWithPhone({
+      const res = await registerAccount({
         fullName: cleanName,
-        phone: normalized,
+        phone: normalizedPhoneVal,
+        email: normalizedEmailVal,
         password,
         confirmPassword,
         referralCode: referralCode.trim().toUpperCase(),
@@ -866,13 +637,9 @@ export function AuthModal({
                         ? `আপনার মোবাইল নম্বর (${selectedCountryInfo.dialCode}) ও পাসওয়ার্ড দিয়ে নিরাপদে লগইন করুন।`
                         : `Sign in securely using your mobile number (${selectedCountryInfo.dialCode}) and password.`
                     : mode === 'register'
-                      ? authMethod === 'email'
-                        ? lang === 'bn'
-                          ? 'আপনার ইমেইল ঠিকানা ও পাসওয়ার্ড দিয়ে মুহূর্তেই DIGITAL HUB অ্যাকাউন্ট খুলুন।'
-                          : 'Create your DIGITAL HUB account with your email address and password.'
-                        : lang === 'bn'
-                          ? `আপনার মোবাইল নম্বর (${selectedCountryInfo.dialCode}) দিয়ে মুহূর্তেই DIGITAL HUB অ্যাকাউন্ট খুলুন।`
-                          : `Register quickly with your mobile number (${selectedCountryInfo.dialCode}) and password.`
+                      ? lang === 'bn'
+                        ? 'আপনার পূর্ণ নাম, মোবাইল নম্বর, ইমেইল ঠিকানা এবং পাসওয়ার্ড দিয়ে DIGITAL HUB অ্যাকাউন্ট তৈরি করুন।'
+                        : 'Register with your full name, mobile number, email address, and password.'
                       : authMethod === 'email'
                         ? lang === 'bn'
                           ? 'আপনার ইমেইল ঠিকানা এবং ব্যাকআপ রিকভারি কোড ব্যবহার করে নতুন পাসওয়ার্ড সেট করুন।'
@@ -883,81 +650,35 @@ export function AuthModal({
                 </p>
               </div>
 
-              {/* Primary Google OAuth Button on Login & Registration */}
-              {mode !== 'reset' && googleButtonVisible && (
-                <div className="space-y-3">
+              {/* Method Switcher (Phone / Email) for Login & Reset */}
+              {mode !== 'register' && (
+                <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
-                    onClick={handleGoogleSignInClick}
-                    disabled={busy || googleBusy}
-                    className="w-full py-2.5 px-4 rounded-xl bg-white dark:bg-[#0B1933] hover:bg-[#F5F8FD] dark:hover:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] hover:border-[#FF9000] text-[#06142F] dark:text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2.5 shadow-xs transition-all disabled:opacity-60 cursor-pointer"
+                    onClick={() => switchMethod('phone')}
+                    className={`py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 border transition-all cursor-pointer ${
+                      authMethod === 'phone'
+                        ? 'bg-[#FFF7EE] dark:bg-[#FF9000]/15 border-[#FF9000] text-[#06142F] dark:text-white shadow-xs'
+                        : 'bg-[#F5F8FD] dark:bg-[#0B1933] border-[#D5E0F2] dark:border-[#263752] text-[#52627A] dark:text-[#AAB4C5] hover:text-[#06142F] dark:hover:text-white'
+                    }`}
                   >
-                    <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                      <path
-                        fill="#4285F4"
-                        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
-                      />
-                      <path
-                        fill="#34A853"
-                        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
-                      />
-                      <path
-                        fill="#FBBC05"
-                        d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
-                      />
-                      <path
-                        fill="#EA4335"
-                        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
-                      />
-                    </svg>
-                    <span>
-                      {googleBusy
-                        ? lang === 'bn'
-                          ? 'Google অ্যাকাউন্ট যাচাই হচ্ছে...'
-                          : 'Connecting to Google...'
-                        : 'Continue with Google'}
-                    </span>
+                    <Phone className={`w-3.5 h-3.5 shrink-0 ${authMethod === 'phone' ? 'text-[#FF9000]' : ''}`} />
+                    <span>{lang === 'bn' ? 'ফোন নম্বর দিয়ে' : 'With Phone'}</span>
                   </button>
-
-                  <div className="relative flex items-center justify-center">
-                    <div className="border-t border-[#D5E0F2] dark:border-[#263752] w-full" />
-                    <span className="px-2.5 bg-white dark:bg-[#192943] text-[10px] font-bold uppercase tracking-wider text-[#52627A] dark:text-[#AAB4C5] shrink-0">
-                      {lang === 'bn' ? 'অথবা' : 'OR'}
-                    </span>
-                    <div className="border-t border-[#D5E0F2] dark:border-[#263752] w-full" />
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => switchMethod('email')}
+                    className={`py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 border transition-all cursor-pointer ${
+                      authMethod === 'email'
+                        ? 'bg-[#FFF7EE] dark:bg-[#FF9000]/15 border-[#FF9000] text-[#06142F] dark:text-white shadow-xs'
+                        : 'bg-[#F5F8FD] dark:bg-[#0B1933] border-[#D5E0F2] dark:border-[#263752] text-[#52627A] dark:text-[#AAB4C5] hover:text-[#06142F] dark:hover:text-white'
+                    }`}
+                  >
+                    <Mail className={`w-3.5 h-3.5 shrink-0 ${authMethod === 'email' ? 'text-[#FF9000]' : ''}`} />
+                    <span>{lang === 'bn' ? 'ইমেইল দিয়ে' : 'With Email'}</span>
+                  </button>
                 </div>
               )}
-
-              {/* Method Switcher (Phone / Email) */}
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => switchMethod('phone')}
-                  disabled={!phoneAuthAllowed && mode === 'register'}
-                  className={`py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 border transition-all disabled:opacity-45 cursor-pointer ${
-                    authMethod === 'phone'
-                      ? 'bg-[#FFF7EE] dark:bg-[#FF9000]/15 border-[#FF9000] text-[#06142F] dark:text-white shadow-xs'
-                      : 'bg-[#F5F8FD] dark:bg-[#0B1933] border-[#D5E0F2] dark:border-[#263752] text-[#52627A] dark:text-[#AAB4C5] hover:text-[#06142F] dark:hover:text-white'
-                  }`}
-                >
-                  <Phone className={`w-3.5 h-3.5 shrink-0 ${authMethod === 'phone' ? 'text-[#FF9000]' : ''}`} />
-                  <span>{lang === 'bn' ? 'ফোন নম্বর দিয়ে' : 'With Phone'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => switchMethod('email')}
-                  disabled={!emailAuthAllowed && mode === 'register'}
-                  className={`py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 border transition-all disabled:opacity-45 cursor-pointer ${
-                    authMethod === 'email'
-                      ? 'bg-[#FFF7EE] dark:bg-[#FF9000]/15 border-[#FF9000] text-[#06142F] dark:text-white shadow-xs'
-                      : 'bg-[#F5F8FD] dark:bg-[#0B1933] border-[#D5E0F2] dark:border-[#263752] text-[#52627A] dark:text-[#AAB4C5] hover:text-[#06142F] dark:hover:text-white'
-                  }`}
-                >
-                  <Mail className={`w-3.5 h-3.5 shrink-0 ${authMethod === 'email' ? 'text-[#FF9000]' : ''}`} />
-                  <span>{lang === 'bn' ? 'ইমেইল দিয়ে' : 'With Email'}</span>
-                </button>
-              </div>
 
               {mode === 'register' && !registrationAllowed && (
                 <div className="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs font-semibold text-amber-800 dark:text-amber-300">
@@ -978,7 +699,10 @@ export function AuthModal({
                     mode === 'register' && (
                       <button
                         type="button"
-                        onClick={() => switchMode('login')}
+                        onClick={() => {
+                          setAuthMethod(errorCode === 'auth/email-already-in-use' ? 'email' : 'phone');
+                          switchMode('login');
+                        }}
                         className="px-3.5 py-1.5 rounded-xl dh-accent-gradient text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                       >
                         <span>
@@ -1160,86 +884,84 @@ export function AuthModal({
                     </div>
                   </div>
 
-                  {authMethod === 'phone' ? (
-                    <div className="space-y-1">
-                      <label className="block text-xs font-bold text-[#06142F] dark:text-white">
-                        {lang === 'bn'
-                          ? `মোবাইল নম্বর (${selectedCountryInfo.nameBn} ${selectedCountryInfo.dialCode})`
-                          : `Mobile Number (${selectedCountryInfo.nameEn} ${selectedCountryInfo.dialCode})`}
-                      </label>
-                      <div className="flex items-center rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] focus-within:border-[#FF9000] transition-colors overflow-hidden">
-                        <select
-                          aria-label="Country dial code"
-                          value={phoneCountryCode}
-                          onChange={(e) => setPhoneCountryCode(e.target.value)}
-                          className="px-2.5 py-2.5 bg-[#F5F8FD] dark:bg-[#0B1933] text-[#06142F] dark:text-white text-xs font-mono-num font-bold border-r border-[#D5E0F2] dark:border-[#263752] focus:outline-none max-w-[115px] shrink-0"
-                        >
-                          {GLOBAL_COUNTRIES.map((c) => (
-                            <option key={c.code} value={c.code}>
-                              {c.flag} {c.dialCode}
-                            </option>
-                          ))}
-                        </select>
-                        <input
-                          type="tel"
-                          required
-                          autoComplete="tel"
-                          value={phoneInput}
-                          onChange={(e) => setPhoneInput(e.target.value)}
-                          placeholder={selectedCountryInfo.code === 'BD' ? '017XXXXXXXX' : 'Phone number'}
-                          className="w-full px-3 py-2.5 bg-transparent text-sm font-mono-num text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70 focus:outline-none"
-                        />
-                      </div>
-                      {phoneInput.trim() && (
-                        <p
-                          className={`text-[11px] font-semibold font-mono-num ${
-                            normalizedPhone ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'
-                          }`}
-                        >
-                          {normalizedPhone
-                            ? `✓ ${lang === 'bn' ? 'ভেরিফায়েড ফরম্যাট:' : 'Format OK:'} ${normalizedPhone}`
-                            : selectedCountryInfo.code === 'BD'
-                              ? lang === 'bn'
-                                ? 'সঠিক ১১-ডিজিট নম্বর দিন (013–019 দিয়ে শুরু)'
-                                : 'Enter a valid 11-digit BD number (starts with 013–019)'
-                              : lang === 'bn'
-                                ? `সঠিক নম্বর দিন (${selectedCountryInfo.dialCode})`
-                                : `Enter a valid number for ${selectedCountryInfo.nameEn}`}
-                        </p>
-                      )}
+                  <div className="space-y-1">
+                    <label className="block text-xs font-bold text-[#06142F] dark:text-white">
+                      {lang === 'bn'
+                        ? `মোবাইল নম্বর (${selectedCountryInfo.nameBn} ${selectedCountryInfo.dialCode})`
+                        : `Mobile Number (${selectedCountryInfo.nameEn} ${selectedCountryInfo.dialCode})`}
+                    </label>
+                    <div className="flex items-center rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] focus-within:border-[#FF9000] transition-colors overflow-hidden">
+                      <select
+                        aria-label="Country dial code"
+                        value={phoneCountryCode}
+                        onChange={(e) => setPhoneCountryCode(e.target.value)}
+                        className="px-2.5 py-2.5 bg-[#F5F8FD] dark:bg-[#0B1933] text-[#06142F] dark:text-white text-xs font-mono-num font-bold border-r border-[#D5E0F2] dark:border-[#263752] focus:outline-none max-w-[115px] shrink-0"
+                      >
+                        {GLOBAL_COUNTRIES.map((c) => (
+                          <option key={c.code} value={c.code}>
+                            {c.flag} {c.dialCode}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        type="tel"
+                        required
+                        autoComplete="tel"
+                        value={phoneInput}
+                        onChange={(e) => setPhoneInput(e.target.value)}
+                        placeholder={selectedCountryInfo.code === 'BD' ? '017XXXXXXXX' : 'Phone number'}
+                        className="w-full px-3 py-2.5 bg-transparent text-sm font-mono-num text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70 focus:outline-none"
+                      />
                     </div>
-                  ) : (
-                    <div className="space-y-1">
-                      <label className="block text-xs font-bold text-[#06142F] dark:text-white">
-                        {lang === 'bn' ? 'ইমেইল ঠিকানা (Gmail বা যেকোনো বৈধ ইমেইল)' : 'Email Address'}
-                      </label>
-                      <div className="relative">
-                        <Mail className="w-4 h-4 text-[#FF9000] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                        <input
-                          type="email"
-                          required
-                          autoComplete="email"
-                          value={emailInput}
-                          onChange={(e) => setEmailInput(e.target.value)}
-                          placeholder="name@gmail.com"
-                          className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] focus:border-[#FF9000] text-sm text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70 focus:outline-none transition-colors"
-                        />
-                      </div>
-                      {emailInput.trim() && (
-                        <p
-                          className={`text-[11px] font-semibold font-mono-num truncate ${
-                            normalizedEmail ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'
-                          }`}
-                        >
-                          {normalizedEmail
-                            ? `✓ ${lang === 'bn' ? 'সঠিক ইমেইল:' : 'Valid email:'} ${normalizedEmail}`
+                    {phoneInput.trim() && (
+                      <p
+                        className={`text-[11px] font-semibold font-mono-num ${
+                          normalizedPhone ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'
+                        }`}
+                      >
+                        {normalizedPhone
+                          ? `✓ ${lang === 'bn' ? 'ভেরিফায়েড ফরম্যাট:' : 'Format OK:'} ${normalizedPhone}`
+                          : selectedCountryInfo.code === 'BD'
+                            ? lang === 'bn'
+                              ? 'সঠিক ১১-ডিজিট নম্বর দিন (013–019 দিয়ে শুরু)'
+                              : 'Enter a valid 11-digit BD number (starts with 013–019)'
                             : lang === 'bn'
-                              ? 'সঠিক ইমেইল ঠিকানা লিখুন (যেমন: name@gmail.com)'
-                              : 'Please enter a valid email address (e.g. name@gmail.com)'}
-                        </p>
-                      )}
+                              ? `সঠিক নম্বর দিন (${selectedCountryInfo.dialCode})`
+                              : `Enter a valid number for ${selectedCountryInfo.nameEn}`}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="block text-xs font-bold text-[#06142F] dark:text-white">
+                      {lang === 'bn' ? 'ইমেইল ঠিকানা' : 'Email Address'}
+                    </label>
+                    <div className="relative">
+                      <Mail className="w-4 h-4 text-[#FF9000] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="email"
+                        required
+                        autoComplete="email"
+                        value={emailInput}
+                        onChange={(e) => setEmailInput(e.target.value)}
+                        placeholder="name@gmail.com"
+                        className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] focus:border-[#FF9000] text-sm text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70 focus:outline-none transition-colors"
+                      />
                     </div>
-                  )}
+                    {emailInput.trim() && (
+                      <p
+                        className={`text-[11px] font-semibold font-mono-num truncate ${
+                          normalizedEmail ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'
+                        }`}
+                      >
+                        {normalizedEmail
+                          ? `✓ ${lang === 'bn' ? 'সঠিক ইমেইল:' : 'Valid email:'} ${normalizedEmail}`
+                          : lang === 'bn'
+                            ? 'সঠিক ইমেইল ঠিকানা লিখুন (যেমন: name@gmail.com)'
+                            : 'Please enter a valid email address (e.g. name@gmail.com)'}
+                      </p>
+                    )}
+                  </div>
 
                   <div className="space-y-1">
                     <label className="block text-xs font-bold text-[#06142F] dark:text-white">

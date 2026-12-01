@@ -113,7 +113,6 @@ import {
 } from '../lib/pushClient';
 import { BannerSlotView } from './BannerSlotView';
 import { NativeAdRow } from './AutomaticAdEngine';
-import { ManagedPlacementSlot } from './AdUnitFrame';
 import { PaymentProviderLogo } from './BrandLogos';
 import { getDhakaDateString } from '../lib/adProviderConfig';
 import { DeveloperTeamSection } from './DeveloperTeamSection';
@@ -3463,37 +3462,28 @@ export function CustomerDashboard({
               const effectiveAuthMethod = profile?.authMethod || user.authMethod || 'phone';
               const hasLocalPassword =
                 localPwdSet ||
-                profile?.hasPassword === true ||
-                user.hasPassword === true ||
-                effectiveAuthMethod !== 'google';
+                profile?.hasPassword !== false && user.hasPassword !== false;
               return (
                 <div className="p-4 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] space-y-3">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <p className="text-xs font-extrabold text-[#06142F] dark:text-white flex items-center gap-1.5">
-                      {effectiveAuthMethod === 'google' ? (
-                        <ShieldCheck className="w-3.5 h-3.5 text-[#FF9000]" />
-                      ) : effectiveAuthMethod === 'email' ? (
+                      {effectiveAuthMethod === 'email' ? (
                         <Mail className="w-3.5 h-3.5 text-[#FF9000]" />
                       ) : (
                         <Phone className="w-3.5 h-3.5 text-[#FF9000]" />
                       )}
                       <span>
-                        {effectiveAuthMethod === 'google'
+                        {effectiveAuthMethod === 'email'
                           ? lang === 'bn'
-                            ? 'Google অ্যাকাউন্ট ও পাসওয়ার্ড নিরাপত্তা'
-                            : 'Google Account & Password Security'
-                          : effectiveAuthMethod === 'email'
-                            ? lang === 'bn'
-                              ? 'ইমেইল ও পাসওয়ার্ড নিরাপত্তা'
-                              : 'Email & Password Security'
-                            : lang === 'bn'
-                              ? 'ফোন ও পাসওয়ার্ড নিরাপত্তা'
-                              : 'Mobile & Password Security'}
+                            ? 'ইমেইল ও পাসওয়ার্ড নিরাপত্তা'
+                            : 'Email & Password Security'
+                          : lang === 'bn'
+                            ? 'ফোন ও পাসওয়ার্ড নিরাপত্তা'
+                            : 'Mobile & Password Security'}
                       </span>
                     </p>
                     <span className="px-2.5 py-1 rounded-lg border bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800/60 text-[#16A34A] dark:text-emerald-400 text-[11px] font-bold font-mono-num">
-                      {effectiveAuthMethod === 'google' ? 'Google · ' : '✓ '}
-                      {profile?.phone || user.phone || profile?.email || user.email}
+                      ✓ {profile?.phone || user.phone || profile?.email || user.email}
                     </span>
                   </div>
 
@@ -3624,22 +3614,14 @@ export function CustomerDashboard({
                       onSubmit={handleRegenerateRecoveryCode}
                       className="pt-2 border-t border-[#D5E0F2] dark:border-[#263752] flex flex-wrap items-center gap-2"
                     >
-                      {hasLocalPassword ? (
-                        <input
-                          type="password"
-                          required
-                          value={regenCurrentPwd}
-                          onChange={(e) => setRegenCurrentPwd(e.target.value)}
-                          placeholder={lang === 'bn' ? 'যাচাইয়ের জন্য বর্তমান পাসওয়ার্ড দিন' : 'Enter current password to confirm'}
-                          className="flex-1 min-w-[200px] px-3 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70 focus:outline-none focus:border-[#FF9000]"
-                        />
-                      ) : (
-                        <p className="flex-1 min-w-[200px] text-[11px] text-[#52627A] dark:text-[#AAB4C5]">
-                          {lang === 'bn'
-                            ? 'সক্রিয় Google সেশনের মাধ্যমে নতুন ব্যাকআপ কোড তৈরি হবে।'
-                            : 'Generate a backup recovery code verified by your active Google session.'}
-                        </p>
-                      )}
+                      <input
+                        type="password"
+                        required
+                        value={regenCurrentPwd}
+                        onChange={(e) => setRegenCurrentPwd(e.target.value)}
+                        placeholder={lang === 'bn' ? 'যাচাইয়ের জন্য বর্তমান পাসওয়ার্ড দিন' : 'Enter current password to confirm'}
+                        className="flex-1 min-w-[200px] px-3 py-2 rounded-xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5]/70 focus:outline-none focus:border-[#FF9000]"
+                      />
                       <button
                         type="submit"
                         disabled={regenBusy}

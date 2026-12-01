@@ -122,7 +122,7 @@ export type AdPlacement =
   | 'social_bar'
   | 'all';
 
-export type AuthMethod = 'phone' | 'email' | 'google';
+export type AuthMethod = 'phone' | 'email';
 
 export interface AuthUser {
   uid: string;
@@ -167,28 +167,6 @@ export interface UserProfile {
   sessionRevokedAt?: number;
   createdAt: unknown;
   updatedAt: unknown;
-}
-
-export interface GoogleAuthPublicConfig {
-  enabled: boolean;
-  configured: boolean;
-  clientId: string;
-  redirectUri: string;
-  defaultCallbackUrl: string;
-}
-
-export interface AdminGoogleAuthConfig {
-  enabled: boolean;
-  configured: boolean;
-  source: 'env' | 'admin' | 'mixed' | 'none';
-  clientId: string;
-  hasClientSecret: boolean;
-  clientSecretPreview: string;
-  redirectUri: string;
-  effectiveRedirectUri: string;
-  defaultCallbackUrl: string;
-  updatedAt: number;
-  updatedBy: string;
 }
 
 export interface PaymentMethodConfig {
@@ -843,7 +821,6 @@ export interface SiteSettings {
   registrationEnabled?: boolean;
   emailAuthEnabled?: boolean;
   phoneAuthEnabled?: boolean;
-  googleAuthEnabled?: boolean;
   withdrawalsEnabled?: boolean;
   minWithdrawalBdt?: number;
   referralBonusBdt: number;

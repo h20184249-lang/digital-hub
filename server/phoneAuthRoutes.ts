@@ -56,24 +56,13 @@ import {
   PushSubscriptionRow,
   saveUserNotificationPreferences,
 } from './webPush.ts';
-import {
-  buildGoogleAuthorizationUrl,
-  exchangeGoogleAuthorizationCode,
-  GOOGLE_OAUTH_ONLY_PASSWORD_HASH,
-  isAllowedOAuthRedirectUri,
-  isValidGoogleClientIdFormat,
-  renderGoogleCallbackPopupHtml,
-  resolveGoogleOAuthConfig,
-  resolveRequestOrigin,
-  verifyGoogleIdTokenStrict,
-} from './googleOAuth.ts';
 
 export interface SessionAuthUser {
   uid: string;
   phone: string;
   displayName: string;
   email: string;
-  authMethod: 'phone' | 'email' | 'google';
+  authMethod: 'phone' | 'email';
   photoURL: string;
   role: 'super_admin' | 'admin' | 'user';
   status: 'active' | 'suspended';
@@ -149,7 +138,6 @@ interface EffectiveSiteSettings {
   registrationEnabled: boolean;
   emailAuthEnabled: boolean;
   phoneAuthEnabled: boolean;
-  googleAuthEnabled: boolean;
   withdrawalsEnabled: boolean;
   minWithdrawalBdt: number;
   referralEnabled: boolean;
@@ -265,11 +253,9 @@ function resolveUserRole(
   return 'user';
 }
 
-function resolveAuthMethod(row: UserRow): 'phone' | 'email' | 'google' {
-  if (row.auth_method === 'google') return 'google';
+function resolveAuthMethod(row: UserRow): 'phone' | 'email' {
   if (row.auth_method === 'email') return 'email';
   if (row.auth_method === 'phone') return 'phone';
-  if (row.google_sub) return 'google';
   return extractPublicPhone(row.phone_e164) ? 'phone' : 'email';
 }
 
@@ -390,7 +376,6 @@ async function getGlobalSiteSettings(db: AppDatabase): Promise<EffectiveSiteSett
     registrationEnabled: raw.registrationEnabled !== false,
     emailAuthEnabled: raw.emailAuthEnabled !== false,
     phoneAuthEnabled: raw.phoneAuthEnabled !== false,
-    googleAuthEnabled: raw.googleAuthEnabled !== false,
     withdrawalsEnabled: raw.withdrawalsEnabled !== false,
     minWithdrawalBdt: Math.max(10, Number(raw.minWithdrawalBdt ?? 50) || 50),
     referralEnabled: raw.referralEnabled !== false,
@@ -425,9 +410,7 @@ function toClientAuthUser(row: UserRow) {
   const effectiveRole = resolveUserRole(publicPhone, publicEmail, row.role);
   const countryCode = normalizeCountryCode(row.country_code, 'BD');
   const hasPassword =
-    typeof row.password_hash === 'string' &&
-    row.password_hash !== GOOGLE_OAUTH_ONLY_PASSWORD_HASH &&
-    row.password_hash.startsWith('pbkdf2_sha256$');
+    typeof row.password_hash === 'string' && row.password_hash.startsWith('pbkdf2_sha256$');
   return {
     uid: row.uid,
     phone: publicPhone,
@@ -454,9 +437,7 @@ function toClientUserProfile(row: UserRow) {
   const effectiveRole = resolveUserRole(publicPhone, publicEmail, row.role);
   const countryCode = normalizeCountryCode(row.country_code, 'BD');
   const hasPassword =
-    typeof row.password_hash === 'string' &&
-    row.password_hash !== GOOGLE_OAUTH_ONLY_PASSWORD_HASH &&
-    row.password_hash.startsWith('pbkdf2_sha256$');
+    typeof row.password_hash === 'string' && row.password_hash.startsWith('pbkdf2_sha256$');
   return {
     uid: row.uid,
     displayName: row.display_name,
@@ -1396,14 +1377,14 @@ export function createPhoneAuthAndAppRouter(): express.Router {
       const rawMethod = typeof body.authMethod === 'string' ? body.authMethod.trim().toLowerCase() : '';
       const hasRawPhone = typeof body.phone === 'string' && body.phone.trim().length > 0;
       const hasRawEmail = typeof body.email === 'string' && body.email.trim().length > 0;
-      const authMethod: 'phone' | 'email' =
-        rawMethod === 'email'
+      const singleMode: 'phone' | 'email' | 'both' =
+        rawMethod === 'email' && !hasRawPhone
           ? 'email'
-          : rawMethod === 'phone'
+          : rawMethod === 'phone' && !hasRawEmail
             ? 'phone'
-            : !hasRawPhone && hasRawEmail
-              ? 'email'
-              : 'phone';
+            : 'both';
+      const primaryAuthMethod: 'phone' | 'email' =
+        singleMode === 'email' ? 'email' : 'phone';
 
       const fullName = typeof body.fullName === 'string' ? body.fullName.trim().slice(0, 120) : '';
       const password = typeof body.password === 'string' ? body.password : '';
@@ -1436,17 +1417,7 @@ export function createPhoneAuthAndAppRouter(): express.Router {
       let phoneE164: string | null = null;
       let emailNormalized: string | null = null;
 
-      if (authMethod === 'email') {
-        emailNormalized = normalizeEmailAddress(body.email);
-        if (!emailNormalized) {
-          res.status(400).json({
-            ok: false,
-            code: 'auth/invalid-email',
-            error: 'সঠিক ইমেইল ঠিকানা লিখুন (যেমন: name@gmail.com)।',
-          });
-          return;
-        }
-      } else {
+      if (singleMode === 'both' || singleMode === 'phone') {
         phoneE164 = normalizeInternationalPhone(body.phone, dialCode);
         if (!phoneE164) {
           res.status(400).json({
@@ -1456,6 +1427,18 @@ export function createPhoneAuthAndAppRouter(): express.Router {
               countryCode === 'BD'
                 ? 'সঠিক বাংলাদেশি মোবাইল নম্বর লিখুন (যেমন: 017XXXXXXXX বা +88017XXXXXXXX)।'
                 : `সঠিক আন্তর্জাতিক মোবাইল নম্বর লিখুন (যেমন: ${dialCode}...)।`,
+          });
+          return;
+        }
+      }
+
+      if (singleMode === 'both' || singleMode === 'email') {
+        emailNormalized = normalizeEmailAddress(body.email);
+        if (!emailNormalized) {
+          res.status(400).json({
+            ok: false,
+            code: 'auth/invalid-email',
+            error: 'সঠিক ইমেইল ঠিকানা লিখুন (যেমন: name@gmail.com)।',
           });
           return;
         }
@@ -1481,7 +1464,7 @@ export function createPhoneAuthAndAppRouter(): express.Router {
           });
           return;
         }
-        if (authMethod === 'email' && !siteSettings.emailAuthEnabled) {
+        if (singleMode === 'email' && !siteSettings.emailAuthEnabled) {
           res.status(403).json({
             ok: false,
             code: 'auth/method-disabled',
@@ -1489,11 +1472,19 @@ export function createPhoneAuthAndAppRouter(): express.Router {
           });
           return;
         }
-        if (authMethod === 'phone' && !siteSettings.phoneAuthEnabled) {
+        if (singleMode === 'phone' && !siteSettings.phoneAuthEnabled) {
           res.status(403).json({
             ok: false,
             code: 'auth/method-disabled',
             error: 'মোবাইল নম্বর রেজিস্ট্রেশন বর্তমানে বন্ধ আছে। অনুগ্রহ করে ইমেইল ব্যবহার করুন।',
+          });
+          return;
+        }
+        if (singleMode === 'both' && !siteSettings.phoneAuthEnabled && !siteSettings.emailAuthEnabled) {
+          res.status(403).json({
+            ok: false,
+            code: 'auth/method-disabled',
+            error: 'রেজিস্ট্রেশন বর্তমানে সাময়িকভাবে বন্ধ রাখা হয়েছে।',
           });
           return;
         }
@@ -1518,21 +1509,8 @@ export function createPhoneAuthAndAppRouter(): express.Router {
 
       await recordFailedAttempt(db, `reg_ip:${ip}`, 10, 15 * 60 * 1000, 15 * 60 * 1000);
 
-      // Enforce strict uniqueness per identifier without merging accounts
-      if (authMethod === 'email' && emailNormalized) {
-        const existingEmail = await db.first<{ uid: string }>(
-          'SELECT uid FROM users WHERE email_normalized = ? LIMIT 1',
-          [emailNormalized]
-        );
-        if (existingEmail) {
-          res.status(409).json({
-            ok: false,
-            code: 'auth/email-already-in-use',
-            error: 'এই ইমেইল ঠিকানা দিয়ে আগে থেকেই অ্যাকাউন্ট রয়েছে। অনুগ্রহ করে লগইন করুন।',
-          });
-          return;
-        }
-      } else if (phoneE164) {
+      // Enforce strict uniqueness for mobile number and email address without merging existing accounts
+      if (phoneE164) {
         const existingPhone = await db.first<{ uid: string }>(
           'SELECT uid FROM users WHERE phone_e164 = ? LIMIT 1',
           [phoneE164]
@@ -1542,6 +1520,20 @@ export function createPhoneAuthAndAppRouter(): express.Router {
             ok: false,
             code: 'auth/phone-already-in-use',
             error: 'এই মোবাইল নম্বর দিয়ে আগে থেকেই অ্যাকাউন্ট রয়েছে। অনুগ্রহ করে লগইন করুন।',
+          });
+          return;
+        }
+      }
+      if (emailNormalized) {
+        const existingEmail = await db.first<{ uid: string }>(
+          'SELECT uid FROM users WHERE email_normalized = ? OR LOWER(email) = ? LIMIT 1',
+          [emailNormalized, emailNormalized]
+        );
+        if (existingEmail) {
+          res.status(409).json({
+            ok: false,
+            code: 'auth/email-already-in-use',
+            error: 'এই ইমেইল ঠিকানা দিয়ে আগে থেকেই অ্যাকাউন্ট রয়েছে। অনুগ্রহ করে লগইন করুন।',
           });
           return;
         }
@@ -1596,10 +1588,9 @@ export function createPhoneAuthAndAppRouter(): express.Router {
       }
 
       const initialRole = resolveUserRole(phoneE164, emailNormalized, 'user');
-      const storedPhoneValue =
-        authMethod === 'phone' ? phoneE164 : getEmptyPhoneStorageValue(db, uid);
-      const storedEmailDisplay = authMethod === 'email' && emailNormalized ? emailNormalized : '';
-      const storedEmailNormalized = authMethod === 'email' ? emailNormalized : null;
+      const storedPhoneValue = phoneE164 || getEmptyPhoneStorageValue(db, uid);
+      const storedEmailDisplay = emailNormalized || '';
+      const storedEmailNormalized = emailNormalized || null;
 
       try {
         await db.run(
@@ -1616,7 +1607,7 @@ export function createPhoneAuthAndAppRouter(): express.Router {
             fullName,
             storedEmailDisplay,
             storedEmailNormalized,
-            authMethod,
+            primaryAuthMethod,
             passwordHash,
             recoveryHash,
             initialRole,
@@ -1635,7 +1626,7 @@ export function createPhoneAuthAndAppRouter(): express.Router {
       } catch (insertErr) {
         const msg = insertErr instanceof Error ? insertErr.message : '';
         if (msg.toUpperCase().includes('UNIQUE')) {
-          if (authMethod === 'email') {
+          if (msg.toLowerCase().includes('email')) {
             res.status(409).json({
               ok: false,
               code: 'auth/email-already-in-use',
@@ -1656,7 +1647,9 @@ export function createPhoneAuthAndAppRouter(): express.Router {
       await ensureWalletAccount(db, uid);
 
       const primaryIdentifier =
-        authMethod === 'email' ? (emailNormalized || '') : (phoneE164 || '');
+        primaryAuthMethod === 'email'
+          ? (emailNormalized || phoneE164 || '')
+          : (phoneE164 || emailNormalized || '');
 
       if (referrerUid && siteSettings.referralEnabled) {
         const refId = generateSecureId('ref', 8);
@@ -1689,9 +1682,11 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         uid,
         'DIGITAL HUB-এ স্বাগতম!',
         'Welcome to DIGITAL HUB!',
-        authMethod === 'email'
-          ? `আপনার ইমেইল (${primaryIdentifier}) দিয়ে অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে।`
-          : `আপনার মোবাইল নম্বর (${primaryIdentifier}) দিয়ে অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে।`,
+        phoneE164 && emailNormalized
+          ? `আপনার মোবাইল নম্বর (${phoneE164}) এবং ইমেইল (${emailNormalized}) দিয়ে অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে।`
+          : primaryAuthMethod === 'email'
+            ? `আপনার ইমেইল (${primaryIdentifier}) দিয়ে অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে।`
+            : `আপনার মোবাইল নম্বর (${primaryIdentifier}) দিয়ে অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে।`,
         `Your account with ${primaryIdentifier} has been created successfully.`,
         'system'
       );
@@ -1703,7 +1698,7 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         eventType: 'signup',
         pagePath: '/auth/register',
         referrerHost: 'direct',
-        metadata: { authMethod },
+        metadata: { authMethod: primaryAuthMethod },
         now,
       });
 
@@ -1786,7 +1781,7 @@ export function createPhoneAuthAndAppRouter(): express.Router {
           });
           return;
         }
-        if (!password || password.length < 6) {
+        if (!password) {
           res.status(400).json({
             ok: false,
             code: 'auth/invalid-credential',
@@ -1808,7 +1803,7 @@ export function createPhoneAuthAndAppRouter(): express.Router {
           });
           return;
         }
-        if (!password || password.length < 6) {
+        if (!password) {
           res.status(400).json({
             ok: false,
             code: 'auth/invalid-credential',
@@ -1854,12 +1849,31 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         return;
       }
 
-      const userRow =
-        authMethod === 'email' && emailNormalized
-          ? await db.first<UserRow>('SELECT * FROM users WHERE email_normalized = ? LIMIT 1', [
-              emailNormalized,
-            ])
-          : await db.first<UserRow>('SELECT * FROM users WHERE phone_e164 = ? LIMIT 1', [phoneE164]);
+      let userRow: UserRow | null = null;
+      if (authMethod === 'email' && emailNormalized) {
+        userRow = await db.first<UserRow>(
+          'SELECT * FROM users WHERE email_normalized = ? LIMIT 1',
+          [emailNormalized]
+        );
+        if (!userRow) {
+          userRow = await db.first<UserRow>(
+            'SELECT * FROM users WHERE LOWER(TRIM(email)) = ? LIMIT 1',
+            [emailNormalized]
+          );
+        }
+      } else if (phoneE164) {
+        userRow = await db.first<UserRow>(
+          'SELECT * FROM users WHERE phone_e164 = ? LIMIT 1',
+          [phoneE164]
+        );
+        if (!userRow && phoneE164.startsWith('+880')) {
+          const localBd = phoneE164.slice(3); // 01XXXXXXXXX
+          userRow = await db.first<UserRow>(
+            'SELECT * FROM users WHERE phone_e164 = ? LIMIT 1',
+            [localBd]
+          );
+        }
+      }
 
       const invalidCredMsg =
         authMethod === 'email'
@@ -2118,7 +2132,6 @@ export function createPhoneAuthAndAppRouter(): express.Router {
 
       const hasLocalPassword =
         typeof resolved.rawRow.password_hash === 'string' &&
-        resolved.rawRow.password_hash !== GOOGLE_OAUTH_ONLY_PASSWORD_HASH &&
         resolved.rawRow.password_hash.startsWith('pbkdf2_sha256$');
 
       if ((hasLocalPassword && !currentPassword) || newPassword.length < 6 || newPassword.length > 128) {
@@ -2179,7 +2192,6 @@ export function createPhoneAuthAndAppRouter(): express.Router {
       const currentPassword = typeof body.currentPassword === 'string' ? body.currentPassword : '';
       const hasLocalPassword =
         typeof resolved.rawRow.password_hash === 'string' &&
-        resolved.rawRow.password_hash !== GOOGLE_OAUTH_ONLY_PASSWORD_HASH &&
         resolved.rawRow.password_hash.startsWith('pbkdf2_sha256$');
       if (hasLocalPassword) {
         const valid = await verifySecretPbkdf2(currentPassword, resolved.rawRow.password_hash);
@@ -2314,9 +2326,12 @@ export function createPhoneAuthAndAppRouter(): express.Router {
 
       const userRow =
         authMethod === 'email' && emailNormalized
-          ? await db.first<UserRow>('SELECT * FROM users WHERE email_normalized = ? LIMIT 1', [
+          ? (await db.first<UserRow>('SELECT * FROM users WHERE email_normalized = ? LIMIT 1', [
               emailNormalized,
-            ])
+            ])) ||
+            (await db.first<UserRow>('SELECT * FROM users WHERE LOWER(TRIM(email)) = ? LIMIT 1', [
+              emailNormalized,
+            ]))
           : await db.first<UserRow>('SELECT * FROM users WHERE phone_e164 = ? LIMIT 1', [phoneE164]);
 
       const invalidCodeMsg =
@@ -2373,635 +2388,6 @@ export function createPhoneAuthAndAppRouter(): express.Router {
       });
     } catch (err) {
       handleRouteError(res, err, 'পাসওয়ার্ড রিসেট করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।');
-    }
-  });
-
-  // =========================================================================
-  // 5B. GOOGLE OAUTH 2.0 + OPENID CONNECT AUTHENTICATION (NO FIREBASE)
-  // =========================================================================
-  router.get('/auth/google/config', async (req, res) => {
-    try {
-      const db = await getAppDatabase();
-      const siteSettings = await getGlobalSiteSettings(db);
-      const cfg = await resolveGoogleOAuthConfig(db, req, siteSettings.googleAuthEnabled);
-      res.json({
-        ok: true,
-        enabled: cfg.enabled,
-        configured: cfg.configured,
-        clientId: cfg.configured ? cfg.clientId : '',
-        redirectUri: cfg.redirectUri,
-        defaultCallbackUrl: cfg.defaultCallbackUrl,
-      });
-    } catch (err) {
-      handleRouteError(res, err, 'Google authentication configuration could not be loaded.');
-    }
-  });
-
-  router.post('/auth/google/url', async (req, res) => {
-    try {
-      const db = await getAppDatabase();
-      const ip = getClientIp(req);
-      const ipLimit = await checkAttemptLimit(db, `google_init_ip:${ip}`, 30, 15 * 60 * 1000);
-      if (ipLimit.blocked) {
-        const mins = Math.max(1, Math.ceil(ipLimit.retryAfterSec / 60));
-        res.status(429).json({
-          ok: false,
-          code: 'auth/too-many-requests',
-          error: `অনেকবার চেষ্টা করা হয়েছে। ${mins} মিনিট পর আবার চেষ্টা করুন।`,
-        });
-        return;
-      }
-      await recordFailedAttempt(db, `google_init_ip:${ip}`, 30, 15 * 60 * 1000, 15 * 60 * 1000);
-
-      const siteSettings = await getGlobalSiteSettings(db);
-      const cfg = await resolveGoogleOAuthConfig(db, req, siteSettings.googleAuthEnabled);
-
-      if (!cfg.enabled) {
-        res.status(403).json({
-          ok: false,
-          code: 'auth/google-disabled',
-          error: 'Google সাইন-ইন বর্তমানে অ্যাডমিন কর্তৃক বন্ধ রাখা হয়েছে।',
-        });
-        return;
-      }
-
-      if (!cfg.configured) {
-        res.status(503).json({
-          ok: false,
-          code: 'auth/google-not-configured',
-          error:
-            'Google OAuth Client ID এবং Client Secret এখনো কনফিগার করা হয়নি। অনুগ্রহ করে অ্যাডমিন সেটিংস বা এনভায়রনমেন্ট ভেরিয়েবল থেকে সেট করুন।',
-        });
-        return;
-      }
-
-      const body = (req.body || {}) as {
-        mode?: unknown;
-        referralCode?: unknown;
-        language?: unknown;
-        countryCode?: unknown;
-        preferredCurrency?: unknown;
-        redirectUri?: unknown;
-        openerOrigin?: unknown;
-      };
-
-      const mode = body.mode === 'register' ? 'register' : 'login';
-      const referralCode =
-        typeof body.referralCode === 'string'
-          ? body.referralCode.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 24)
-          : '';
-      const language =
-        typeof body.language === 'string' && /^[a-z]{2,8}$/i.test(body.language.trim())
-          ? body.language.trim().toLowerCase()
-          : 'bn';
-      const countryCode = normalizeCountryCode(body.countryCode, 'BD');
-      const preferredCurrency = normalizeCurrencyCode(
-        body.preferredCurrency,
-        getDefaultCurrencyForCountry(countryCode)
-      );
-
-      const requestedRedirect =
-        typeof body.redirectUri === 'string' ? body.redirectUri.trim() : '';
-      const effectiveRedirectUri =
-        requestedRedirect && isAllowedOAuthRedirectUri(requestedRedirect, req, cfg.redirectUri)
-          ? requestedRedirect
-          : cfg.redirectUri;
-
-      const reqOrigin = resolveRequestOrigin(req);
-      let openerOrigin = reqOrigin;
-      if (typeof body.openerOrigin === 'string' && body.openerOrigin.trim()) {
-        try {
-          const parsedOpener = new URL(body.openerOrigin.trim());
-          if (parsedOpener.protocol === 'https:' || parsedOpener.hostname === 'localhost' || parsedOpener.hostname === '127.0.0.1') {
-            openerOrigin = parsedOpener.origin;
-          }
-        } catch {
-          // keep reqOrigin
-        }
-      } else if (typeof req.headers.origin === 'string' && req.headers.origin.trim()) {
-        try {
-          openerOrigin = new URL(req.headers.origin.trim()).origin;
-        } catch {
-          // keep reqOrigin
-        }
-      }
-
-      const rawState = generateSessionToken();
-      const nonce = generateSessionToken();
-      const stateHash = await sha256Hex(rawState);
-      const now = Date.now();
-      const expiresAt = now + 10 * 60 * 1000;
-
-      // Clean up expired OAuth states and login tickets opportunistically
-      await db.run('DELETE FROM oauth_states WHERE expires_at < ?', [now]).catch(() => {});
-      await db.run('DELETE FROM oauth_login_tickets WHERE expires_at < ?', [now]).catch(() => {});
-
-      await db.run(
-        `INSERT INTO oauth_states (
-          state_hash, nonce, mode, referral_code, language, country_code,
-          preferred_currency, redirect_uri, opener_origin, expires_at, created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          stateHash,
-          nonce,
-          mode,
-          referralCode,
-          language,
-          countryCode,
-          preferredCurrency,
-          effectiveRedirectUri,
-          openerOrigin,
-          expiresAt,
-          now,
-        ]
-      );
-
-      const authUrl = buildGoogleAuthorizationUrl({
-        clientId: cfg.clientId,
-        redirectUri: effectiveRedirectUri,
-        state: rawState,
-        nonce,
-      });
-
-      res.json({
-        ok: true,
-        authUrl,
-        redirectUri: effectiveRedirectUri,
-      });
-    } catch (err) {
-      handleRouteError(res, err, 'Google লগইন লিংক তৈরি করা যায়নি।');
-    }
-  });
-
-  const handleGoogleOAuthCallback = async (req: express.Request, res: express.Response) => {
-    const fallbackOrigin = resolveRequestOrigin(req);
-    const sendPopupResponse = (params: {
-      ok: boolean;
-      ticket?: string;
-      code?: string;
-      error?: string;
-      targetOrigin?: string;
-    }) => {
-      const safeOrigin = params.targetOrigin || fallbackOrigin;
-      const fallbackUrl = params.ok && params.ticket
-        ? `${safeOrigin}/?google_ticket=${encodeURIComponent(params.ticket)}`
-        : `${safeOrigin}/?google_error=${encodeURIComponent(params.error || 'Google Sign-In failed')}`;
-      res
-        .status(200)
-        .setHeader('Content-Type', 'text/html; charset=utf-8')
-        .setHeader('Cache-Control', 'no-store')
-        .send(
-          renderGoogleCallbackPopupHtml({
-            ok: params.ok,
-            ticket: params.ticket,
-            code: params.code,
-            error: params.error,
-            targetOrigin: safeOrigin,
-            fallbackUrl,
-          })
-        );
-    };
-
-    try {
-      const oauthError = typeof req.query.error === 'string' ? req.query.error.trim() : '';
-      const code = typeof req.query.code === 'string' ? req.query.code.trim() : '';
-      const rawState = typeof req.query.state === 'string' ? req.query.state.trim() : '';
-
-      if (oauthError) {
-        sendPopupResponse({
-          ok: false,
-          code: oauthError === 'access_denied' ? 'auth/popup-closed-by-user' : 'auth/google-cancelled',
-          error:
-            oauthError === 'access_denied'
-              ? 'Google অ্যাকাউন্ট নির্বাচন বাতিল করা হয়েছে।'
-              : 'Google Sign-In অনুমতি সম্পন্ন হয়নি।',
-        });
-        return;
-      }
-
-      if (!code || !rawState || rawState.length < 20) {
-        sendPopupResponse({
-          ok: false,
-          code: 'auth/invalid-oauth-state',
-          error: 'অবৈধ বা অসম্পূর্ণ Google অনুমোদন তথ্য। আবার চেষ্টা করুন।',
-        });
-        return;
-      }
-
-      const db = await getAppDatabase();
-      const now = Date.now();
-      const stateHash = await sha256Hex(rawState);
-
-      const stateRow = await db.first<{
-        state_hash: string;
-        nonce: string;
-        mode: string;
-        referral_code: string;
-        language: string;
-        country_code: string;
-        preferred_currency: string;
-        redirect_uri: string;
-        opener_origin: string;
-        expires_at: number;
-      }>(
-        `SELECT state_hash, nonce, mode, referral_code, language, country_code,
-                preferred_currency, redirect_uri, opener_origin, expires_at
-         FROM oauth_states
-         WHERE state_hash = ?
-         LIMIT 1`,
-        [stateHash]
-      );
-
-      if (!stateRow || stateRow.expires_at <= now) {
-        if (stateRow) {
-          await db.run('DELETE FROM oauth_states WHERE state_hash = ?', [stateHash]).catch(() => {});
-        }
-        sendPopupResponse({
-          ok: false,
-          code: 'auth/expired-oauth-state',
-          error: 'Google সাইন-ইন সেশন মেয়াদোত্তীর্ণ বা ইতিমধ্যে ব্যবহৃত হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।',
-          targetOrigin: stateRow?.opener_origin || fallbackOrigin,
-        });
-        return;
-      }
-
-      // Atomically consume single-use state token
-      const consumeResult = await db.run(
-        'DELETE FROM oauth_states WHERE state_hash = ?',
-        [stateHash]
-      );
-      if (consumeResult.changes !== 1) {
-        sendPopupResponse({
-          ok: false,
-          code: 'auth/replayed-oauth-state',
-          error: 'নিরাপত্তার কারণে অনুরোধটি বাতিল হয়েছে। আবার চেষ্টা করুন।',
-          targetOrigin: stateRow.opener_origin || fallbackOrigin,
-        });
-        return;
-      }
-
-      const targetOrigin = stateRow.opener_origin || fallbackOrigin;
-      const siteSettings = await getGlobalSiteSettings(db);
-      const cfg = await resolveGoogleOAuthConfig(db, req, siteSettings.googleAuthEnabled);
-
-      if (!cfg.enabled || !cfg.configured) {
-        sendPopupResponse({
-          ok: false,
-          code: 'auth/google-not-configured',
-          error: 'Google OAuth বর্তমানে সক্রিয় বা কনফিগার করা নেই।',
-          targetOrigin,
-        });
-        return;
-      }
-
-      const { idToken } = await exchangeGoogleAuthorizationCode({
-        code,
-        clientId: cfg.clientId,
-        clientSecret: cfg.clientSecret,
-        redirectUri: stateRow.redirect_uri || cfg.redirectUri,
-      });
-
-      const identity = await verifyGoogleIdTokenStrict({
-        idToken,
-        clientId: cfg.clientId,
-        expectedNonce: stateRow.nonce,
-      });
-
-      const ip = getClientIp(req);
-      let userRow = await db.first<UserRow>(
-        'SELECT * FROM users WHERE google_sub = ? LIMIT 1',
-        [identity.sub]
-      );
-      if (!userRow) {
-        userRow = await db.first<UserRow>(
-          'SELECT * FROM users WHERE email_normalized = ? LIMIT 1',
-          [identity.email]
-        );
-      }
-
-      let isNewAccount = false;
-
-      if (userRow) {
-        if (userRow.google_sub && userRow.google_sub !== identity.sub) {
-          sendPopupResponse({
-            ok: false,
-            code: 'auth/google-account-mismatch',
-            error: 'এই ইমেইলটি ভিন্ন একটি Google অ্যাকাউন্টের সাথে সংযুক্ত রয়েছে।',
-            targetOrigin,
-          });
-          return;
-        }
-
-        const effectiveRole = resolveUserRole(
-          userRow.phone_e164,
-          userRow.email_normalized || userRow.email || identity.email,
-          userRow.role
-        );
-        if (userRow.status === 'suspended' && effectiveRole !== 'super_admin') {
-          sendPopupResponse({
-            ok: false,
-            code: 'auth/user-disabled',
-            error: 'আপনার অ্যাকাউন্টটি সাময়িকভাবে নিষ্ক্রিয় করা হয়েছে। অনুগ্রহ করে সাপোর্টে যোগাযোগ করুন।',
-            targetOrigin,
-          });
-          return;
-        }
-
-        const nextStatus = effectiveRole === 'super_admin' ? 'active' : userRow.status;
-        const nextPhoto = userRow.photo_url || identity.picture || '';
-        const nextName = userRow.display_name || identity.name;
-        await db.run(
-          `UPDATE users
-           SET google_sub = ?, email = ?, email_normalized = ?, is_verified = 1,
-               display_name = ?, photo_url = ?, role = ?, status = ?,
-               last_login_at = ?, last_login_ip = ?, updated_at = ?
-           WHERE uid = ?`,
-          [
-            identity.sub,
-            identity.email,
-            identity.email,
-            nextName,
-            nextPhoto,
-            effectiveRole,
-            nextStatus,
-            now,
-            ip,
-            now,
-            userRow.uid,
-          ]
-        );
-      } else {
-        const isSuperAdminCandidate = isConfiguredSuperAdmin(null, identity.email);
-        if (!isSuperAdminCandidate) {
-          if (siteSettings.maintenanceMode) {
-            sendPopupResponse({
-              ok: false,
-              code: 'system/maintenance-mode',
-              error: 'ওয়েবসাইটে বর্তমানে রক্ষণাবেক্ষণ কাজ চলছে। অনুগ্রহ করে কিছুক্ষণ পর চেষ্টা করুন।',
-              targetOrigin,
-            });
-            return;
-          }
-          if (!siteSettings.registrationEnabled) {
-            sendPopupResponse({
-              ok: false,
-              code: 'auth/registration-disabled',
-              error: 'অ্যাডমিন কর্তৃক নতুন অ্যাকাউন্ট রেজিস্ট্রেশন সাময়িকভাবে বন্ধ রাখা হয়েছে।',
-              targetOrigin,
-            });
-            return;
-          }
-        }
-
-        isNewAccount = true;
-        const uid = generateSecureId('dh', 10);
-        const recoveryCode = generateRecoveryCode();
-        const recoveryHash = await hashSecretPbkdf2(normalizeRecoveryCodeInput(recoveryCode));
-
-        let myReferralCode = generateReferralCode();
-        for (let attempt = 0; attempt < 5; attempt += 1) {
-          const clash = await db.first<{ uid: string }>(
-            'SELECT uid FROM users WHERE referral_code = ? LIMIT 1',
-            [myReferralCode]
-          );
-          if (!clash) break;
-          myReferralCode = generateReferralCode();
-        }
-
-        const incomingRef = (stateRow.referral_code || '').trim().toUpperCase();
-        let validReferredBy = '';
-        let referrerUid = '';
-        let suspiciousReferral = false;
-        let suspiciousReason = '';
-        if (siteSettings.referralEnabled && incomingRef && incomingRef !== myReferralCode) {
-          const refOwner = await db.first<{ uid: string; referral_code: string; last_login_ip?: string }>(
-            'SELECT uid, referral_code, last_login_ip FROM users WHERE referral_code = ? LIMIT 1',
-            [incomingRef]
-          );
-          if (refOwner && refOwner.uid !== uid) {
-            validReferredBy = refOwner.referral_code;
-            referrerUid = refOwner.uid;
-            if (ip && ip !== 'unknown' && ip !== '127.0.0.1' && ip !== '::1' && refOwner.last_login_ip === ip) {
-              suspiciousReferral = true;
-              suspiciousReason = `Same IP address as referrer (${ip})`;
-            } else {
-              const recentSameReferrer = await db.first<{ cnt: number }>(
-                'SELECT COUNT(*) AS cnt FROM referrals WHERE referrer_uid = ? AND created_at > ?',
-                [refOwner.uid, now - 24 * 60 * 60 * 1000]
-              );
-              if (Number(recentSameReferrer?.cnt || 0) >= 5) {
-                suspiciousReferral = true;
-                suspiciousReason = 'High-velocity referrals (>5 in 24h)';
-              }
-            }
-          }
-        }
-
-        const initialRole = resolveUserRole(null, identity.email, 'user');
-        const emptyPhone = getEmptyPhoneStorageValue(db, uid);
-        const countryCode = normalizeCountryCode(stateRow.country_code, 'BD');
-        const dialCode = getDialCodeForCountry(countryCode);
-        const preferredCurrency = normalizeCurrencyCode(
-          stateRow.preferred_currency,
-          getDefaultCurrencyForCountry(countryCode)
-        );
-        const language = stateRow.language || 'bn';
-
-        await db.run(
-          `INSERT INTO users (
-            uid, phone_e164, display_name, email, email_normalized, auth_method, google_sub, photo_url,
-            password_hash, recovery_hash, role, status, referral_code, referred_by,
-            promotional_credits, language, country_code, preferred_currency, dial_code,
-            admin_notes, last_login_at, last_login_ip, is_verified,
-            session_revoked_at, created_at, updated_at
-          ) VALUES (?, ?, ?, ?, ?, 'google', ?, ?, ?, ?, ?, 'active', ?, ?, 0, ?, ?, ?, ?, '', ?, ?, 1, 0, ?, ?)`,
-          [
-            uid,
-            emptyPhone,
-            identity.name,
-            identity.email,
-            identity.email,
-            identity.sub,
-            identity.picture || '',
-            GOOGLE_OAUTH_ONLY_PASSWORD_HASH,
-            recoveryHash,
-            initialRole,
-            myReferralCode,
-            validReferredBy,
-            language,
-            countryCode,
-            preferredCurrency,
-            dialCode,
-            now,
-            ip,
-            now,
-            now,
-          ]
-        );
-
-        await ensureWalletAccount(db, uid);
-
-        if (referrerUid && siteSettings.referralEnabled) {
-          const refId = generateSecureId('ref', 8);
-          const refStatus = suspiciousReferral ? 'flagged' : 'pending';
-          const refPayload = {
-            id: refId,
-            referrerId: referrerUid,
-            referredUserId: uid,
-            referredEmail: identity.email,
-            referralCode: validReferredBy,
-            rewardAmountBdt: siteSettings.referralBonusBdt,
-            invitedRewardBdt: siteSettings.invitedUserRewardBdt,
-            eligibilityRule: siteSettings.referralEligibility,
-            suspiciousFlag: suspiciousReferral,
-            suspiciousReason,
-            status: refStatus,
-            createdAt: now,
-            updatedAt: now,
-          };
-          await db
-            .run(
-              'INSERT OR IGNORE INTO referrals (id, referrer_uid, referred_uid, status, payload_json, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-              [refId, referrerUid, uid, refStatus, JSON.stringify(refPayload), now]
-            )
-            .catch(() => {});
-        }
-
-        await insertNotification(
-          db,
-          uid,
-          'DIGITAL HUB-এ স্বাগতম!',
-          'Welcome to DIGITAL HUB!',
-          `আপনার Google অ্যাকাউন্ট (${identity.email}) দিয়ে সফলভাবে রেজিস্ট্রেশন সম্পন্ন হয়েছে।`,
-          `Your account with Google (${identity.email}) has been created successfully.`,
-          'system'
-        ).catch(() => {});
-
-        userRow = await db.first<UserRow>('SELECT * FROM users WHERE uid = ? LIMIT 1', [uid]);
-      }
-
-      if (!userRow) {
-        sendPopupResponse({
-          ok: false,
-          code: 'server/internal-error',
-          error: 'Google অ্যাকাউন্ট প্রোফাইল তৈরি বা লোড করা যায়নি।',
-          targetOrigin,
-        });
-        return;
-      }
-
-      await ensureWalletAccount(db, userRow.uid);
-
-      const rawTicket = generateSessionToken();
-      const ticketHash = await sha256Hex(rawTicket);
-      await db.run(
-        `INSERT INTO oauth_login_tickets (
-          ticket_hash, user_id, is_new_account, expires_at, created_at
-        ) VALUES (?, ?, ?, ?, ?)`,
-        [ticketHash, userRow.uid, isNewAccount ? 1 : 0, now + 2 * 60 * 1000, now]
-      );
-
-      sendPopupResponse({
-        ok: true,
-        ticket: rawTicket,
-        targetOrigin,
-      });
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Google authentication failed.';
-      sendPopupResponse({
-        ok: false,
-        code: 'auth/google-callback-failed',
-        error: msg.includes('nonce') || msg.includes('verified') ? msg : 'Google যাচাইকরণ সম্পন্ন করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।',
-      });
-    }
-  };
-
-  router.get('/auth/google/callback', handleGoogleOAuthCallback);
-  router.get('/auth/google/callback/', handleGoogleOAuthCallback);
-
-  router.post('/auth/google/complete', async (req, res) => {
-    try {
-      const body = (req.body || {}) as { ticket?: unknown };
-      const rawTicket = typeof body.ticket === 'string' ? body.ticket.trim() : '';
-      if (!rawTicket || rawTicket.length < 20) {
-        res.status(400).json({
-          ok: false,
-          code: 'auth/invalid-oauth-ticket',
-          error: 'অবৈধ বা মেয়াদোত্তীর্ণ Google লগইন টোকেন।',
-        });
-        return;
-      }
-
-      const db = await getAppDatabase();
-      const now = Date.now();
-      const ticketHash = await sha256Hex(rawTicket);
-
-      const ticketRow = await db.first<{
-        ticket_hash: string;
-        user_id: string;
-        is_new_account: number;
-        expires_at: number;
-      }>(
-        `SELECT ticket_hash, user_id, is_new_account, expires_at
-         FROM oauth_login_tickets
-         WHERE ticket_hash = ?
-         LIMIT 1`,
-        [ticketHash]
-      );
-
-      if (!ticketRow || ticketRow.expires_at <= now) {
-        if (ticketRow) {
-          await db.run('DELETE FROM oauth_login_tickets WHERE ticket_hash = ?', [ticketHash]).catch(() => {});
-        }
-        res.status(401).json({
-          ok: false,
-          code: 'auth/expired-oauth-ticket',
-          error: 'Google লগইন সেশনটি মেয়াদোত্তীর্ণ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।',
-        });
-        return;
-      }
-
-      const consumed = await db.run(
-        'DELETE FROM oauth_login_tickets WHERE ticket_hash = ?',
-        [ticketHash]
-      );
-      if (consumed.changes !== 1) {
-        res.status(401).json({
-          ok: false,
-          code: 'auth/replayed-oauth-ticket',
-          error: 'টোকেনটি ইতিমধ্যে ব্যবহৃত হয়েছে।',
-        });
-        return;
-      }
-
-      const userRow = await db.first<UserRow>('SELECT * FROM users WHERE uid = ? LIMIT 1', [
-        ticketRow.user_id,
-      ]);
-      if (!userRow) {
-        res.status(404).json({ ok: false, code: 'auth/user-not-found', error: 'ব্যবহারকারী পাওয়া যায়নি।' });
-        return;
-      }
-
-      await ensureWalletAccount(db, userRow.uid);
-      await createSessionForUser(db, userRow.uid, req, res);
-
-      await logServerAnalyticsEvent(db, req, {
-        userId: userRow.uid,
-        eventType: ticketRow.is_new_account === 1 ? 'signup' : 'login',
-        pagePath: '/auth/google',
-        referrerHost: 'google',
-        metadata: { authMethod: 'google' },
-        now,
-      });
-
-      res.json({
-        ok: true,
-        isNewAccount: ticketRow.is_new_account === 1,
-        user: toClientAuthUser(userRow),
-        profile: toClientUserProfile(userRow),
-      });
-    } catch (err) {
-      handleRouteError(res, err, 'Google লগইন সম্পন্ন করা যায়নি।');
     }
   });
 
@@ -3178,14 +2564,41 @@ export function createPhoneAuthAndAppRouter(): express.Router {
           : user.language;
       const nextPhotoUrl =
         typeof body.photoUrl === 'string' ? body.photoUrl.slice(0, 250000) : rawRow.photo_url;
-      // Never auto-merge accounts: keep primary login email immutable for email & Google accounts
-      const currentAuthMethod = resolveAuthMethod(rawRow);
-      const nextEmail =
-        currentAuthMethod === 'email' || currentAuthMethod === 'google'
-          ? (rawRow.email_normalized || rawRow.email || '')
-          : typeof body.email === 'string'
-            ? body.email.trim().toLowerCase().slice(0, 200)
-            : rawRow.email;
+      // Keep existing primary login email safe while allowing phone-only accounts to add a unique email
+      const existingNormalizedEmail = (rawRow.email_normalized || '').trim().toLowerCase();
+      let nextEmail = rawRow.email || '';
+      let nextEmailNormalized = rawRow.email_normalized ?? null;
+      if (typeof body.email === 'string' && body.email.trim()) {
+        const normalizedEmail = normalizeEmailAddress(body.email);
+        if (!normalizedEmail) {
+          res.status(400).json({
+            ok: false,
+            code: 'auth/invalid-email',
+            error: 'সঠিক ইমেইল ঠিকানা লিখুন।',
+          });
+          return;
+        }
+        if (existingNormalizedEmail && normalizedEmail !== existingNormalizedEmail) {
+          // Keep existing verified/primary login email immutable
+          nextEmail = existingNormalizedEmail;
+          nextEmailNormalized = existingNormalizedEmail;
+        } else {
+          const emailTaken = await db.first<{ uid: string }>(
+            'SELECT uid FROM users WHERE (email_normalized = ? OR LOWER(TRIM(email)) = ?) AND uid != ? LIMIT 1',
+            [normalizedEmail, normalizedEmail, user.uid]
+          );
+          if (emailTaken) {
+            res.status(409).json({
+              ok: false,
+              code: 'auth/email-already-in-use',
+              error: 'এই ইমেইল ঠিকানাটি অন্য অ্যাকাউন্টে ব্যবহৃত হচ্ছে।',
+            });
+            return;
+          }
+          nextEmail = normalizedEmail;
+          nextEmailNormalized = normalizedEmail;
+        }
+      }
 
       let nextPhone = rawRow.phone_e164;
       if (typeof body.phone === 'string' && body.phone.trim()) {
@@ -3221,9 +2634,21 @@ export function createPhoneAuthAndAppRouter(): express.Router {
       const now = Date.now();
       await db.run(
         `UPDATE users
-         SET display_name = ?, phone_e164 = ?, email = ?, language = ?, country_code = ?, preferred_currency = ?, dial_code = ?, photo_url = ?, updated_at = ?
+         SET display_name = ?, phone_e164 = ?, email = ?, email_normalized = ?, language = ?, country_code = ?, preferred_currency = ?, dial_code = ?, photo_url = ?, updated_at = ?
          WHERE uid = ?`,
-        [nextName, nextPhone, nextEmail, nextLanguage, nextCountryCode, nextPreferredCurrency, nextDialCode, nextPhotoUrl, now, user.uid]
+        [
+          nextName,
+          nextPhone,
+          nextEmail,
+          nextEmailNormalized,
+          nextLanguage,
+          nextCountryCode,
+          nextPreferredCurrency,
+          nextDialCode,
+          nextPhotoUrl,
+          now,
+          user.uid,
+        ]
       );
 
       const updated = await db.first<UserRow>('SELECT * FROM users WHERE uid = ?', [user.uid]);
@@ -7369,182 +6794,6 @@ export function createPhoneAuthAndAppRouter(): express.Router {
     }
   });
 
-  // =========================================================================
-  // 14B. ADMIN GOOGLE OAUTH 2.0 CONFIGURATION (WRITE-ONLY SECRET)
-  // =========================================================================
-  router.get('/admin/google-auth-config', async (req, res) => {
-    try {
-      const admin = await requireAdminSession(req, res);
-      if (!admin) return;
-      const siteSettings = await getGlobalSiteSettings(admin.db);
-      const cfg = await resolveGoogleOAuthConfig(admin.db, req, siteSettings.googleAuthEnabled);
-      const row = await admin.db.first<{
-        enabled: number;
-        client_id: string;
-        client_secret: string;
-        redirect_uri: string;
-        updated_at: number;
-        updated_by: string;
-      }>(
-        `SELECT enabled, client_id, client_secret, redirect_uri, updated_at, updated_by
-         FROM oauth_provider_configs
-         WHERE provider = 'google'
-         LIMIT 1`
-      );
-      const secretMask = cfg.hasClientSecret
-        ? cfg.clientSecret.length >= 8
-          ? `••••••${cfg.clientSecret.slice(-4)}`
-          : 'Configured'
-        : '';
-
-      res.json({
-        ok: true,
-        config: {
-          enabled: cfg.enabled,
-          configured: cfg.configured,
-          source: cfg.source,
-          clientId: cfg.clientId,
-          hasClientSecret: cfg.hasClientSecret,
-          clientSecretPreview: secretMask,
-          redirectUri: row?.redirect_uri || '',
-          effectiveRedirectUri: cfg.redirectUri,
-          defaultCallbackUrl: cfg.defaultCallbackUrl,
-          updatedAt: Number(row?.updated_at || 0),
-          updatedBy: row?.updated_by || '',
-        },
-      });
-    } catch (err) {
-      handleRouteError(res, err, 'Failed to load Google OAuth configuration.');
-    }
-  });
-
-  router.post('/admin/google-auth-config', async (req, res) => {
-    try {
-      const admin = await requireAdminSession(req, res);
-      if (!admin) return;
-      const body = (req.body || {}) as {
-        enabled?: unknown;
-        clientId?: unknown;
-        clientSecret?: unknown;
-        clearClientSecret?: unknown;
-        redirectUri?: unknown;
-      };
-
-      const existing = await admin.db.first<{
-        enabled: number;
-        client_id: string;
-        client_secret: string;
-        redirect_uri: string;
-      }>(
-        `SELECT enabled, client_id, client_secret, redirect_uri
-         FROM oauth_provider_configs
-         WHERE provider = 'google'
-         LIMIT 1`
-      );
-
-      const enabled = typeof body.enabled === 'boolean' ? body.enabled : existing ? existing.enabled === 1 : true;
-      const nextClientId =
-        typeof body.clientId === 'string'
-          ? body.clientId.trim().slice(0, 256)
-          : existing?.client_id || '';
-      if (nextClientId && !isValidGoogleClientIdFormat(nextClientId)) {
-        res.status(400).json({ ok: false, error: 'Invalid Google Client ID format.' });
-        return;
-      }
-
-      const rawSecret = typeof body.clientSecret === 'string' ? body.clientSecret.trim().slice(0, 256) : '';
-      const nextClientSecret =
-        body.clearClientSecret === true
-          ? ''
-          : rawSecret || existing?.client_secret || '';
-
-      const rawRedirect = typeof body.redirectUri === 'string' ? body.redirectUri.trim().slice(0, 512) : undefined;
-      let nextRedirect = existing?.redirect_uri || '';
-      if (rawRedirect !== undefined) {
-        if (rawRedirect === '') {
-          nextRedirect = '';
-        } else {
-          try {
-            const parsed = new URL(rawRedirect);
-            if (parsed.protocol !== 'https:' && parsed.hostname !== 'localhost' && parsed.hostname !== '127.0.0.1') {
-              res.status(400).json({ ok: false, error: 'Redirect URI must use HTTPS.' });
-              return;
-            }
-            nextRedirect = parsed.toString();
-          } catch {
-            res.status(400).json({ ok: false, error: 'Invalid Redirect URI format.' });
-            return;
-          }
-        }
-      }
-
-      const now = Date.now();
-      const updatedBy = getUserPrimaryIdentifier(admin.user);
-      await admin.db.run(
-        `INSERT INTO oauth_provider_configs (
-          provider, enabled, client_id, client_secret, redirect_uri, updated_at, updated_by
-        ) VALUES ('google', ?, ?, ?, ?, ?, ?)
-        ON CONFLICT(provider) DO UPDATE SET
-          enabled = excluded.enabled,
-          client_id = excluded.client_id,
-          client_secret = excluded.client_secret,
-          redirect_uri = excluded.redirect_uri,
-          updated_at = excluded.updated_at,
-          updated_by = excluded.updated_by`,
-        [enabled ? 1 : 0, nextClientId, nextClientSecret, nextRedirect, now, updatedBy]
-      );
-
-      // Sync googleAuthEnabled flag in global settings catalog_overrides as well
-      const settingsRow = await admin.db.first<{ payload_json: string }>(
-        `SELECT payload_json FROM catalog_overrides WHERE collection = 'settings' AND doc_id = 'global' AND deleted = 0 LIMIT 1`
-      );
-      if (settingsRow) {
-        const currentSettings = parseJsonSafe<Record<string, unknown>>(settingsRow.payload_json, { id: 'global' });
-        await admin.db.run(
-          `UPDATE catalog_overrides SET payload_json = ?, updated_at = ? WHERE collection = 'settings' AND doc_id = 'global'`,
-          [JSON.stringify({ ...currentSettings, googleAuthEnabled: enabled, updatedAt: now }), now]
-        );
-      }
-
-      await insertAuditLog(
-        admin.db,
-        admin.user.uid,
-        updatedBy,
-        'GOOGLE_OAUTH_CONFIG_UPDATED',
-        'oauth_provider_configs',
-        'google',
-        `Updated Google OAuth configuration (enabled=${enabled}, clientIdSet=${Boolean(nextClientId)}, secretUpdated=${Boolean(rawSecret || body.clearClientSecret)})`
-      );
-
-      const siteSettings = await getGlobalSiteSettings(admin.db);
-      const cfg = await resolveGoogleOAuthConfig(admin.db, req, siteSettings.googleAuthEnabled);
-      const secretMask = cfg.hasClientSecret
-        ? cfg.clientSecret.length >= 8
-          ? `••••••${cfg.clientSecret.slice(-4)}`
-          : 'Configured'
-        : '';
-
-      res.json({
-        ok: true,
-        config: {
-          enabled: cfg.enabled,
-          configured: cfg.configured,
-          source: cfg.source,
-          clientId: cfg.clientId,
-          hasClientSecret: cfg.hasClientSecret,
-          clientSecretPreview: secretMask,
-          redirectUri: nextRedirect,
-          effectiveRedirectUri: cfg.redirectUri,
-          defaultCallbackUrl: cfg.defaultCallbackUrl,
-          updatedAt: now,
-          updatedBy,
-        },
-      });
-    } catch (err) {
-      handleRouteError(res, err, 'Failed to save Google OAuth configuration.');
-    }
-  });
-
   router.post('/admin/broadcast-announcement', async (req, res) => {
     try {
       const admin = await requireAdminSession(req, res);
@@ -8358,7 +7607,7 @@ export function createPhoneAuthAndAppRouter(): express.Router {
             displayName: u.display_name,
             email: u.email,
             phone: extractPublicPhone(u.phone_e164),
-            authMethod: u.auth_method || 'phone',
+            authMethod: u.auth_method === 'email' ? 'email' : extractPublicPhone(u.phone_e164) ? 'phone' : 'email',
             role: resolveUserRole(u.phone_e164, u.email, u.role),
             status: u.status,
             referralCode: u.referral_code,

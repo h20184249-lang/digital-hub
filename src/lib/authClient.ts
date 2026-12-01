@@ -6,9 +6,7 @@ import {
   writeCachedAuthHint,
 } from './apiClient';
 import {
-  AdminGoogleAuthConfig,
   AuthUser,
-  GoogleAuthPublicConfig,
   Language,
   UserProfile,
 } from '../types/marketplace';
@@ -145,9 +143,10 @@ export interface RegisterAuthResult {
 
 export type RegisterPhoneResult = RegisterAuthResult;
 
-export async function registerWithPhone(input: {
+export async function registerAccount(input: {
   fullName: string;
   phone: string;
+  email: string;
   password: string;
   confirmPassword: string;
   referralCode?: string;
@@ -158,9 +157,42 @@ export async function registerWithPhone(input: {
   const res = await postAuthJson<RegisterAuthResult>(
     '/api/auth/register',
     {
-      authMethod: 'phone',
+      authMethod: 'both',
       fullName: input.fullName.trim(),
       phone: input.phone.trim(),
+      email: input.email.trim().toLowerCase(),
+      password: input.password,
+      confirmPassword: input.confirmPassword,
+      referralCode: (input.referralCode || '').trim(),
+      language: input.language || 'bn',
+      ...(input.countryCode ? { countryCode: input.countryCode } : {}),
+      ...(input.preferredCurrency ? { preferredCurrency: input.preferredCurrency } : {}),
+    },
+    { skipAutoRefresh: true }
+  );
+  writeCachedAuthHint(res.user, res.profile);
+  publishAuthSync('LOGIN', { user: res.user, profile: res.profile });
+  return res;
+}
+
+export async function registerWithPhone(input: {
+  fullName: string;
+  phone: string;
+  email?: string;
+  password: string;
+  confirmPassword: string;
+  referralCode?: string;
+  language?: Language;
+  countryCode?: string;
+  preferredCurrency?: string;
+}): Promise<RegisterAuthResult> {
+  const res = await postAuthJson<RegisterAuthResult>(
+    '/api/auth/register',
+    {
+      authMethod: input.email ? 'both' : 'phone',
+      fullName: input.fullName.trim(),
+      phone: input.phone.trim(),
+      ...(input.email ? { email: input.email.trim().toLowerCase() } : {}),
       password: input.password,
       confirmPassword: input.confirmPassword,
       referralCode: (input.referralCode || '').trim(),
@@ -178,6 +210,7 @@ export async function registerWithPhone(input: {
 export async function registerWithEmail(input: {
   fullName: string;
   email: string;
+  phone?: string;
   password: string;
   confirmPassword: string;
   referralCode?: string;
@@ -188,9 +221,10 @@ export async function registerWithEmail(input: {
   const res = await postAuthJson<RegisterAuthResult>(
     '/api/auth/register',
     {
-      authMethod: 'email',
+      authMethod: input.phone ? 'both' : 'email',
       fullName: input.fullName.trim(),
       email: input.email.trim().toLowerCase(),
+      ...(input.phone ? { phone: input.phone.trim() } : {}),
       password: input.password,
       confirmPassword: input.confirmPassword,
       referralCode: (input.referralCode || '').trim(),
@@ -420,132 +454,4 @@ export async function resetPasswordWithRecoveryCode(input: {
     newPassword: input.newPassword,
     confirmPassword: input.confirmPassword,
   });
-}
-
-export async function fetchGoogleAuthConfig(): Promise<GoogleAuthPublicConfig> {
-  const originFallback =
-    typeof window !== 'undefined' && window.location ? window.location.origin : '';
-  try {
-    const resp = await apiFetch('/api/auth/google/config', {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-      skipAutoRefresh: true,
-    });
-    if (!resp.ok) {
-      return {
-        enabled: true,
-        configured: false,
-        clientId: '',
-        redirectUri: `${originFallback}/api/auth/google/callback`,
-        defaultCallbackUrl: `${originFallback}/api/auth/google/callback`,
-      };
-    }
-    const data = (await resp.json().catch(() => ({}))) as Partial<GoogleAuthPublicConfig>;
-    return {
-      enabled: data.enabled !== false,
-      configured: Boolean(data.configured),
-      clientId: typeof data.clientId === 'string' ? data.clientId : '',
-      redirectUri:
-        typeof data.redirectUri === 'string'
-          ? data.redirectUri
-          : `${originFallback}/api/auth/google/callback`,
-      defaultCallbackUrl:
-        typeof data.defaultCallbackUrl === 'string'
-          ? data.defaultCallbackUrl
-          : `${originFallback}/api/auth/google/callback`,
-    };
-  } catch {
-    return {
-      enabled: true,
-      configured: false,
-      clientId: '',
-      redirectUri: `${originFallback}/api/auth/google/callback`,
-      defaultCallbackUrl: `${originFallback}/api/auth/google/callback`,
-    };
-  }
-}
-
-export async function requestGoogleAuthUrl(input: {
-  mode: 'login' | 'register';
-  referralCode?: string;
-  language?: Language;
-  countryCode?: string;
-  preferredCurrency?: string;
-}): Promise<{ ok: true; authUrl: string; redirectUri: string }> {
-  return postAuthJson<{ ok: true; authUrl: string; redirectUri: string }>(
-    '/api/auth/google/url',
-    {
-      mode: input.mode,
-      referralCode: (input.referralCode || '').trim().toUpperCase(),
-      language: input.language || 'bn',
-      ...(input.countryCode ? { countryCode: input.countryCode } : {}),
-      ...(input.preferredCurrency ? { preferredCurrency: input.preferredCurrency } : {}),
-      redirectUri: `${window.location.origin}/api/auth/google/callback`,
-      openerOrigin: window.location.origin,
-    },
-    { skipAutoRefresh: true }
-  );
-}
-
-export interface GoogleCompleteAuthResult {
-  ok: true;
-  isNewAccount: boolean;
-  user: AuthUser;
-  profile: UserProfile;
-}
-
-export async function completeGoogleOAuthTicket(ticket: string): Promise<GoogleCompleteAuthResult> {
-  const res = await postAuthJson<GoogleCompleteAuthResult>(
-    '/api/auth/google/complete',
-    {
-      ticket: ticket.trim(),
-    },
-    { skipAutoRefresh: true }
-  );
-  writeCachedAuthHint(res.user, res.profile);
-  publishAuthSync('LOGIN', { user: res.user, profile: res.profile });
-  return res;
-}
-
-export async function fetchAdminGoogleAuthConfig(): Promise<AdminGoogleAuthConfig> {
-  const resp = await apiFetch('/api/admin/google-auth-config', {
-    method: 'GET',
-    headers: { Accept: 'application/json' },
-  });
-  const data = (await resp.json().catch(() => ({}))) as {
-    ok?: boolean;
-    error?: string;
-    code?: string;
-    config?: AdminGoogleAuthConfig;
-  };
-  if (!resp.ok || !data.ok || !data.config) {
-    throw new AuthApiError(
-      data.code || 'admin/google-config-load-failed',
-      data.error || 'Failed to load Google OAuth configuration.',
-      resp.status
-    );
-  }
-  return data.config;
-}
-
-export async function saveAdminGoogleAuthConfig(input: {
-  enabled: boolean;
-  clientId: string;
-  clientSecret?: string;
-  clearClientSecret?: boolean;
-  redirectUri?: string;
-}): Promise<AdminGoogleAuthConfig> {
-  const data = await postAuthJson<{ ok: true; config: AdminGoogleAuthConfig }>(
-    '/api/admin/google-auth-config',
-    {
-      enabled: input.enabled,
-      clientId: input.clientId.trim(),
-      ...(input.clientSecret !== undefined && input.clientSecret.trim()
-        ? { clientSecret: input.clientSecret.trim() }
-        : {}),
-      ...(input.clearClientSecret ? { clearClientSecret: true } : {}),
-      ...(input.redirectUri !== undefined ? { redirectUri: input.redirectUri.trim() } : {}),
-    }
-  );
-  return data.config;
 }
