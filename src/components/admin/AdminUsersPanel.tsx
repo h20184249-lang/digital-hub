@@ -10,12 +10,15 @@ import {
   Search,
   Shield,
   ShieldCheck,
+  ShoppingBag,
+  Users,
   Wallet,
   X,
 } from 'lucide-react';
 import {
   AdminUserDetailPayload,
   Language,
+  Order,
   UserProfile,
   WalletAccount,
 } from '../../types/marketplace';
@@ -33,6 +36,7 @@ interface AdminUsersPanelProps {
   lang: Language;
   users: UserProfile[];
   wallets: WalletAccount[];
+  orders?: Order[];
   superAdminEmail?: string;
   onSuccess: (msg: string) => void;
   onError: (msg: string) => void;
@@ -42,6 +46,7 @@ export function AdminUsersPanel({
   lang,
   users,
   wallets,
+  orders = [],
   superAdminEmail,
   onSuccess,
   onError,
@@ -88,6 +93,29 @@ export function AdminUsersPanel({
     wallets.forEach((w) => map.set(w.uid, w));
     return map;
   }, [wallets]);
+
+  const orderCountByUid = useMemo(() => {
+    const map = new Map<string, number>();
+    orders.forEach((o) => {
+      if (!o.customerId) return;
+      map.set(o.customerId, (map.get(o.customerId) || 0) + 1);
+    });
+    return map;
+  }, [orders]);
+
+  const userSummary = useMemo(() => {
+    const totalRegistered = users.length;
+    const activeCount = users.filter((u) => u.status !== 'suspended').length;
+    const suspendedCount = totalRegistered - activeCount;
+    const totalWalletBdt = wallets.reduce((sum, w) => sum + Number(w.availableBalanceBdt || 0), 0);
+    return {
+      totalRegistered,
+      activeCount,
+      suspendedCount,
+      totalWalletBdt,
+      totalOrders: orders.length,
+    };
+  }, [users, wallets, orders]);
 
   const filteredUsers = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -276,6 +304,62 @@ export function AdminUsersPanel({
 
   return (
     <div className="space-y-5">
+      {/* User Database Summary Metrics */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        {[
+          {
+            label: lang === 'bn' ? 'মোট নিবন্ধিত ইউজার' : 'Total Registered Users',
+            val: userSummary.totalRegistered.toLocaleString(),
+            tone: 'text-[#06183D] dark:text-white',
+            icon: Users,
+          },
+          {
+            label: lang === 'bn' ? 'সক্রিয় ইউজার' : 'Active Users',
+            val: userSummary.activeCount.toLocaleString(),
+            tone: 'text-emerald-600 dark:text-emerald-400',
+            icon: CheckCircle2,
+          },
+          {
+            label: lang === 'bn' ? 'নিষ্ক্রিয় / সাসপেন্ড' : 'Inactive / Suspended',
+            val: userSummary.suspendedCount.toLocaleString(),
+            tone: userSummary.suspendedCount > 0 ? 'text-[#DC2626]' : 'text-[#64748B] dark:text-[#AAB4C5]',
+            icon: Ban,
+          },
+          {
+            label: lang === 'bn' ? 'মোট ওয়ালেট ব্যালেন্স' : 'Total Wallet Balance',
+            val: `৳${userSummary.totalWalletBdt.toLocaleString()}`,
+            tone: 'text-[#FF9800]',
+            icon: Wallet,
+          },
+          {
+            label: lang === 'bn' ? 'মোট অর্ডার' : 'Total Orders',
+            val: userSummary.totalOrders.toLocaleString(),
+            tone: 'text-[#06183D] dark:text-white',
+            icon: ShoppingBag,
+          },
+        ].map((card) => {
+          const Icon = card.icon;
+          return (
+            <div
+              key={card.label}
+              className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-3.5 flex items-center justify-between gap-2"
+            >
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold text-[#52627A] dark:text-[#AAB4C5] truncate">
+                  {card.label}
+                </p>
+                <p className={`text-lg sm:text-xl font-extrabold font-mono-num mt-0.5 ${card.tone}`}>
+                  {card.val}
+                </p>
+              </div>
+              <div className="w-8 h-8 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] flex items-center justify-center shrink-0">
+                <Icon className="w-4 h-4 text-[#FF9000]" />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
       {/* Header & Search Controls */}
       <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
@@ -337,30 +421,34 @@ export function AdminUsersPanel({
         </div>
       )}
 
-      {/* Users Table */}
+      {/* Users Database Table */}
       <div className="rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-[#D5E0F2] dark:border-[#263752] bg-[#F5F8FD] dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5] uppercase text-[10px] tracking-wider">
-                <th className="py-3 px-4 font-bold">{lang === 'bn' ? 'ইউজার' : 'User'}</th>
-                <th className="py-3 px-4 font-bold">{lang === 'bn' ? 'ইউজার আইডি' : 'Unique ID'}</th>
-                <th className="py-3 px-4 font-bold">{lang === 'bn' ? 'ব্যালেন্স' : 'Balance'}</th>
-                <th className="py-3 px-4 font-bold">{lang === 'bn' ? 'রোল / স্ট্যাটাস' : 'Role / Status'}</th>
-                <th className="py-3 px-4 font-bold">{lang === 'bn' ? 'যোগদান' : 'Joined'}</th>
+                <th className="py-3 px-4 font-bold">{lang === 'bn' ? 'ইউজার নাম' : 'User Name'}</th>
+                <th className="py-3 px-4 font-bold">{lang === 'bn' ? 'ইউজার আইডি' : 'User ID'}</th>
+                <th className="py-3 px-4 font-bold">{lang === 'bn' ? 'ফোন নম্বর' : 'Phone Number'}</th>
+                <th className="py-3 px-4 font-bold">{lang === 'bn' ? 'ইমেইল ঠিকানা' : 'Email Address'}</th>
+                <th className="py-3 px-4 font-bold">{lang === 'bn' ? 'ওয়ালেট ব্যালেন্স' : 'Wallet Balance'}</th>
+                <th className="py-3 px-4 font-bold">{lang === 'bn' ? 'মোট অর্ডার' : 'Total Orders'}</th>
+                <th className="py-3 px-4 font-bold">{lang === 'bn' ? 'নিবন্ধনের তারিখ' : 'Registration Date'}</th>
+                <th className="py-3 px-4 font-bold">{lang === 'bn' ? 'অ্যাকাউন্ট স্ট্যাটাস' : 'Account Status'}</th>
                 <th className="py-3 px-4 font-bold text-right">{lang === 'bn' ? 'অ্যাকশন' : 'Actions'}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#D5E0F2] dark:divide-[#263752]">
               {filteredUsers.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-[#52627A] dark:text-[#AAB4C5]">
+                  <td colSpan={9} className="py-10 text-center text-[#52627A] dark:text-[#AAB4C5]">
                     {lang === 'bn' ? 'কোনো ইউজার পাওয়া যায়নি।' : 'No matching users found.'}
                   </td>
                 </tr>
               ) : (
                 filteredUsers.map((u) => {
                   const w = walletByUid.get(u.uid);
+                  const orderCount = orderCountByUid.get(u.uid) || 0;
                   const isSuper = u.role === 'super_admin';
                   return (
                     <tr
@@ -368,63 +456,66 @@ export function AdminUsersPanel({
                       className="hover:bg-[#F5F8FD] dark:hover:bg-[#0B1933]/60 transition-colors"
                     >
                       <td className="py-3 px-4">
-                        <p className="font-bold text-[#06142F] dark:text-white">
-                          {u.displayName || 'Unnamed User'}
-                        </p>
-                        <p className="text-[11px] text-[#52627A] dark:text-[#AAB4C5] font-mono-num">
-                          {[u.email, u.phone].filter(Boolean).join(' · ')}
+                        <div className="flex items-center gap-1.5">
+                          <p className="font-bold text-[#06142F] dark:text-white whitespace-nowrap">
+                            {u.displayName || 'Unnamed User'}
+                          </p>
+                          {u.verified && (
+                            <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                          )}
+                        </div>
+                        <p className="text-[10px] font-bold uppercase text-[#52627A] dark:text-[#AAB4C5]">
+                          {isSuper ? 'Super Admin' : u.role || 'User'}
                         </p>
                       </td>
                       <td className="py-3 px-4">
                         <button
                           type="button"
                           onClick={() => handleCopyUid(u.uid)}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] text-[11px] font-mono-num font-semibold text-[#06142F] dark:text-white hover:text-[#FF9000]"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] text-[11px] font-mono-num font-semibold text-[#06142F] dark:text-white hover:text-[#FF9000] whitespace-nowrap"
                         >
                           <span>{u.uid}</span>
                           <Copy className="w-3 h-3" />
                           {copiedId === u.uid && <span className="text-emerald-600 text-[10px]">✓</span>}
                         </button>
                       </td>
-                      <td className="py-3 px-4 font-mono-num font-extrabold text-[#06142F] dark:text-white">
-                        ৳{(w?.availableBalanceBdt || 0).toLocaleString()}
+                      <td className="py-3 px-4 font-mono-num text-[#06142F] dark:text-white whitespace-nowrap">
+                        {u.phone || '—'}
                       </td>
-                      <td className="py-3 px-4">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span
-                            className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase ${
-                              isSuper
-                                ? 'bg-[#06142F] dark:bg-[#FF9000] text-white'
-                                : u.role === 'admin'
-                                  ? 'bg-[#FFF7EE] dark:bg-[#FF9000]/15 text-[#FF9000]'
-                                  : 'bg-[#F5F8FD] dark:bg-[#0B1933] text-[#52627A] dark:text-[#AAB4C5]'
-                            }`}
-                          >
-                            {isSuper ? 'Super Admin' : u.role || 'User'}
-                          </span>
-                          <span
-                            className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
-                              u.status === 'suspended'
-                                ? 'bg-red-100 dark:bg-red-950/50 text-[#DC2626]'
-                                : 'bg-emerald-100 dark:bg-emerald-950/40 text-[#16A34A]'
-                            }`}
-                          >
-                            {u.status}
-                          </span>
-                        </div>
+                      <td className="py-3 px-4 font-mono-num text-[#52627A] dark:text-[#AAB4C5] max-w-[200px] truncate">
+                        {u.email || '—'}
                       </td>
-                      <td className="py-3 px-4 text-[#52627A] dark:text-[#AAB4C5]">
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <span className="font-mono-num font-extrabold text-[#FF9000]">
+                          ৳{(w?.availableBalanceBdt || 0).toLocaleString()}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 font-mono-num font-bold text-[#06142F] dark:text-white whitespace-nowrap">
+                        {orderCount}
+                      </td>
+                      <td className="py-3 px-4 text-[#52627A] dark:text-[#AAB4C5] whitespace-nowrap">
                         {formatDateShort(u.createdAt, lang)}
                       </td>
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <span
+                          className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${
+                            u.status === 'suspended'
+                              ? 'bg-red-100 dark:bg-red-950/50 text-[#DC2626]'
+                              : 'bg-emerald-100 dark:bg-emerald-950/40 text-[#16A34A]'
+                          }`}
+                        >
+                          {u.status === 'suspended' ? (lang === 'bn' ? 'নিষ্ক্রিয়' : 'Inactive') : lang === 'bn' ? 'সক্রিয়' : 'Active'}
+                        </span>
+                      </td>
                       <td className="py-3 px-4">
-                        <div className="flex items-center justify-end gap-1.5">
+                        <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
                           <button
                             type="button"
                             onClick={() => void loadUserDetail(u.uid)}
                             className="px-2.5 py-1.5 rounded-lg bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white font-bold inline-flex items-center gap-1 hover:border-[#FF9000]"
                           >
                             <Eye className="w-3.5 h-3.5 text-[#FF9000]" />
-                            {lang === 'bn' ? 'প্রোফাইল' : 'Inspect'}
+                            {lang === 'bn' ? 'তথ্য ও ব্যালেন্স' : 'Manage'}
                           </button>
                           {isSuper ? (
                             <span
@@ -452,7 +543,7 @@ export function AdminUsersPanel({
                               ) : (
                                 <>
                                   <Ban className="w-3.5 h-3.5" />
-                                  {lang === 'bn' ? 'সাসপেন্ড' : 'Suspend'}
+                                  {lang === 'bn' ? 'নিষ্ক্রিয়' : 'Suspend'}
                                 </>
                               )}
                             </button>

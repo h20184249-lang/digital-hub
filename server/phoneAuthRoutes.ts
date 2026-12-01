@@ -1507,14 +1507,6 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         });
         return;
       }
-      if (authMethod === 'email' && !evaluatePasswordStrength(password).acceptable) {
-        res.status(400).json({
-          ok: false,
-          code: 'auth/weak-password',
-          error: 'আরও শক্তিশালী পাসওয়ার্ড দিন (কমপক্ষে ৮ অক্ষর অথবা অক্ষর ও সংখ্যার সমন্বয়ে ৬+ অক্ষর)।',
-        });
-        return;
-      }
       if (confirmPassword !== undefined && password !== confirmPassword) {
         res.status(400).json({
           ok: false,

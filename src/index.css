@@ -6,28 +6,28 @@
     --font-sans: "Hind Siliguri", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
     --font-display: "Plus Jakarta Sans", "Hind Siliguri", system-ui, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-    --dh-accent: #FF9000;
+    --dh-accent: #FF9800;
     --dh-accent-light: #FFAA24;
     --dh-accent-deep: #E67E00;
-    --dh-orange: #FF9000;
+    --dh-orange: #FF9800;
     --dh-orange-light: #FFAA24;
-    --dh-bg: #F5F8FD;
+    --dh-bg: #F3F6FC;
     --dh-card: #FFFFFF;
-    --dh-surface: #F5F8FD;
-    --dh-border: #D5E0F2;
-    --dh-text: #06142F;
-    --dh-muted: #52627A;
+    --dh-surface: #F3F6FC;
+    --dh-border: #DCE4F2;
+    --dh-text: #06183D;
+    --dh-muted: #64748B;
   }
 
   .dark {
-    --dh-accent: #FF9000;
+    --dh-accent: #FF9800;
     --dh-accent-light: #FFAA24;
     --dh-accent-deep: #E67E00;
-    --dh-orange: #FF9000;
+    --dh-orange: #FF9800;
     --dh-orange-light: #FFAA24;
     --dh-bg: #06142F;
     --dh-card: #192943;
-    --dh-surface: #0B1933;
+    --dh-surface: #081A3B;
     --dh-border: #263752;
     --dh-text: #FFFFFF;
     --dh-muted: #AAB4C5;

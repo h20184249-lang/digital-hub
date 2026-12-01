@@ -183,22 +183,243 @@ export function Navbar({
         </div>
       )}
 
-      <header className="sticky top-0 z-40 w-full max-w-full bg-white/95 dark:bg-[#0B1933]/95 backdrop-blur-md border-b border-[#D5E0F2] dark:border-[#263752] shadow-xs transition-colors">
-        <div className="max-w-[1520px] mx-auto px-2.5 sm:px-4 lg:px-5 h-14 flex items-center justify-between gap-2 lg:gap-3">
-          {/* Logo Section */}
-          <button
-            type="button"
-            onClick={() => go('home')}
-            className="text-left focus:outline-none shrink-0 flex items-center"
-            aria-label={`${siteName || 'DIGITAL HUB'} Home`}
-          >
-            <DigitalHubLogo
-              siteName={siteName}
-              logoUrl={logoUrl}
-              subtitle={lang === 'bn' ? 'আপনার ডিজিটাল সার্ভিস মার্কেট' : 'Global Digital Services'}
-              compact
-            />
-          </button>
+      <header className="sticky top-0 z-40 w-full max-w-full bg-white/95 dark:bg-[#081A3B]/95 backdrop-blur-md border-b border-[#DCE4F2] dark:border-[#263752] shadow-xs transition-colors">
+        <div className="max-w-[1520px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2 lg:gap-3">
+          {/* Left: Hamburger Menu + Official DIGITAL HUB BD Logo */}
+          <div className="flex items-center gap-2 shrink-0 min-w-0">
+            <div className="relative 2xl:hidden shrink-0" ref={menuContainerRef}>
+              <button
+                type="button"
+                onClick={() => {
+                  setNotifOpen(false);
+                  setCatMenuOpen(false);
+                  setMenuOpen((prev) => !prev);
+                }}
+                aria-expanded={menuOpen}
+                aria-label={lang === 'bn' ? 'সম্পূর্ণ মেনু খুলুন' : 'Toggle Menu'}
+                className="w-9 h-9 rounded-xl bg-[#F3F6FC] dark:bg-[#192943] border border-[#DCE4F2] dark:border-[#263752] text-[#06183D] dark:text-white hover:border-[#FF9800] flex items-center justify-center transition-colors cursor-pointer"
+              >
+                {menuOpen ? <X className="w-4 h-4 text-[#FF9800]" /> : <Menu className="w-4 h-4" />}
+              </button>
+
+              {menuOpen && (
+                <div className="fixed sm:absolute left-2 sm:left-0 top-14 sm:top-full sm:mt-2 w-[calc(100vw-1rem)] sm:w-80 max-w-xs rounded-2xl bg-white dark:bg-[#192943] border border-[#DCE4F2] dark:border-[#263752] shadow-2xl z-50 overflow-hidden">
+                  <div className="p-2.5 max-h-[75vh] overflow-y-auto space-y-1">
+                    <button
+                      type="button"
+                      onClick={() => go('home')}
+                      className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors ${
+                        route === 'home'
+                          ? 'bg-[#FF9800]/15 text-[#FF9800]'
+                          : 'text-[#06183D] dark:text-white hover:bg-[#F3F6FC] dark:hover:bg-[#081A3B]'
+                      }`}
+                    >
+                      <Home className="w-4 h-4 text-[#FF9800] shrink-0" />
+                      <span>{t(lang, 'navHome')}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => go('mobile-apps')}
+                      className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors ${
+                        route === 'mobile-apps'
+                          ? 'bg-[#FF9800]/15 text-[#FF9800]'
+                          : 'text-[#06183D] dark:text-white hover:bg-[#F3F6FC] dark:hover:bg-[#081A3B]'
+                      }`}
+                    >
+                      <Smartphone className="w-4 h-4 text-[#FF9800] shrink-0" />
+                      <span>{lang === 'bn' ? 'অ্যাপস' : 'Apps'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => go('games-store')}
+                      className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors ${
+                        route === 'games-store'
+                          ? 'bg-[#FF9800]/15 text-[#FF9800]'
+                          : 'text-[#06183D] dark:text-white hover:bg-[#F3F6FC] dark:hover:bg-[#081A3B]'
+                      }`}
+                    >
+                      <Gamepad2 className="w-4 h-4 text-[#FF9800] shrink-0" />
+                      <span>{lang === 'bn' ? 'গেমস' : 'Games'}</span>
+                    </button>
+
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() => setDrawerCatsOpen((v) => !v)}
+                        className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition-colors ${
+                          isCategoryRoute
+                            ? 'bg-[#FF9800]/15 text-[#FF9800]'
+                            : 'text-[#06183D] dark:text-white hover:bg-[#F3F6FC] dark:hover:bg-[#081A3B]'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2">
+                          <LayoutGrid className="w-4 h-4 text-[#FF9800] shrink-0" />
+                          <span>{t(lang, 'navServices')}</span>
+                        </span>
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 transition-transform ${drawerCatsOpen ? 'rotate-180' : ''}`}
+                        />
+                      </button>
+                      {drawerCatsOpen && (
+                        <div className="mt-1 pl-4 pr-1 space-y-0.5 border-l-2 border-[#FF9800]/35 ml-4">
+                          {categoryRoutes.map((cat) => (
+                            <button
+                              key={cat.id}
+                              type="button"
+                              onClick={() => go(cat.id)}
+                              className={`w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors ${
+                                route === cat.id
+                                  ? 'bg-[#FF9800] text-white'
+                                  : 'text-[#64748B] dark:text-[#AAB4C5] hover:bg-[#FF9800]/15 hover:text-[#FF9800]'
+                              }`}
+                            >
+                              {cat.label}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => go('offers')}
+                      className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors ${
+                        route === 'offers'
+                          ? 'bg-[#FF9800]/15 text-[#FF9800]'
+                          : 'text-[#06183D] dark:text-white hover:bg-[#F3F6FC] dark:hover:bg-[#081A3B]'
+                      }`}
+                    >
+                      <Tag className="w-4 h-4 text-[#FF9800] shrink-0" />
+                      <span>{t(lang, 'navOffers')}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => go('watch-earn')}
+                      className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors ${
+                        route === 'watch-earn'
+                          ? 'bg-[#FF9800]/15 text-[#FF9800]'
+                          : 'text-[#06183D] dark:text-white hover:bg-[#F3F6FC] dark:hover:bg-[#081A3B]'
+                      }`}
+                    >
+                      <Film className="w-4 h-4 text-[#FF9800] shrink-0" />
+                      <span>{lang === 'bn' ? 'দেখুন ও আয়' : 'Watch & Earn'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => go('ads')}
+                      className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors ${
+                        route === 'ads'
+                          ? 'bg-[#FF9800]/15 text-[#FF9800]'
+                          : 'text-[#06183D] dark:text-white hover:bg-[#F3F6FC] dark:hover:bg-[#081A3B]'
+                      }`}
+                    >
+                      <Megaphone className="w-4 h-4 text-[#FF9800] shrink-0" />
+                      <span>{t(lang, 'navAds')}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => go('support')}
+                      className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors ${
+                        route === 'support'
+                          ? 'bg-[#FF9800]/15 text-[#FF9800]'
+                          : 'text-[#06183D] dark:text-white hover:bg-[#F3F6FC] dark:hover:bg-[#081A3B]'
+                      }`}
+                    >
+                      <Headphones className="w-4 h-4 text-[#FF9800] shrink-0" />
+                      <span>{t(lang, 'navSupport')}</span>
+                    </button>
+
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        onClick={() => go('admin')}
+                        className={`w-full text-left px-3 py-2 rounded-xl text-xs font-extrabold flex items-center gap-2 transition-colors ${
+                          route === 'admin'
+                            ? 'bg-[#FF9800] text-white'
+                            : 'bg-[#FF9800]/15 text-[#FF9800]'
+                        }`}
+                      >
+                        <Shield className="w-4 h-4 shrink-0" />
+                        <span>{t(lang, 'navAdmin')}</span>
+                      </button>
+                    )}
+
+                    <div className="pt-2 mt-1 border-t border-[#DCE4F2] dark:border-[#263752] space-y-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMenuOpen(false);
+                          setCountryModalOpen(true);
+                        }}
+                        className="w-full px-3 py-2 rounded-xl bg-[#F3F6FC] dark:bg-[#081A3B] border border-[#DCE4F2] dark:border-[#263752] text-xs font-bold text-[#06183D] dark:text-white flex items-center justify-between"
+                      >
+                        <span className="inline-flex items-center gap-1.5">
+                          <span>{countryInfo.flag}</span>
+                          <span>{lang === 'bn' ? countryInfo.nameBn : countryInfo.nameEn}</span>
+                        </span>
+                        <span className="text-[#FF9800] font-mono-num">{currencyInfo.code}</span>
+                      </button>
+
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={cycleLanguage}
+                          className="px-3 py-2 rounded-xl bg-[#F3F6FC] dark:bg-[#081A3B] text-xs font-bold text-[#06183D] dark:text-white inline-flex items-center justify-center gap-1.5"
+                        >
+                          <Globe className="w-3.5 h-3.5 text-[#FF9800]" />
+                          <span>{currentLangOption ? currentLangOption.code.toUpperCase() : lang === 'bn' ? 'BN' : 'EN'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={onToggleTheme}
+                          className="px-3 py-2 rounded-xl bg-[#F3F6FC] dark:bg-[#081A3B] text-xs font-bold text-[#06183D] dark:text-white inline-flex items-center justify-center gap-1.5"
+                        >
+                          {theme === 'dark' ? (
+                            <Sun className="w-3.5 h-3.5 text-[#FFAA24]" />
+                          ) : (
+                            <Moon className="w-3.5 h-3.5 text-[#FF9800]" />
+                          )}
+                          <span>{theme === 'dark' ? (lang === 'bn' ? 'লাইট' : 'Light') : lang === 'bn' ? 'ডার্ক' : 'Dark'}</span>
+                        </button>
+                      </div>
+
+                      {!user && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMenuOpen(false);
+                            (onOpenRegister || onOpenAuth)();
+                          }}
+                          className="w-full px-3 py-2 rounded-xl dh-accent-gradient text-white text-xs font-bold text-center"
+                        >
+                          {lang === 'bn' ? 'নতুন অ্যাকাউন্ট খুলুন' : 'Create Account'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => go('home')}
+              className="text-left focus:outline-none shrink-0 flex items-center cursor-pointer"
+              aria-label={`${siteName || 'DIGITAL HUB BD'} Home`}
+            >
+              <DigitalHubLogo
+                siteName={siteName || 'DIGITAL HUB BD'}
+                logoUrl={logoUrl}
+                subtitle={lang === 'bn' ? 'আপনার ডিজিটাল সার্ভিস মার্কেট' : 'Global Digital Services'}
+                compact
+              />
+            </button>
+          </div>
 
           {/* Desktop Primary Nav */}
           <nav
@@ -356,44 +577,16 @@ export function Navbar({
             )}
           </nav>
 
-          {/* Right Header Controls */}
-          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-            {/* Country & Currency Trigger */}
+          {/* Right Header Controls: Wallet Balance, Notification Bell, Shopping Cart, Profile */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => setCountryModalOpen(true)}
-              className="inline-flex items-center gap-1 px-2 py-1.5 rounded-xl bg-[#F5F8FD] dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold text-[#06142F] dark:text-white hover:border-[#FF9000] whitespace-nowrap shrink-0 transition-colors"
-              title={t(lang, 'countryAndCurrency')}
+              onClick={() => go('wallet')}
+              className="dh-accent-gradient text-white px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-sm hover:opacity-95 transition-opacity whitespace-nowrap shrink-0 cursor-pointer"
+              title={t(lang, 'navWallet')}
             >
-              <span className="text-sm leading-none">{countryInfo.flag}</span>
-              <span className="font-mono-num text-[11px]">{countryInfo.code}</span>
-              <span className="hidden sm:inline text-[#FF9000] font-mono-num text-[11px]">
-                · {currencyInfo.code}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              className="p-1.5 rounded-xl bg-[#F5F8FD] dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white hover:border-[#FF9000] transition-colors shrink-0"
-              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              title={theme === 'dark' ? (lang === 'bn' ? 'লাইট মোড' : 'Light Mode') : lang === 'bn' ? 'ডার্ক মোড' : 'Dark Mode'}
-            >
-              {theme === 'dark' ? (
-                <Sun className="w-4 h-4 text-[#FFAA24]" />
-              ) : (
-                <Moon className="w-4 h-4 text-[#FF9000]" />
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={cycleLanguage}
-              className="hidden sm:inline-flex items-center gap-1 px-2 py-1.5 rounded-xl bg-[#F5F8FD] dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold text-[#06142F] dark:text-white hover:border-[#FF9000] whitespace-nowrap shrink-0 transition-colors"
-              title="Switch Language"
-            >
-              <Globe className="w-3.5 h-3.5 text-[#FF9000]" />
-              <span>{currentLangOption ? currentLangOption.code.toUpperCase() : lang === 'bn' ? 'BN' : 'EN'}</span>
+              <Wallet className="w-4 h-4 shrink-0" />
+              <span className="font-mono-num">{formatBdt(walletBalanceBdt)}</span>
             </button>
 
             {/* Notification Bell + Interactive Popover */}
@@ -411,12 +604,12 @@ export function Navbar({
                 }}
                 aria-expanded={notifOpen}
                 aria-label={lang === 'bn' ? 'নোটিফিকেশন দেখুন' : 'View Notifications'}
-                className="relative p-1.5 rounded-xl bg-[#F5F8FD] dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white hover:border-[#FF9000] transition-colors"
+                className="relative w-9 h-9 rounded-xl bg-[#F3F6FC] dark:bg-[#192943] border border-[#DCE4F2] dark:border-[#263752] text-[#06183D] dark:text-white hover:border-[#FF9800] flex items-center justify-center transition-colors cursor-pointer"
                 title={lang === 'bn' ? 'নোটিফিকেশন' : 'Notifications'}
               >
                 <Bell className="w-4 h-4" />
                 {unreadNotifications > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#DC2626] border-2 border-white dark:border-[#0B1933] text-white text-[9px] font-extrabold font-mono-num flex items-center justify-center leading-none">
+                  <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#DC2626] border-2 border-white dark:border-[#081A3B] text-white text-[9px] font-extrabold font-mono-num flex items-center justify-center leading-none">
                     {unreadNotifications > 99 ? '99+' : unreadNotifications}
                   </span>
                 )}
@@ -510,23 +703,13 @@ export function Navbar({
 
             <button
               type="button"
-              onClick={() => go('wallet')}
-              className="dh-accent-gradient text-white px-2 sm:px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shadow-sm hover:opacity-95 transition-opacity whitespace-nowrap shrink-0"
-              title={t(lang, 'navWallet')}
-            >
-              <Wallet className="w-4 h-4 shrink-0" />
-              <span className="font-mono-num">{formatBdt(walletBalanceBdt)}</span>
-            </button>
-
-            <button
-              type="button"
               onClick={onOpenCart}
-              className="relative p-1.5 rounded-xl bg-[#F5F8FD] dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white hover:border-[#FF9000] transition-colors shrink-0"
+              className="relative w-9 h-9 rounded-xl bg-[#F3F6FC] dark:bg-[#192943] border border-[#DCE4F2] dark:border-[#263752] text-[#06183D] dark:text-white hover:border-[#FF9800] flex items-center justify-center transition-colors shrink-0 cursor-pointer"
               aria-label={t(lang, 'cart')}
             >
               <ShoppingCart className="w-4 h-4" />
               {cartCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#FF9000] text-white text-[9px] font-bold flex items-center justify-center leading-none">
+                <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#FF9800] text-white text-[9px] font-bold flex items-center justify-center leading-none">
                   {cartCount}
                 </span>
               )}
@@ -536,249 +719,33 @@ export function Navbar({
               <button
                 type="button"
                 onClick={() => go('account')}
-                className="relative flex items-center gap-1.5 p-0.5 2xl:pr-2.5 rounded-full bg-[#F5F8FD] dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] hover:border-[#FF9000] transition-colors shrink-0"
+                className="relative flex items-center gap-1.5 p-0.5 2xl:pr-2.5 rounded-full bg-[#F3F6FC] dark:bg-[#192943] border border-[#DCE4F2] dark:border-[#263752] hover:border-[#FF9800] transition-colors shrink-0 cursor-pointer"
                 title={profile?.displayName || user.phone || user.email || t(lang, 'navAccount')}
               >
                 {profile?.photoUrl || user.photoURL ? (
                   <img
                     src={profile?.photoUrl || user.photoURL || ''}
                     alt={profile?.displayName || 'User'}
-                    className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover border border-[#FF9000]/60"
+                    className="w-8 h-8 rounded-full object-cover border border-[#FF9800]/60"
                   />
                 ) : (
-                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#FF9000] text-white flex items-center justify-center text-xs font-bold">
+                  <div className="w-8 h-8 rounded-full bg-[#FF9800] text-white flex items-center justify-center text-xs font-bold">
                     {(profile?.displayName || user.displayName || user.phone || user.email || 'U').slice(0, 1).toUpperCase()}
                   </div>
                 )}
-                <span className="hidden 2xl:inline text-xs font-bold text-[#06142F] dark:text-white max-w-[84px] truncate">
+                <span className="hidden 2xl:inline text-xs font-bold text-[#06183D] dark:text-white max-w-[90px] truncate">
                   {profile?.displayName || t(lang, 'navAccount')}
                 </span>
               </button>
             ) : (
-              <div className="flex items-center gap-1 shrink-0">
-                <button
-                  type="button"
-                  onClick={onOpenAuth}
-                  className="px-2.5 py-1.5 rounded-xl bg-[#06142F] dark:bg-[#192943] border border-transparent dark:border-[#263752] text-white text-xs font-bold hover:border-[#FF9000] transition-colors whitespace-nowrap shrink-0"
-                >
-                  {t(lang, 'signIn')}
-                </button>
-                <button
-                  type="button"
-                  onClick={onOpenRegister || onOpenAuth}
-                  className="hidden xl:inline-flex px-2.5 py-1.5 rounded-xl bg-[#FF9000] hover:bg-[#FFAA24] text-white text-xs font-bold transition-colors whitespace-nowrap shrink-0"
-                >
-                  {lang === 'bn' ? 'সাইনআপ' : 'Sign Up'}
-                </button>
-              </div>
-            )}
-
-            {/* Responsive Hamburger Menu Drawer */}
-            <div className="relative 2xl:hidden shrink-0" ref={menuContainerRef}>
               <button
                 type="button"
-                onClick={() => {
-                  setNotifOpen(false);
-                  setCatMenuOpen(false);
-                  setMenuOpen((prev) => !prev);
-                }}
-                aria-expanded={menuOpen}
-                aria-label={lang === 'bn' ? 'সম্পূর্ণ মেনু খুলুন' : 'Toggle Menu'}
-                className="p-1.5 rounded-xl bg-[#F5F8FD] dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white hover:border-[#FF9000] transition-colors"
+                onClick={onOpenAuth}
+                className="px-3 py-1.5 rounded-xl bg-[#06183D] dark:bg-[#192943] border border-transparent dark:border-[#263752] text-white text-xs font-bold hover:border-[#FF9800] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                {menuOpen ? <X className="w-4 h-4 text-[#FF9000]" /> : <Menu className="w-4 h-4" />}
+                {t(lang, 'signIn')}
               </button>
-
-              {menuOpen && (
-                <div className="fixed sm:absolute right-2 sm:right-0 top-14 sm:top-full sm:mt-2 w-[calc(100vw-1rem)] sm:w-80 max-w-xs rounded-2xl bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] shadow-2xl z-50 overflow-hidden">
-                  <div className="p-2.5 max-h-[75vh] overflow-y-auto space-y-1">
-                    <button
-                      type="button"
-                      onClick={() => go('home')}
-                      className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors ${
-                        route === 'home'
-                          ? 'bg-[#FF9000]/15 text-[#FF9000]'
-                          : 'text-[#06142F] dark:text-white hover:bg-[#F5F8FD] dark:hover:bg-[#0B1933]'
-                      }`}
-                    >
-                      <Home className="w-4 h-4 text-[#FF9000] shrink-0" />
-                      <span>{t(lang, 'navHome')}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => go('mobile-apps')}
-                      className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors ${
-                        route === 'mobile-apps'
-                          ? 'bg-[#FF9000]/15 text-[#FF9000]'
-                          : 'text-[#06142F] dark:text-white hover:bg-[#F5F8FD] dark:hover:bg-[#0B1933]'
-                      }`}
-                    >
-                      <Smartphone className="w-4 h-4 text-[#FF9000] shrink-0" />
-                      <span>{lang === 'bn' ? 'অ্যাপস' : 'Apps'}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => go('games-store')}
-                      className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors ${
-                        route === 'games-store'
-                          ? 'bg-[#FF9000]/15 text-[#FF9000]'
-                          : 'text-[#06142F] dark:text-white hover:bg-[#F5F8FD] dark:hover:bg-[#0B1933]'
-                      }`}
-                    >
-                      <Gamepad2 className="w-4 h-4 text-[#FF9000] shrink-0" />
-                      <span>{lang === 'bn' ? 'গেমস' : 'Games'}</span>
-                    </button>
-
-                    <div>
-                      <button
-                        type="button"
-                        onClick={() => setDrawerCatsOpen((v) => !v)}
-                        className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition-colors ${
-                          isCategoryRoute
-                            ? 'bg-[#FF9000]/15 text-[#FF9000]'
-                            : 'text-[#06142F] dark:text-white hover:bg-[#F5F8FD] dark:hover:bg-[#0B1933]'
-                        }`}
-                      >
-                        <span className="flex items-center gap-2">
-                          <LayoutGrid className="w-4 h-4 text-[#FF9000] shrink-0" />
-                          <span>{t(lang, 'navServices')}</span>
-                        </span>
-                        <ChevronDown
-                          className={`w-3.5 h-3.5 transition-transform ${drawerCatsOpen ? 'rotate-180' : ''}`}
-                        />
-                      </button>
-                      {drawerCatsOpen && (
-                        <div className="mt-1 pl-4 pr-1 space-y-0.5 border-l-2 border-[#FF9000]/35 ml-4">
-                          {categoryRoutes.map((cat) => (
-                            <button
-                              key={cat.id}
-                              type="button"
-                              onClick={() => go(cat.id)}
-                              className={`w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors ${
-                                route === cat.id
-                                  ? 'bg-[#FF9000] text-white'
-                                  : 'text-[#52627A] dark:text-[#AAB4C5] hover:bg-[#FF9000]/15 hover:text-[#FF9000]'
-                              }`}
-                            >
-                              {cat.label}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => go('offers')}
-                      className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors ${
-                        route === 'offers'
-                          ? 'bg-[#FF9000]/15 text-[#FF9000]'
-                          : 'text-[#06142F] dark:text-white hover:bg-[#F5F8FD] dark:hover:bg-[#0B1933]'
-                      }`}
-                    >
-                      <Tag className="w-4 h-4 text-[#FF9000] shrink-0" />
-                      <span>{t(lang, 'navOffers')}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => go('watch-earn')}
-                      className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors ${
-                        route === 'watch-earn'
-                          ? 'bg-[#FF9000]/15 text-[#FF9000]'
-                          : 'text-[#06142F] dark:text-white hover:bg-[#F5F8FD] dark:hover:bg-[#0B1933]'
-                      }`}
-                    >
-                      <Film className="w-4 h-4 text-[#FF9000] shrink-0" />
-                      <span>{lang === 'bn' ? 'দেখুন ও আয়' : 'Watch & Earn'}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => go('ads')}
-                      className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors ${
-                        route === 'ads'
-                          ? 'bg-[#FF9000]/15 text-[#FF9000]'
-                          : 'text-[#06142F] dark:text-white hover:bg-[#F5F8FD] dark:hover:bg-[#0B1933]'
-                      }`}
-                    >
-                      <Megaphone className="w-4 h-4 text-[#FF9000] shrink-0" />
-                      <span>{t(lang, 'navAds')}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => go('support')}
-                      className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors ${
-                        route === 'support'
-                          ? 'bg-[#FF9000]/15 text-[#FF9000]'
-                          : 'text-[#06142F] dark:text-white hover:bg-[#F5F8FD] dark:hover:bg-[#0B1933]'
-                      }`}
-                    >
-                      <Headphones className="w-4 h-4 text-[#FF9000] shrink-0" />
-                      <span>{t(lang, 'navSupport')}</span>
-                    </button>
-
-                    {isAdmin && (
-                      <button
-                        type="button"
-                        onClick={() => go('admin')}
-                        className={`w-full text-left px-3 py-2 rounded-xl text-xs font-extrabold flex items-center gap-2 transition-colors ${
-                          route === 'admin'
-                            ? 'bg-[#FF9000] text-white'
-                            : 'bg-[#FF9000]/15 text-[#FF9000]'
-                        }`}
-                      >
-                        <Shield className="w-4 h-4 shrink-0" />
-                        <span>{t(lang, 'navAdmin')}</span>
-                      </button>
-                    )}
-
-                    <div className="pt-2 mt-1 border-t border-[#D5E0F2] dark:border-[#263752] space-y-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setMenuOpen(false);
-                          setCountryModalOpen(true);
-                        }}
-                        className="w-full px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs font-bold text-[#06142F] dark:text-white flex items-center justify-between"
-                      >
-                        <span className="inline-flex items-center gap-1.5">
-                          <span>{countryInfo.flag}</span>
-                          <span>{lang === 'bn' ? countryInfo.nameBn : countryInfo.nameEn}</span>
-                        </span>
-                        <span className="text-[#FF9000] font-mono-num">{currencyInfo.code}</span>
-                      </button>
-
-                      <div className="flex items-center justify-between gap-2">
-                        <button
-                          type="button"
-                          onClick={cycleLanguage}
-                          className="flex-1 px-3 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] text-xs font-bold text-[#06142F] dark:text-white inline-flex items-center justify-center gap-1.5"
-                        >
-                          <Globe className="w-3.5 h-3.5 text-[#FF9000]" />
-                          <span>{lang === 'bn' ? 'Switch to EN' : 'বাংলায় দেখুন'}</span>
-                        </button>
-                        {!user && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setMenuOpen(false);
-                              (onOpenRegister || onOpenAuth)();
-                            }}
-                            className="flex-1 px-3 py-2 rounded-xl dh-accent-gradient text-white text-xs font-bold text-center"
-                          >
-                            {lang === 'bn' ? 'সাইনআপ' : 'Sign Up'}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
+            )}
           </div>
         </div>
       </header>
@@ -793,14 +760,14 @@ export function Navbar({
       {/* Mobile 5-Tab Bottom Navigation */}
       <nav
         aria-label="Mobile Navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 w-full max-w-full bg-white/95 dark:bg-[#0B1933]/95 backdrop-blur-md border-t border-[#D5E0F2] dark:border-[#263752] shadow-[0_-6px_24px_rgba(3,10,26,0.45)] px-1.5 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] flex items-center justify-around"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 w-full max-w-full bg-white/95 dark:bg-[#081A3B]/95 backdrop-blur-md border-t border-[#DCE4F2] dark:border-[#263752] shadow-[0_-6px_24px_rgba(3,10,26,0.35)] px-1.5 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] flex items-center justify-around"
       >
         {(
           [
             {
               id: 'home' as const,
               active: route === 'home',
-              label: t(lang, 'navHome'),
+              label: lang === 'bn' ? 'হোম' : 'Home',
               icon: Home,
               onClick: () => go('home'),
             },
@@ -836,7 +803,7 @@ export function Navbar({
               label: lang === 'bn' ? 'প্রোফাইল' : 'Profile',
               icon: UserIcon,
               badge: unreadNotifications,
-              onClick: () => (user ? go(isAdmin && route === 'account' ? 'admin' : 'account') : onOpenAuth()),
+              onClick: () => (user ? go('account') : onOpenAuth()),
             },
           ] as Array<{
             id: string;

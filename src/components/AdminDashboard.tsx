@@ -1258,6 +1258,7 @@ export function AdminDashboard({
               lang={lang}
               users={users}
               wallets={wallets}
+              orders={orders}
               superAdminEmail={superAdminEmail}
               onSuccess={showSuccess}
               onError={showError}

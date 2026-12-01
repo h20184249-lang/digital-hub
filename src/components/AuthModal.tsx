@@ -492,14 +492,6 @@ export function AuthModal({
         );
         return;
       }
-      if (strength.score < 2) {
-        setErrorMsg(
-          lang === 'bn'
-            ? 'আরও শক্তিশালী পাসওয়ার্ড দিন (কমপক্ষে ৮ অক্ষর অথবা অক্ষর ও সংখ্যার সমন্বয়ে ৬+ অক্ষর)।'
-            : 'Please use a stronger password (at least 8 characters, or 6+ characters with letters and numbers).'
-        );
-        return;
-      }
       if (password !== confirmPassword) {
         setErrorMsg(
           lang === 'bn'
@@ -1251,13 +1243,9 @@ export function AuthModal({
 
                   <div className="space-y-1">
                     <label className="block text-xs font-bold text-[#06142F] dark:text-white">
-                      {authMethod === 'email'
-                        ? lang === 'bn'
-                          ? 'পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর বা অক্ষর+সংখ্যা ৬+)'
-                          : 'Password (min 8 chars, or 6+ with letters & numbers)'
-                        : lang === 'bn'
-                          ? 'পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)'
-                          : 'Password (min 6 characters)'}
+                      {lang === 'bn'
+                        ? 'পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)'
+                        : 'Password (min 6 characters)'}
                     </label>
                     <div className="relative">
                       <Lock className="w-4 h-4 text-[#52627A] dark:text-[#AAB4C5] absolute left-3.5 top-1/2 -translate-y-1/2" />

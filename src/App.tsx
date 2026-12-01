@@ -18,6 +18,7 @@ import {
   Send,
   Share2,
   ShieldCheck,
+  Smartphone,
   Sparkles,
   Star,
   TrendingUp,
@@ -25,6 +26,7 @@ import {
   Users,
   WifiOff,
   Wrench,
+  X,
   Zap,
 } from 'lucide-react';
 import { testConnection } from './lib/firebase';
@@ -132,7 +134,8 @@ import { HomeAnnouncementsBar } from './components/HomeAnnouncementsBar';
 import { PromoOfferPopup } from './components/PromoOfferPopup';
 import { FreeFireTopUpSection } from './components/FreeFireTopUpSection';
 import { CategoryCatalogPage, ProductCard } from './components/StorefrontPages';
-import { ServiceBrandLogo } from './components/BrandLogos';
+import { ProductVisualArtwork, ServiceBrandLogo } from './components/BrandLogos';
+import { GlobalPreferencesProvider, useGlobalPreferences } from './lib/currencyContext';
 import {
   CATALOG_23_CATEGORIES,
   getEffectiveProductAvailability,
@@ -190,6 +193,176 @@ function getAnalyticsSessionId(): string {
   } catch {
     return 'asess_browser';
   }
+}
+
+interface HomeSearchBarProps {
+  lang: Language;
+  value: string;
+  onChange: (next: string) => void;
+  onSubmit: (e: FormEvent) => void;
+  products: Product[];
+  mobileApps: MobileAppItem[];
+  onSelectProduct: (p: Product) => void;
+  onOpenMobileApps: () => void;
+}
+
+function HomeSearchBar({
+  lang,
+  value,
+  onChange,
+  onSubmit,
+  products,
+  mobileApps,
+  onSelectProduct,
+  onOpenMobileApps,
+}: HomeSearchBarProps) {
+  const { resolvePrice } = useGlobalPreferences();
+  const [focused, setFocused] = useState(false);
+
+  const trimmed = value.trim().toLowerCase();
+  const matchedProducts = useMemo(() => {
+    if (!trimmed) return [];
+    return products
+      .filter(
+        (p) =>
+          p.active &&
+          (p.titleEn.toLowerCase().includes(trimmed) ||
+            p.titleBn.toLowerCase().includes(trimmed) ||
+            (p.subcategoryEn || '').toLowerCase().includes(trimmed) ||
+            (p.subcategoryBn || '').toLowerCase().includes(trimmed))
+      )
+      .slice(0, 5);
+  }, [trimmed, products]);
+
+  const matchedApps = useMemo(() => {
+    if (!trimmed) return [];
+    return mobileApps
+      .filter(
+        (a) =>
+          a.visible !== false &&
+          (a.name.toLowerCase().includes(trimmed) ||
+            a.shortDescEn.toLowerCase().includes(trimmed) ||
+            a.shortDescBn.toLowerCase().includes(trimmed) ||
+            a.category.toLowerCase().includes(trimmed))
+      )
+      .slice(0, 2);
+  }, [trimmed, mobileApps]);
+
+  const showDropdown = focused && trimmed.length > 0;
+
+  return (
+    <div className="relative z-30">
+      <form onSubmit={onSubmit} className="relative w-full">
+        <Search className="w-4 h-4 text-[#64748B] dark:text-[#AAB4C5] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <input
+          type="text"
+          value={value}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setTimeout(() => setFocused(false), 160)}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={
+            lang === 'bn' ? 'প্রোডাক্ট ও সার্ভিস খুঁজুন...' : 'Search products and services...'
+          }
+          className="w-full h-12 pl-11 pr-28 rounded-2xl bg-white dark:bg-[#081A3B] border border-[#DCE4F2] dark:border-[#263752] text-sm text-[#06183D] dark:text-white placeholder:text-[#64748B] dark:placeholder:text-[#AAB4C5] shadow-xs focus:outline-none focus:border-[#FF9800]"
+        />
+        {value && (
+          <button
+            type="button"
+            onClick={() => onChange('')}
+            aria-label={lang === 'bn' ? 'মুছুন' : 'Clear search'}
+            className="absolute right-[86px] top-1/2 -translate-y-1/2 p-1.5 text-[#64748B] hover:text-[#06183D] dark:hover:text-white cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        )}
+        <button
+          type="submit"
+          className="absolute right-1.5 top-1/2 -translate-y-1/2 px-4 py-2 rounded-xl bg-[#FF9800] hover:bg-[#FFAA24] text-white text-xs font-extrabold transition-colors cursor-pointer"
+        >
+          {lang === 'bn' ? 'খুঁজুন' : 'Search'}
+        </button>
+      </form>
+
+      {showDropdown && (
+        <div className="absolute left-0 right-0 mt-2 rounded-2xl bg-white dark:bg-[#081A3B] border border-[#DCE4F2] dark:border-[#263752] shadow-xl overflow-hidden divide-y divide-[#DCE4F2] dark:divide-[#263752]">
+          {matchedProducts.length === 0 && matchedApps.length === 0 ? (
+            <div className="px-4 py-3 text-xs text-[#64748B] dark:text-[#AAB4C5]">
+              {lang === 'bn'
+                ? `"${value.trim()}" এর জন্য কোনো ফলাফল পাওয়া যায়নি।`
+                : `No instant matches for "${value.trim()}". Press Search to browse catalog.`}
+            </div>
+          ) : (
+            <>
+              {matchedProducts.map((p) => {
+                const cheapest = p.packages?.length
+                  ? [...p.packages].sort((a, b) => a.priceBdt - b.priceBdt)[0]
+                  : undefined;
+                const pricing = resolvePrice(p, cheapest);
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      setFocused(false);
+                      onSelectProduct(p);
+                    }}
+                    className="w-full px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F3F6FC] dark:hover:bg-[#192943] text-left cursor-pointer"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-xl overflow-hidden bg-[#06142F] shrink-0">
+                        <ProductVisualArtwork product={p} lang={lang} variant="card" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-[#06183D] dark:text-white truncate">
+                          {lang === 'bn' ? p.titleBn : p.titleEn}
+                        </p>
+                        <p className="text-[11px] text-[#64748B] dark:text-[#AAB4C5] truncate">
+                          {lang === 'bn' ? p.subcategoryBn : p.subcategoryEn}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="text-xs font-mono-num font-extrabold text-[#FF9800] shrink-0">
+                      {pricing.formattedPrice}
+                    </span>
+                  </button>
+                );
+              })}
+              {matchedApps.map((a) => (
+                <button
+                  key={a.id}
+                  type="button"
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    setFocused(false);
+                    onOpenMobileApps();
+                  }}
+                  className="w-full px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-[#F3F6FC] dark:hover:bg-[#192943] text-left cursor-pointer"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-[#FFF7EE] dark:bg-[#FF9800]/15 text-[#FF9800] flex items-center justify-center shrink-0">
+                      <Smartphone className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-[#06183D] dark:text-white truncate">
+                        {a.name}
+                      </p>
+                      <p className="text-[11px] text-[#64748B] dark:text-[#AAB4C5] truncate">
+                        {lang === 'bn' ? a.shortDescBn : a.shortDescEn}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-[11px] font-bold text-[#FF9800] shrink-0">
+                    {lang === 'bn' ? 'অ্যাপ স্টোর' : 'Apps'}
+                  </span>
+                </button>
+              ))}
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
 }
 
 export default function App() {
@@ -1009,16 +1182,56 @@ export default function App() {
     [products]
   );
 
-  const quickButtons: { label: string; route: AppRoute; icon: typeof Send }[] = [
-    { label: lang === 'bn' ? 'গেমিং টপ-আপ' : 'Gaming Top-Up', route: 'gaming-store', icon: Gamepad2 },
-    { label: lang === 'bn' ? 'গিফট কার্ড' : 'Gift Cards', route: 'gift-cards', icon: Gift },
-    { label: lang === 'bn' ? 'স্ট্রিমিং ওটিটি' : 'Streaming OTT', route: 'streaming-store', icon: Tv },
-    { label: lang === 'bn' ? 'টেলিগ্রাম স্টোর' : 'Telegram Store', route: 'telegram-store', icon: Send },
-    { label: lang === 'bn' ? 'ভিআইপি গ্রুপ' : 'VIP Groups', route: 'vip-groups', icon: Users },
-    { label: lang === 'bn' ? 'এআই মার্কেটপ্লেস' : 'AI Tools', route: 'ai-marketplace', icon: Cpu },
-    { label: lang === 'bn' ? 'সফটওয়্যার স্টোর' : 'Software Store', route: 'software-store', icon: LayoutGrid },
-    { label: lang === 'bn' ? 'সোশ্যাল মিডিয়া' : 'Social Media', route: 'social-media', icon: Share2 },
+  const popularCategories: {
+    id: string;
+    label: string;
+    sub: string;
+    route: AppRoute;
+    icon: typeof Gamepad2;
+  }[] = [
+    {
+      id: 'gaming',
+      label: lang === 'bn' ? 'গেমিং টপ-আপ' : 'Gaming Top-Up',
+      sub: lang === 'bn' ? 'ফ্রি ফায়ার, পাবজি ও ক্রেডিট' : 'Free Fire, PUBG & UC',
+      route: 'gaming-store',
+      icon: Gamepad2,
+    },
+    {
+      id: 'apps',
+      label: lang === 'bn' ? 'মোবাইল অ্যাপস' : 'Mobile Apps',
+      sub: lang === 'bn' ? 'প্রো অ্যাপস ও টুলস' : 'Pro APKs & utilities',
+      route: 'mobile-apps',
+      icon: Smartphone,
+    },
+    {
+      id: 'gift',
+      label: lang === 'bn' ? 'গিফট কার্ড' : 'Gift Cards',
+      sub: lang === 'bn' ? 'গুগল প্লে, স্টিম ও কার্ড' : 'Play, Steam & PSN codes',
+      route: 'gift-cards',
+      icon: Gift,
+    },
+    {
+      id: 'services',
+      label: lang === 'bn' ? 'ডিজিটাল সার্ভিস' : 'Digital Services',
+      sub: lang === 'bn' ? 'ওটিটি, এআই ও সাবস্ক্রিপশন' : 'OTT, AI & Pro plans',
+      route: 'services',
+      icon: LayoutGrid,
+    },
   ];
+
+  const featuredShowcaseProducts = useMemo(() => {
+    const active = products.filter((p) => p.active);
+    const score = (p: Product): number => {
+      const hay = `${p.id} ${p.titleEn}`.toLowerCase();
+      if (hay.includes('free fire')) return 5;
+      if (hay.includes('pubg')) return 4;
+      if (hay.includes('efootball') || hay.includes('e-football')) return 3;
+      if (hay.includes('capcut')) return 2;
+      if (p.featured || p.sectionTag === 'hot_product') return 1;
+      return 0;
+    };
+    return [...active].sort((a, b) => score(b) - score(a)).slice(0, 8);
+  }, [products]);
 
   const isCatalogRoute = [
     'services',
@@ -1050,7 +1263,8 @@ export default function App() {
   const isMaintenanceBlocked = Boolean(settings.maintenanceMode && !isAdmin);
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-clip flex flex-col bg-[#F5F8FD] dark:bg-[#06142F] text-[#06142F] dark:text-[#FFFFFF] pb-20 lg:pb-0 transition-colors">
+    <GlobalPreferencesProvider settings={settings}>
+    <div className="min-h-screen w-full max-w-full overflow-x-clip flex flex-col bg-[#F3F6FC] dark:bg-[#06142F] text-[#06183D] dark:text-[#FFFFFF] pb-20 lg:pb-0 transition-colors">
       {!isMaintenanceBlocked && route !== 'admin' && (
         <Navbar
           route={route}
@@ -1264,6 +1478,23 @@ export default function App() {
                     case 'hero':
                       return (
                         <section key="hero" className="space-y-4">
+                          <HomeSearchBar
+                            lang={lang}
+                            value={homeSearch}
+                            onChange={setHomeSearch}
+                            onSubmit={handleHomeSearchSubmit}
+                            products={products}
+                            mobileApps={mobileApps}
+                            onSelectProduct={(p) => {
+                              setHomeSearch('');
+                              openProductDetail(p);
+                            }}
+                            onOpenMobileApps={() => {
+                              setHomeSearch('');
+                              setRoute('mobile-apps');
+                            }}
+                          />
+
                           <HomeBannerCarousel
                             slides={activeHeroSlides}
                             fallbackBanner={DEFAULT_FALLBACK_HERO_BANNER}
@@ -1276,25 +1507,6 @@ export default function App() {
                               setRoute(r);
                             }}
                           />
-
-                          <div className="flex items-center justify-between gap-3">
-                            <form onSubmit={handleHomeSearchSubmit} className="relative w-full sm:max-w-md">
-                              <Search className="w-4 h-4 text-[#52627A] dark:text-[#AAB4C5] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                              <input
-                                type="text"
-                                value={homeSearch}
-                                onChange={(e) => setHomeSearch(e.target.value)}
-                                placeholder={t(lang, 'searchPlaceholder')}
-                                className="w-full pl-10 pr-24 py-2.5 rounded-2xl bg-white dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-xs sm:text-sm text-[#06142F] dark:text-white placeholder:text-[#52627A] dark:placeholder:text-[#AAB4C5] shadow-xs focus:outline-none focus:border-[#FF9000]"
-                              />
-                              <button
-                                type="submit"
-                                className="absolute right-1.5 top-1/2 -translate-y-1/2 px-3.5 py-1.5 rounded-xl dh-accent-gradient text-white text-xs font-bold"
-                              >
-                                {lang === 'bn' ? 'খুঁজুন' : 'Search'}
-                              </button>
-                            </form>
-                          </div>
                         </section>
                       );
 
@@ -1314,26 +1526,87 @@ export default function App() {
 
                     case 'quick_categories':
                       return (
-                        <section key="quick_categories" className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 sm:gap-2.5">
-                          {quickButtons.map((btn) => {
-                            const Icon = btn.icon;
-                            return (
+                        <div key="quick_categories" className="space-y-6">
+                          {/* Popular Categories (4 Clean Cards) */}
+                          <section className="space-y-3">
+                            <div className="flex items-center justify-between gap-2">
+                              <h2 className="text-base sm:text-lg font-extrabold text-[#06183D] dark:text-white tracking-tight">
+                                {lang === 'bn' ? 'জনপ্রিয় ক্যাটাগরি' : 'Popular Categories'}
+                              </h2>
                               <button
-                                key={btn.route}
                                 type="button"
-                                onClick={() => setRoute(btn.route)}
-                                className="dh-accent-gradient text-white rounded-2xl px-2.5 py-3 flex items-center gap-2 shadow-sm hover:opacity-95 transition-opacity text-left"
+                                onClick={() => setRoute('services')}
+                                className="text-xs font-bold text-[#FF9800] hover:underline inline-flex items-center gap-0.5 cursor-pointer"
                               >
-                                <span className="w-8 h-8 rounded-full bg-white text-[#FF9000] flex items-center justify-center shrink-0 shadow-xs">
-                                  <Icon className="w-4 h-4" />
-                                </span>
-                                <span className="text-[11px] font-bold leading-tight line-clamp-2">
-                                  {btn.label}
-                                </span>
+                                <span>{t(lang, 'viewAll')}</span>
+                                <ChevronRight className="w-3.5 h-3.5" />
                               </button>
-                            );
-                          })}
-                        </section>
+                            </div>
+                            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                              {popularCategories.map((cat) => {
+                                const Icon = cat.icon;
+                                return (
+                                  <button
+                                    key={cat.id}
+                                    type="button"
+                                    onClick={() => setRoute(cat.route)}
+                                    className="min-h-[76px] p-3.5 rounded-2xl bg-white dark:bg-[#192943] border border-[#DCE4F2] dark:border-[#263752] hover:border-[#FF9800] shadow-xs flex items-center gap-3 text-left transition-all cursor-pointer group"
+                                  >
+                                    <span className="w-11 h-11 rounded-2xl bg-[#FFF7EE] dark:bg-[#FF9800]/15 text-[#FF9800] group-hover:bg-[#FF9800] group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
+                                      <Icon className="w-5 h-5" />
+                                    </span>
+                                    <div className="min-w-0">
+                                      <p className="text-xs sm:text-sm font-extrabold text-[#06183D] dark:text-white group-hover:text-[#FF9800] transition-colors truncate">
+                                        {cat.label}
+                                      </p>
+                                      <p className="text-[11px] text-[#64748B] dark:text-[#AAB4C5] truncate mt-0.5">
+                                        {cat.sub}
+                                      </p>
+                                    </div>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </section>
+
+                          {/* Featured Products (Horizontal Carousel on Mobile, 4-Column Grid on Desktop) */}
+                          {featuredShowcaseProducts.length > 0 && (
+                            <section className="space-y-3">
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="flex items-center gap-2">
+                                  <Flame className="w-5 h-5 text-[#FF9800]" />
+                                  <h2 className="text-base sm:text-lg font-extrabold text-[#06183D] dark:text-white tracking-tight">
+                                    {lang === 'bn' ? 'ফিচার্ড প্রোডাক্ট' : 'Featured Products'}
+                                  </h2>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => setRoute('services')}
+                                  className="px-3.5 py-1.5 rounded-full bg-[#FF9800] hover:bg-[#FFAA24] text-white text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                                >
+                                  <span>{t(lang, 'viewAll')}</span>
+                                  <ChevronRight className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                              <div className="flex lg:grid lg:grid-cols-4 gap-3 sm:gap-4 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0 snap-x lg:snap-none">
+                                {featuredShowcaseProducts.map((p) => (
+                                  <div
+                                    key={p.id}
+                                    className="w-[210px] sm:w-[235px] lg:w-auto shrink-0 snap-start"
+                                  >
+                                    <ProductCard
+                                      product={p}
+                                      lang={lang}
+                                      onSelect={openProductDetail}
+                                      onQuickOrder={openQuickOrder}
+                                      onAddToCart={(prod) => handleAddToCart(prod, 1)}
+                                    />
+                                  </div>
+                                ))}
+                              </div>
+                            </section>
+                          )}
+                        </div>
                       );
 
                     case 'free_fire_topup':
@@ -2238,6 +2511,20 @@ export default function App() {
             onNavigate={setRoute}
             onOpenAuth={() => setAuthModalOpen(true)}
             onLogout={handleLogout}
+            theme={theme}
+            onToggleTheme={toggleTheme}
+            analyticsOptOut={analyticsOptOut}
+            onToggleAnalyticsOptOut={() => {
+              setAnalyticsOptOut((prev) => {
+                const next = !prev;
+                try {
+                  localStorage.setItem('dh_analytics_optout', next ? '1' : '0');
+                } catch {
+                  // Non-fatal
+                }
+                return next;
+              });
+            }}
           />
         )}
 
@@ -2544,5 +2831,6 @@ export default function App() {
         suppressed={isMaintenanceBlocked || route === 'admin'}
       />
     </div>
+    </GlobalPreferencesProvider>
   );
 }

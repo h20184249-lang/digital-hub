@@ -7,6 +7,8 @@ import {
   BellRing,
   CheckCheck,
   CheckCircle2,
+  ChevronDown,
+  ChevronRight,
   Clock,
   Coins,
   Copy,
@@ -17,26 +19,32 @@ import {
   FileText,
   Film,
   Gift,
+  Globe,
   Heart,
   HelpCircle,
   History,
   Image as ImageIcon,
   KeyRound,
   LayoutDashboard,
+  Lock,
   LogOut,
   Mail,
   MessageCircle,
   MessageSquare,
+  Moon,
   Package,
   Phone,
   PlusCircle,
   RefreshCw,
+  Send,
   Settings,
   Share2,
   Shield,
   ShieldCheck,
   Star,
+  Sun,
   Tag,
+  Ticket,
   Trash2,
   Upload,
   User as UserIcon,
@@ -109,6 +117,8 @@ import { ManagedPlacementSlot } from './AdUnitFrame';
 import { PaymentProviderLogo } from './BrandLogos';
 import { getDhakaDateString } from '../lib/adProviderConfig';
 import { DeveloperTeamSection } from './DeveloperTeamSection';
+import { CountrySelectorModal } from './CountrySelectorModal';
+import { useGlobalPreferences } from '../lib/currencyContext';
 
 interface CustomerDashboardProps {
   initialTab?:
@@ -160,6 +170,10 @@ interface CustomerDashboardProps {
     nonce: number;
   };
   onDeepLink?: (url: string) => void;
+  theme?: 'light' | 'dark';
+  onToggleTheme?: () => void;
+  analyticsOptOut?: boolean;
+  onToggleAnalyticsOptOut?: () => void;
 }
 
 const EMPTY_WALLET_TXS: WalletTransaction[] = [];
@@ -220,12 +234,21 @@ export function CustomerDashboard({
   onLogout,
   tabRequest,
   onDeepLink,
+  theme = 'dark',
+  onToggleTheme,
+  analyticsOptOut = false,
+  onToggleAnalyticsOptOut,
 }: CustomerDashboardProps) {
+  const { countryInfo, currencyInfo } = useGlobalPreferences();
   const [tab, setTab] = useState(initialTab);
   const [ordersFilter, setOrdersFilter] = useState<'all' | 'active' | 'history'>('all');
   const appliedTabReqRef = useRef(0);
   const [copiedRef, setCopiedRef] = useState(false);
   const [copiedUid, setCopiedUid] = useState(false);
+  const [countryModalOpen, setCountryModalOpen] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [faqOpen, setFaqOpen] = useState(false);
+  const [expandedFaqIdx, setExpandedFaqIdx] = useState<number | null>(0);
   const [notifFilter, setNotifFilter] = useState<'all' | 'new_app' | 'app_update' | 'announcement' | 'download' | 'payment' | 'support' | 'reward'>('all');
   const [coinFilter, setCoinFilter] = useState<'all' | 'daily_login' | 'watch_earn' | 'bonus' | 'redemption'>('all');
   const [liveCoinHistory, setLiveCoinHistory] = useState<AdRewardTransaction[] | null>(null);
@@ -782,7 +805,7 @@ export function CustomerDashboard({
       icon: Download,
     },
     { id: 'referrals', label: lang === 'bn' ? 'রেফারেল' : 'Referrals', icon: Gift },
-    { id: 'coupons', label: lang === 'bn' ? 'কুপন' : 'Coupons', icon: Tag },
+    { id: 'coupons', label: lang === 'bn' ? 'কোড ও কুপন' : 'My Codes', icon: Ticket },
     {
       id: 'notifications',
       label: `${lang === 'bn' ? 'নোটিফিকেশন' : 'Alerts'}${unreadCount + announcements.length ? ` (${unreadCount})` : ''}`,
@@ -793,141 +816,109 @@ export function CustomerDashboard({
   ] as const;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-      {/* Top Account Banner */}
-      <div className="dh-card rounded-3xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 dark:bg-[#192943] dark:border-[#263752]">
-        <div className="flex items-center gap-3.5 min-w-0">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5">
+      {/* Dark Navy Profile Header Card */}
+      <div className="rounded-3xl p-5 sm:p-6 bg-gradient-to-br from-[#06183D] via-[#081A3B] to-[#0E2452] border border-[#263752] text-white shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-4 min-w-0">
           {profile?.photoUrl || photoUrl || user.photoURL ? (
             <img
               src={profile?.photoUrl || photoUrl || user.photoURL || ''}
               alt={profile?.displayName || 'Customer'}
-              className="w-14 h-14 rounded-2xl object-cover border-2 border-[#FF9000] shrink-0"
+              className="w-16 h-16 rounded-2xl object-cover border-2 border-[#FF9800] shrink-0 shadow-md"
             />
           ) : (
-            <div className="w-14 h-14 rounded-2xl dh-accent-gradient text-white flex items-center justify-center text-xl font-extrabold shrink-0">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#FF9800] to-[#FFAA24] text-white flex items-center justify-center text-2xl font-extrabold shrink-0 shadow-md">
               {(profile?.displayName || user.displayName || user.phone || user.email || 'U').slice(0, 1).toUpperCase()}
             </div>
           )}
-          <div className="min-w-0">
+          <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-lg sm:text-xl font-extrabold text-[#06142F] dark:text-white truncate">
-                {profile?.displayName || user.displayName || 'DIGITAL HUB Customer'}
-              </h1>
-              {(profile?.verified === true || user.verified === true) && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-[#16A34A] text-[10px] font-extrabold uppercase tracking-wider">
-                  <ShieldCheck className="w-3 h-3" />
-                  <span>{lang === 'bn' ? 'ভেরিফাইড' : 'Verified'}</span>
-                </span>
-              )}
+              <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#FF9800]">
+                DIGITAL HUB BD
+              </span>
               {user.role === 'super_admin' && (
-                <span className="px-2 py-0.5 rounded-md bg-[#06142F] dark:bg-[#FF9000] text-white text-[10px] font-extrabold uppercase tracking-wider">
+                <span className="px-2 py-0.5 rounded-md bg-[#FF9800] text-white text-[10px] font-extrabold uppercase tracking-wider">
                   Super Admin
                 </span>
               )}
             </div>
-            <p className="text-xs font-mono-num text-[#52627A] dark:text-[#AAB4C5] truncate">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-lg sm:text-xl font-extrabold text-white truncate">
+                {profile?.displayName || user.displayName || 'DIGITAL HUB Customer'}
+              </h1>
+              {(profile?.verified === true || user.verified === true) && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-[10px] font-extrabold uppercase tracking-wider">
+                  <ShieldCheck className="w-3 h-3" />
+                  <span>{lang === 'bn' ? 'ভেরিফাইড' : 'Verified'}</span>
+                </span>
+              )}
+            </div>
+            <p className="text-xs font-mono-num text-[#AAB4C5] truncate">
               {[profile?.email || user.email, profile?.phone || user.phone].filter(Boolean).join(' · ')}
             </p>
-            <div className="flex flex-wrap items-center gap-2 mt-1.5">
+            <div className="flex flex-wrap items-center gap-2 pt-0.5">
               <button
                 type="button"
                 onClick={handleCopyUid}
                 title={lang === 'bn' ? 'ইউজার আইডি কপি করুন' : 'Copy Unique User ID'}
-                className="px-2 py-0.5 rounded-md bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white text-[11px] font-mono-num font-bold inline-flex items-center gap-1 hover:border-[#FF9000] transition-colors"
+                className="px-2.5 py-0.5 rounded-lg bg-[#06142F]/80 border border-[#263752] text-white text-[11px] font-mono-num font-bold inline-flex items-center gap-1 hover:border-[#FF9800] transition-colors cursor-pointer"
               >
                 <span>ID: {user.uid}</span>
-                <Copy className="w-3 h-3 text-[#FF9000]" />
+                <Copy className="w-3 h-3 text-[#FF9800]" />
                 {copiedUid && (
-                  <span className="text-[#16A34A] ml-0.5">{lang === 'bn' ? 'কপিড' : 'Copied'}</span>
+                  <span className="text-emerald-400 ml-0.5">{lang === 'bn' ? 'কপিড' : 'Copied'}</span>
                 )}
               </button>
               <span
-                className={`px-2 py-0.5 rounded-md text-[11px] font-bold ${
+                className={`px-2 py-0.5 rounded-lg text-[11px] font-bold ${
                   profile?.status === 'suspended'
-                    ? 'bg-red-50 dark:bg-red-950/50 text-[#DC2626]'
-                    : 'bg-emerald-50 dark:bg-emerald-950/40 text-[#16A34A]'
+                    ? 'bg-red-500/20 border border-red-400/40 text-red-300'
+                    : 'bg-emerald-500/15 border border-emerald-400/35 text-emerald-300'
                 }`}
               >
                 {profile?.status === 'suspended'
                   ? lang === 'bn'
-                    ? 'অ্যাকাউন্ট সাসপেন্ডেড'
+                    ? 'সাসপেন্ডেড'
                     : 'Suspended'
                   : lang === 'bn'
                     ? 'সক্রিয় অ্যাকাউন্ট'
                     : 'Active'}
               </span>
-              <span className="px-2 py-0.5 rounded-md bg-[#FFF7EE] dark:bg-[#FF9000]/15 text-[#FF9000] text-[11px] font-mono-num font-bold">
-                Ref: {refCode}
-              </span>
             </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => onNavigate('add-money')}
-            className="px-4 py-2 rounded-xl dh-accent-gradient text-white text-xs font-bold flex items-center gap-1.5"
-          >
-            <PlusCircle className="w-4 h-4" />
-            {t(lang, 'navAddMoney')}
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('wallet')}
-            className="px-4 py-2 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white text-xs font-bold flex items-center gap-1.5"
-          >
-            <Wallet className="w-4 h-4 text-[#FF9000]" />
-            <span className="font-mono-num">৳{(wallet?.availableBalanceBdt || 0).toFixed(2)}</span>
-          </button>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setTab('profile')}
-            className="px-3.5 py-2 rounded-xl bg-white dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-white text-xs font-bold flex items-center gap-1.5 hover:border-[#FF9000]"
+            className="px-4 py-2.5 rounded-xl bg-[#FF9800] hover:bg-[#FFAA24] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
           >
-            <Edit3 className="w-3.5 h-3.5 text-[#FF9000]" />
+            <Edit3 className="w-3.5 h-3.5" />
             <span>{lang === 'bn' ? 'প্রোফাইল এডিট' : 'Edit Profile'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('add-money')}
+            className="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <PlusCircle className="w-3.5 h-3.5 text-[#FF9800]" />
+            <span>{t(lang, 'navAddMoney')}</span>
           </button>
           {isAdmin && (
             <button
               type="button"
               onClick={() => onNavigate('admin')}
-              className="px-4 py-2 rounded-xl bg-[#06142F] dark:bg-[#FF9000] text-white text-xs font-bold flex items-center gap-1.5"
+              className="px-3.5 py-2.5 rounded-xl bg-[#06142F] border border-[#FF9800]/50 text-[#FF9800] hover:bg-[#FF9800] hover:text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <Shield className="w-4 h-4 text-[#FF9000] dark:text-white" />
-              {t(lang, 'navAdmin')}
+              <Shield className="w-3.5 h-3.5" />
+              <span>{t(lang, 'navAdmin')}</span>
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => {
-              onLogout().catch(() => {});
-            }}
-            className="px-3.5 py-2 rounded-xl bg-red-50 dark:bg-red-950/40 text-[#DC2626] text-xs font-bold flex items-center gap-1.5 hover:bg-red-100 dark:hover:bg-red-950/70"
-          >
-            <LogOut className="w-4 h-4" />
-            {t(lang, 'signOut')}
-          </button>
         </div>
       </div>
 
-      {/* Dashboard Promo Ad Placement */}
-      <ManagedPlacementSlot
-        placement="dashboard"
-        units={managedAdUnits}
-        adsEnabled={settings.adsEnabled}
-        lang={lang}
-        variant="banner"
-      />
-      <BannerSlotView
-        slot="dashboard_promo"
-        banners={banners}
-        adNetworks={adNetworks}
-        adsEnabled={settings.adsEnabled}
-        lang={lang}
-      />
-
-      {/* Horizontal Scrollable Tabs */}
+      {/* Horizontal Scrollable Section Tabs */}
       <div className="flex gap-2 overflow-x-auto pb-1">
         {tabs.map((item) => {
           const Icon = item.icon;
@@ -937,10 +928,10 @@ export function CustomerDashboard({
               key={item.id}
               type="button"
               onClick={() => setTab(item.id)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0 transition-colors ${
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer ${
                 active
-                  ? 'dh-accent-gradient text-white shadow-xs'
-                  : 'bg-white dark:bg-[#192943] border border-[#D5E0F2] dark:border-[#263752] text-[#06142F] dark:text-[#AAB4C5] hover:border-[#FF9000] dark:hover:text-white'
+                  ? 'bg-[#FF9800] text-white shadow-xs'
+                  : 'bg-white dark:bg-[#192943] border border-[#DCE4F2] dark:border-[#263752] text-[#06183D] dark:text-[#AAB4C5] hover:border-[#FF9800] dark:hover:text-white'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -958,244 +949,644 @@ export function CustomerDashboard({
       )}
 
       {tab === 'overview' && (
-        <div className="space-y-6">
-          {/* Primary Financial, Coins, Downloads & Account KPI Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 gap-3">
+        <div className="space-y-5">
+          {/* 4 Core Statistics Cards */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {[
               {
-                label: lang === 'bn' ? 'মোট কয়েন' : 'Total Coins',
-                val: `${wallet?.coinsAvailable || 0}`,
-                sub: `${lang === 'bn' ? 'আজীবন:' : 'Lifetime:'} ${wallet?.coinsLifetimeEarned || 0}`,
-                color: 'text-[#FF9000]',
-                icon: Coins,
-              },
-              {
-                label: lang === 'bn' ? 'আজকের আয়' : "Today's Earnings",
-                val: `৳${earningStats.todaysBdtEarnings.toFixed(0)}`,
-                sub: `+${earningStats.todaysCoinsEarned} ${lang === 'bn' ? 'কয়েন আজ' : 'Coins today'}`,
-                color: 'text-[#16A34A]',
-                icon: Star,
-              },
-              {
-                label: lang === 'bn' ? 'মোট ডাউনলোড' : 'Total Downloads',
-                val: `${totalDownloads}`,
-                sub: `${favoriteApps.length} ${lang === 'bn' ? 'পছন্দের অ্যাপ' : 'Favorite apps'}`,
-                color: 'text-[#FFAA24]',
-                icon: Download,
-              },
-              {
-                label: lang === 'bn' ? 'রেফারেল সংখ্যা' : 'Referral Count',
-                val: `${referrals.length}`,
-                sub: `৳${earningStats.referralEarned.toFixed(0)} ${lang === 'bn' ? 'আয়' : 'earned'}`,
-                color: 'text-[#06142F] dark:text-white',
-                icon: Users,
-              },
-              {
-                label: t(lang, 'walletBalanceLabel'),
+                label: lang === 'bn' ? 'ওয়ালেট ব্যালেন্স' : 'Wallet Balance',
                 val: `৳${(wallet?.availableBalanceBdt || 0).toFixed(2)}`,
-                sub: `${lang === 'bn' ? 'মোট আয়:' : 'Total:'} ৳${earningStats.totalEarnings.toFixed(0)}`,
-                color: 'text-[#FF9000]',
+                sub: `${lang === 'bn' ? 'উইথড্র:' : 'Withdrawn:'} ৳${earningStats.totalWithdrawn.toFixed(0)}`,
                 icon: Wallet,
+                onClick: () => onNavigate('wallet'),
               },
               {
-                label: lang === 'bn' ? 'মোট উইথড্র' : 'Total Withdrawn',
-                val: `৳${earningStats.totalWithdrawn.toFixed(0)}`,
-                sub: `${lang === 'bn' ? 'পেন্ডিং:' : 'Pending:'} ৳${earningStats.pendingWithdrawal.toFixed(0)}`,
-                color: 'text-[#06142F] dark:text-white',
-                icon: ArrowDownToLine,
+                label: lang === 'bn' ? 'মোট কয়েন' : 'Total Coins',
+                val: `${(wallet?.coinsAvailable || 0).toLocaleString()}`,
+                sub: `${lang === 'bn' ? 'আজীবন:' : 'Lifetime:'} ${(wallet?.coinsLifetimeEarned || 0).toLocaleString()}`,
+                icon: Coins,
+                onClick: () => setTab('rewards'),
               },
               {
                 label: lang === 'bn' ? 'মোট অর্ডার' : 'Total Orders',
                 val: `${orderStats.total}`,
-                sub: `${orderStats.completed} ${lang === 'bn' ? 'সম্পন্ন' : 'completed'}`,
-                color: 'text-[#06142F] dark:text-white',
+                sub: `${orderStats.completed} ${lang === 'bn' ? 'সম্পন্ন' : 'completed'} · ${orderStats.pending} ${lang === 'bn' ? 'চলমান' : 'active'}`,
                 icon: Package,
+                onClick: () => setTab('orders'),
               },
               {
-                label: lang === 'bn' ? 'অপঠিত বার্তা' : 'Unread Alerts',
-                val: `${unreadCount}`,
-                sub: `${tickets.filter((tk) => tk.status !== 'closed').length} ${lang === 'bn' ? 'সক্রিয় টিকেট' : 'active tickets'}`,
-                color: unreadCount > 0 ? 'text-[#DC2626]' : 'text-[#06142F] dark:text-white',
-                icon: Bell,
+                label: lang === 'bn' ? 'রেফারেল আয়' : 'Referral Earnings',
+                val: `৳${earningStats.referralEarned.toFixed(0)}`,
+                sub: `${referrals.length} ${lang === 'bn' ? 'জন রেফার্ড' : 'referred'}`,
+                icon: Users,
+                onClick: () => setTab('referrals'),
               },
-            ].map((kpi) => {
-              const KpiIcon = kpi.icon;
+            ].map((stat) => {
+              const StatIcon = stat.icon;
               return (
-                <div
-                  key={kpi.label}
-                  className="dh-card rounded-2xl p-4 dark:bg-[#192943] dark:border-[#263752] flex items-start justify-between gap-2"
+                <button
+                  key={stat.label}
+                  type="button"
+                  onClick={stat.onClick}
+                  className="text-left rounded-2xl p-4 bg-white dark:bg-[#192943] border border-[#DCE4F2] dark:border-[#263752] hover:border-[#FF9800] transition-all flex items-start justify-between gap-2.5 shadow-xs cursor-pointer group"
                 >
                   <div className="min-w-0">
-                    <p className="text-[11px] font-semibold text-[#52627A] dark:text-[#AAB4C5] truncate">
-                      {kpi.label}
+                    <p className="text-[11px] font-bold text-[#64748B] dark:text-[#AAB4C5] truncate">
+                      {stat.label}
                     </p>
-                    <p className={`text-xl sm:text-2xl font-extrabold font-mono-num mt-1 ${kpi.color}`}>
-                      {kpi.val}
+                    <p className="text-xl sm:text-2xl font-extrabold font-mono-num text-[#06183D] dark:text-white mt-1 group-hover:text-[#FF9800] transition-colors">
+                      {stat.val}
                     </p>
-                    <p className="text-[10px] font-semibold text-[#52627A] dark:text-[#AAB4C5] mt-0.5 truncate">
-                      {kpi.sub}
+                    <p className="text-[10px] font-semibold text-[#64748B] dark:text-[#AAB4C5] mt-0.5 truncate">
+                      {stat.sub}
                     </p>
                   </div>
-                  <div className="w-8 h-8 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] flex items-center justify-center shrink-0">
-                    <KpiIcon className="w-4 h-4 text-[#FF9000]" />
+                  <div className="w-9 h-9 rounded-xl bg-[#FFF7EE] dark:bg-[#FF9800]/15 text-[#FF9800] flex items-center justify-center shrink-0">
+                    <StatIcon className="w-4 h-4" />
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
 
-          {/* 10 Clean Quick Account Menu Cards */}
-          <div className="dh-card rounded-3xl p-4 sm:p-5 space-y-3 dark:bg-[#192943] dark:border-[#263752]">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-extrabold text-[#06142F] dark:text-white">
-                {lang === 'bn' ? 'কুইক অ্যাকাউন্ট মেনু' : 'Quick Account Menu'}
-              </h3>
-              <span className="text-[11px] font-semibold text-[#52627A] dark:text-[#AAB4C5]">
-                {lang === 'bn' ? 'সহজ নেভিগেশন' : 'Account Shortcuts'}
-              </span>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
-              {(
-                [
+          {/* 4 Structured Profile Menu Sections (2-Column Desktop Grid, Clean Mobile Rows) */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {/* MY ACCOUNT */}
+            <div className="rounded-3xl bg-white dark:bg-[#192943] border border-[#DCE4F2] dark:border-[#263752] overflow-hidden shadow-xs">
+              <div className="px-4 sm:px-5 py-3 bg-[#F3F6FC] dark:bg-[#081A3B] border-b border-[#DCE4F2] dark:border-[#263752]">
+                <h2 className="text-[11px] font-extrabold uppercase tracking-wider text-[#64748B] dark:text-[#AAB4C5]">
+                  {lang === 'bn' ? 'আমার অ্যাকাউন্ট (MY ACCOUNT)' : 'MY ACCOUNT'}
+                </h2>
+              </div>
+              <div className="divide-y divide-[#DCE4F2] dark:divide-[#263752]">
+                {[
                   {
-                    id: 'my-orders',
-                    title: lang === 'bn' ? 'আমার অর্ডার' : 'My Orders',
-                    sub: lang === 'bn' ? `${orderStats.pending} চলমান` : `${orderStats.pending} active`,
-                    icon: Package,
-                    tone: 'text-[#FF9000] bg-[#FFF7EE] dark:bg-[#FF9000]/15',
-                    onClick: () => {
-                      setOrdersFilter('active');
-                      setTab('orders');
-                    },
-                  },
-                  {
-                    id: 'order-history',
-                    title: lang === 'bn' ? 'অর্ডার হিস্টোরি' : 'Order History',
-                    sub: lang === 'bn' ? `${orderStats.completed} সম্পন্ন` : `${orderStats.completed} completed`,
-                    icon: History,
-                    tone: 'text-[#16A34A] bg-emerald-50 dark:bg-emerald-950/40',
-                    onClick: () => {
-                      setOrdersFilter('history');
-                      setTab('orders');
-                    },
-                  },
-                  {
-                    id: 'add-money',
-                    title: lang === 'bn' ? 'অ্যাড মানি' : 'Add Money',
-                    sub: lang === 'bn' ? 'bKash / Nagad / Rocket' : 'Deposit balance',
-                    icon: PlusCircle,
-                    tone: 'text-[#FF9000] bg-[#FFF7EE] dark:bg-[#FF9000]/15',
-                    onClick: () => onNavigate('add-money'),
-                  },
-                  {
-                    id: 'wallet-tx',
-                    title: lang === 'bn' ? 'ওয়ালেট লেনদেন' : 'Wallet Transactions',
-                    sub: `${walletTxs.length} ${lang === 'bn' ? 'রেকর্ড' : 'records'}`,
-                    icon: Wallet,
-                    tone: 'text-[#FFAA24] bg-[#FFF7EE] dark:bg-[#0B1933]',
-                    onClick: () => onNavigate('wallet'),
-                  },
-                  {
-                    id: 'referrals',
-                    title: lang === 'bn' ? 'রেফারেল প্রোগ্রাম' : 'Referral Program',
-                    sub: `${referrals.length} ${lang === 'bn' ? 'বন্ধু' : 'friends'}`,
-                    icon: Users,
-                    tone: 'text-[#FF9000] bg-[#FFF7EE] dark:bg-[#FF9000]/15',
-                    onClick: () => setTab('referrals'),
-                  },
-                  {
-                    id: 'notif-center',
-                    title: lang === 'bn' ? 'নোটিফিকেশন সেন্টার' : 'Notification Center',
-                    sub:
-                      unreadCount > 0
-                        ? lang === 'bn'
-                          ? `${unreadCount} অপঠিত`
-                          : `${unreadCount} unread`
-                        : lang === 'bn'
-                          ? 'সব পঠিত'
-                          : 'All caught up',
-                    badge: unreadCount > 0 ? unreadCount : undefined,
-                    icon: BellRing,
-                    tone: 'text-[#FF9000] bg-[#FFF7EE] dark:bg-[#FF9000]/15',
-                    onClick: () => setTab('notifications'),
-                  },
-                  {
-                    id: 'account-settings',
-                    title: lang === 'bn' ? 'অ্যাকাউন্ট সেটিংস' : 'Account Settings',
-                    sub: lang === 'bn' ? 'নাম, ছবি ও তথ্য' : 'Profile & details',
-                    icon: Settings,
-                    tone: 'text-[#06142F] dark:text-white bg-[#F5F8FD] dark:bg-[#0B1933]',
+                    id: 'personal-info',
+                    label: lang === 'bn' ? 'ব্যক্তিগত তথ্য' : 'Personal Information',
+                    sub: [profile?.displayName || user.displayName, profile?.phone || user.phone || profile?.email || user.email]
+                      .filter(Boolean)
+                      .join(' · '),
+                    icon: UserIcon,
                     onClick: () => setTab('profile'),
                   },
                   {
-                    id: 'security-settings',
-                    title: lang === 'bn' ? 'সিকিউরিটি সেটিংস' : 'Security Settings',
-                    sub: lang === 'bn' ? 'পাসওয়ার্ড ও সেশন' : 'Password & sessions',
+                    id: 'edit-profile',
+                    label: lang === 'bn' ? 'প্রোফাইল এডিট' : 'Edit Profile',
+                    sub: lang === 'bn' ? 'নাম, মোবাইল ও প্রোফাইল ছবি আপডেট' : 'Update name, phone & avatar',
+                    icon: Edit3,
+                    onClick: () => setTab('profile'),
+                  },
+                  {
+                    id: 'change-password',
+                    label: lang === 'bn' ? 'পাসওয়ার্ড পরিবর্তন' : 'Change Password',
+                    sub: lang === 'bn' ? 'অ্যাকাউন্ট পাসওয়ার্ড আপডেট করুন' : 'Update your sign-in password',
+                    icon: KeyRound,
+                    onClick: () => {
+                      setTab('profile');
+                      setPwdFormOpen(true);
+                      setTimeout(() => {
+                        document
+                          .getElementById('customer-security-section')
+                          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }, 90);
+                    },
+                  },
+                  {
+                    id: 'login-security',
+                    label: lang === 'bn' ? 'লগইন ও নিরাপত্তা' : 'Login & Security',
+                    sub: lang === 'bn' ? 'রিকভারি কোড ও সব ডিভাইস সেশন' : 'Recovery codes & active sessions',
                     icon: Shield,
-                    tone: 'text-[#16A34A] bg-emerald-50 dark:bg-emerald-950/40',
                     onClick: () => {
                       setTab('profile');
                       setTimeout(() => {
                         document
                           .getElementById('customer-security-section')
                           ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                      }, 80);
+                      }, 90);
                     },
                   },
-                  {
-                    id: 'help-support',
-                    title: lang === 'bn' ? 'হেল্প ও সাপোর্ট' : 'Help & Support',
-                    sub: `${tickets.length} ${lang === 'bn' ? 'টিকেট' : 'tickets'}`,
-                    icon: HelpCircle,
-                    tone: 'text-[#FFAA24] bg-[#FFF7EE] dark:bg-[#0B1933]',
-                    onClick: () => setTab('support'),
-                  },
-                  {
-                    id: 'logout',
-                    title: lang === 'bn' ? 'লগআউট' : 'Logout',
-                    sub: lang === 'bn' ? 'সেশন থেকে বের হন' : 'Sign out safely',
-                    icon: LogOut,
-                    tone: 'text-[#DC2626] bg-red-50 dark:bg-red-950/40',
-                    onClick: () => {
-                      onLogout().catch(() => {});
-                    },
-                  },
-                ] as {
-                  id: string;
-                  title: string;
-                  sub: string;
-                  badge?: number;
-                  icon: typeof Package;
-                  tone: string;
-                  onClick: () => void;
-                }[]
-              ).map((item) => {
-                const ItemIcon = item.icon;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={item.onClick}
-                    className="relative text-left p-3 rounded-2xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] hover:border-[#FF9000] hover:shadow-xs transition-all flex items-center gap-2.5 group"
-                  >
-                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${item.tone}`}>
-                      <ItemIcon className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-extrabold text-[#06142F] dark:text-white truncate group-hover:text-[#FF9000] transition-colors">
-                        {item.title}
-                      </p>
-                      <p className="text-[10px] text-[#52627A] dark:text-[#AAB4C5] truncate">{item.sub}</p>
-                    </div>
-                    {item.badge ? (
-                      <span className="px-1.5 py-0.5 rounded-full bg-[#FF9000] text-white text-[10px] font-extrabold font-mono-num shrink-0">
-                        {item.badge}
-                      </span>
-                    ) : null}
-                  </button>
-                );
-              })}
+                ].map((row) => {
+                  const RowIcon = row.icon;
+                  return (
+                    <button
+                      key={row.id}
+                      type="button"
+                      onClick={row.onClick}
+                      className="w-full px-4 sm:px-5 py-3.5 min-h-[54px] flex items-center justify-between gap-3 hover:bg-[#F3F6FC] dark:hover:bg-[#0B1933]/70 transition-colors text-left cursor-pointer group"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-xl bg-[#FFF7EE] dark:bg-[#FF9800]/15 text-[#FF9800] flex items-center justify-center shrink-0">
+                          <RowIcon className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs sm:text-sm font-bold text-[#06183D] dark:text-white group-hover:text-[#FF9800] transition-colors truncate">
+                            {row.label}
+                          </p>
+                          <p className="text-[11px] text-[#64748B] dark:text-[#AAB4C5] truncate">{row.sub}</p>
+                        </div>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-[#64748B] dark:text-[#AAB4C5] shrink-0 group-hover:text-[#FF9800]" />
+                    </button>
+                  );
+                })}
+              </div>
             </div>
+
+            {/* MY ACTIVITY */}
+            <div className="rounded-3xl bg-white dark:bg-[#192943] border border-[#DCE4F2] dark:border-[#263752] overflow-hidden shadow-xs">
+              <div className="px-4 sm:px-5 py-3 bg-[#F3F6FC] dark:bg-[#081A3B] border-b border-[#DCE4F2] dark:border-[#263752]">
+                <h2 className="text-[11px] font-extrabold uppercase tracking-wider text-[#64748B] dark:text-[#AAB4C5]">
+                  {lang === 'bn' ? 'আমার কার্যক্রম (MY ACTIVITY)' : 'MY ACTIVITY'}
+                </h2>
+              </div>
+              <div className="divide-y divide-[#DCE4F2] dark:divide-[#263752]">
+                {[
+                  {
+                    id: 'orders',
+                    label: lang === 'bn' ? 'আমার অর্ডারসমূহ' : 'My Orders',
+                    sub: `${orderStats.completed} ${lang === 'bn' ? 'সম্পন্ন' : 'completed'} · ${orderStats.pending} ${lang === 'bn' ? 'চলমান' : 'active'}`,
+                    badge: orderStats.pending > 0 ? String(orderStats.pending) : undefined,
+                    icon: Package,
+                    onClick: () => {
+                      setOrdersFilter('all');
+                      setTab('orders');
+                    },
+                  },
+                  {
+                    id: 'transactions',
+                    label: lang === 'bn' ? 'আমার লেনদেন' : 'My Transactions',
+                    sub: `${payments.length + walletTxs.length} ${lang === 'bn' ? 'টি রেকর্ড' : 'transactions recorded'}`,
+                    icon: CreditCard,
+                    onClick: () => setTab('payments'),
+                  },
+                  {
+                    id: 'wallet',
+                    label: lang === 'bn' ? 'আমার ওয়ালেট' : 'My Wallet',
+                    sub: `${lang === 'bn' ? 'ব্যালেন্স:' : 'Balance:'} ৳${(wallet?.availableBalanceBdt || 0).toFixed(2)}`,
+                    icon: Wallet,
+                    onClick: () => onNavigate('wallet'),
+                  },
+                  {
+                    id: 'referrals',
+                    label: lang === 'bn' ? 'আমার রেফারেল' : 'My Referrals',
+                    sub: `${referrals.length} ${lang === 'bn' ? 'জন বন্ধু' : 'friends'} · ৳${earningStats.referralEarned.toFixed(0)}`,
+                    icon: Users,
+                    onClick: () => setTab('referrals'),
+                  },
+                  {
+                    id: 'reward-history',
+                    label: lang === 'bn' ? 'রিওয়ার্ড ও কয়েন হিস্টোরি' : 'Reward History',
+                    sub: `${(wallet?.coinsAvailable || 0).toLocaleString()} ${lang === 'bn' ? 'কয়েন উপলব্ধ' : 'coins available'}`,
+                    icon: Star,
+                    onClick: () => setTab('rewards'),
+                  },
+                  {
+                    id: 'my-codes',
+                    label: lang === 'bn' ? 'আমার কোড ও কুপন' : 'My Codes',
+                    sub: `${orders.filter((o) => Boolean(o.adminNote?.trim())).length} ${lang === 'bn' ? 'ডেলিভার্ড কোড' : 'codes'} · ${coupons.length} ${lang === 'bn' ? 'কুপন' : 'coupons'}`,
+                    icon: Ticket,
+                    onClick: () => setTab('coupons'),
+                  },
+                ].map((row) => {
+                  const RowIcon = row.icon;
+                  return (
+                    <button
+                      key={row.id}
+                      type="button"
+                      onClick={row.onClick}
+                      className="w-full px-4 sm:px-5 py-3 min-h-[50px] flex items-center justify-between gap-3 hover:bg-[#F3F6FC] dark:hover:bg-[#0B1933]/70 transition-colors text-left cursor-pointer group"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-xl bg-[#FFF7EE] dark:bg-[#FF9800]/15 text-[#FF9800] flex items-center justify-center shrink-0">
+                          <RowIcon className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs sm:text-sm font-bold text-[#06183D] dark:text-white group-hover:text-[#FF9800] transition-colors truncate">
+                            {row.label}
+                          </p>
+                          <p className="text-[11px] text-[#64748B] dark:text-[#AAB4C5] truncate">{row.sub}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {row.badge && (
+                          <span className="px-2 py-0.5 rounded-full bg-[#FF9800] text-white text-[10px] font-extrabold font-mono-num">
+                            {row.badge}
+                          </span>
+                        )}
+                        <ChevronRight className="w-4 h-4 text-[#64748B] dark:text-[#AAB4C5] group-hover:text-[#FF9800]" />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* SETTINGS */}
+            <div className="rounded-3xl bg-white dark:bg-[#192943] border border-[#DCE4F2] dark:border-[#263752] overflow-hidden shadow-xs">
+              <div className="px-4 sm:px-5 py-3 bg-[#F3F6FC] dark:bg-[#081A3B] border-b border-[#DCE4F2] dark:border-[#263752]">
+                <h2 className="text-[11px] font-extrabold uppercase tracking-wider text-[#64748B] dark:text-[#AAB4C5]">
+                  {lang === 'bn' ? 'সেটিংস (SETTINGS)' : 'SETTINGS'}
+                </h2>
+              </div>
+              <div className="divide-y divide-[#DCE4F2] dark:divide-[#263752]">
+                {/* Language Settings */}
+                <div className="px-4 sm:px-5 py-3.5 min-h-[54px] flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-[#FFF7EE] dark:bg-[#FF9800]/15 text-[#FF9800] flex items-center justify-center shrink-0">
+                      <Globe className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs sm:text-sm font-bold text-[#06183D] dark:text-white truncate">
+                        {lang === 'bn' ? 'ভাষা সেটিংস' : 'Language Settings'}
+                      </p>
+                      <p className="text-[11px] text-[#64748B] dark:text-[#AAB4C5] truncate">
+                        {lang === 'bn' ? 'বাংলা বা ইংরেজি নির্বাচন করুন' : 'Switch between English & Bangla'}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="inline-flex rounded-xl bg-[#F3F6FC] dark:bg-[#0B1933] border border-[#DCE4F2] dark:border-[#263752] p-0.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setLang('en')}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-colors cursor-pointer ${
+                        lang === 'en' ? 'bg-[#FF9800] text-white' : 'text-[#64748B] dark:text-[#AAB4C5]'
+                      }`}
+                    >
+                      EN
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLang('bn')}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-colors cursor-pointer ${
+                        lang === 'bn' ? 'bg-[#FF9800] text-white' : 'text-[#64748B] dark:text-[#AAB4C5]'
+                      }`}
+                    >
+                      বাংলা
+                    </button>
+                  </div>
+                </div>
+
+                {/* Dark / Light Mode */}
+                <div className="px-4 sm:px-5 py-3.5 min-h-[54px] flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-[#FFF7EE] dark:bg-[#FF9800]/15 text-[#FF9800] flex items-center justify-center shrink-0">
+                      {theme === 'dark' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs sm:text-sm font-bold text-[#06183D] dark:text-white truncate">
+                        {lang === 'bn' ? 'ডার্ক / লাইট মোড' : 'Dark / Light Mode'}
+                      </p>
+                      <p className="text-[11px] text-[#64748B] dark:text-[#AAB4C5] truncate">
+                        {theme === 'dark'
+                          ? lang === 'bn'
+                            ? 'বর্তমান: ডার্ক নেভি থিম'
+                            : 'Active: Dark Navy Theme'
+                          : lang === 'bn'
+                            ? 'বর্তমান: লাইট ক্লিন থিম'
+                            : 'Active: Clean Light Theme'}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={theme === 'dark'}
+                    onClick={() => onToggleTheme?.()}
+                    className={`relative w-12 h-6 rounded-full transition-colors shrink-0 cursor-pointer ${
+                      theme === 'dark' ? 'bg-[#FF9800]' : 'bg-[#CBD5E1]'
+                    }`}
+                  >
+                    <span
+                      className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${
+                        theme === 'dark' ? 'translate-x-6' : 'translate-x-0'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* Country & Currency */}
+                <button
+                  type="button"
+                  onClick={() => setCountryModalOpen(true)}
+                  className="w-full px-4 sm:px-5 py-3.5 min-h-[54px] flex items-center justify-between gap-3 hover:bg-[#F3F6FC] dark:hover:bg-[#0B1933]/70 transition-colors text-left cursor-pointer group"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-[#FFF7EE] dark:bg-[#FF9800]/15 text-[#FF9800] flex items-center justify-center shrink-0 text-base">
+                      {countryInfo.flag}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs sm:text-sm font-bold text-[#06183D] dark:text-white group-hover:text-[#FF9800] truncate">
+                        {lang === 'bn' ? 'দেশ ও কারেন্সি' : 'Country & Currency'}
+                      </p>
+                      <p className="text-[11px] text-[#64748B] dark:text-[#AAB4C5] truncate">
+                        {lang === 'bn' ? countryInfo.nameBn : countryInfo.nameEn} · {currencyInfo.code} ({currencyInfo.symbol})
+                      </p>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-[#64748B] dark:text-[#AAB4C5] shrink-0 group-hover:text-[#FF9800]" />
+                </button>
+
+                {/* Notification Settings */}
+                <button
+                  type="button"
+                  onClick={() => setTab('notifications')}
+                  className="w-full px-4 sm:px-5 py-3.5 min-h-[54px] flex items-center justify-between gap-3 hover:bg-[#F3F6FC] dark:hover:bg-[#0B1933]/70 transition-colors text-left cursor-pointer group"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-[#FFF7EE] dark:bg-[#FF9800]/15 text-[#FF9800] flex items-center justify-center shrink-0">
+                      <BellRing className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs sm:text-sm font-bold text-[#06183D] dark:text-white group-hover:text-[#FF9800] truncate">
+                        {lang === 'bn' ? 'নোটিফিকেশন সেটিংস' : 'Notification Settings'}
+                      </p>
+                      <p className="text-[11px] text-[#64748B] dark:text-[#AAB4C5] truncate">
+                        {unreadCount > 0
+                          ? lang === 'bn'
+                            ? `${unreadCount}টি অপঠিত বার্তা ও পুশ অ্যালার্ট`
+                            : `${unreadCount} unread alerts & push preferences`
+                          : lang === 'bn'
+                            ? 'পুশ অ্যালার্ট ও অফার পছন্দ'
+                            : 'Manage push & order alert channels'}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {unreadCount > 0 && (
+                      <span className="px-2 py-0.5 rounded-full bg-[#FF9800] text-white text-[10px] font-extrabold font-mono-num">
+                        {unreadCount}
+                      </span>
+                    )}
+                    <ChevronRight className="w-4 h-4 text-[#64748B] dark:text-[#AAB4C5] group-hover:text-[#FF9800]" />
+                  </div>
+                </button>
+
+                {/* Privacy Settings */}
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => setPrivacyOpen((v) => !v)}
+                    className="w-full px-4 sm:px-5 py-3.5 min-h-[54px] flex items-center justify-between gap-3 hover:bg-[#F3F6FC] dark:hover:bg-[#0B1933]/70 transition-colors text-left cursor-pointer group"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-9 h-9 rounded-xl bg-[#FFF7EE] dark:bg-[#FF9800]/15 text-[#FF9800] flex items-center justify-center shrink-0">
+                        <Lock className="w-4 h-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs sm:text-sm font-bold text-[#06183D] dark:text-white group-hover:text-[#FF9800] truncate">
+                          {lang === 'bn' ? 'প্রাইভেসি সেটিংস' : 'Privacy Settings'}
+                        </p>
+                        <p className="text-[11px] text-[#64748B] dark:text-[#AAB4C5] truncate">
+                          {lang === 'bn' ? 'অ্যানালিটিক্স প্রাইভেসি, সেশন ও ডেটা' : 'Telemetry control, sessions & data'}
+                        </p>
+                      </div>
+                    </div>
+                    <ChevronDown
+                      className={`w-4 h-4 text-[#64748B] dark:text-[#AAB4C5] shrink-0 transition-transform ${
+                        privacyOpen ? 'rotate-180 text-[#FF9800]' : ''
+                      }`}
+                    />
+                  </button>
+                  {privacyOpen && (
+                    <div className="px-4 sm:px-5 pb-4 pt-2 bg-[#F3F6FC] dark:bg-[#0B1933]/60 border-t border-[#DCE4F2] dark:border-[#263752] space-y-2.5 text-xs">
+                      <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-white dark:bg-[#192943] border border-[#DCE4F2] dark:border-[#263752]">
+                        <div>
+                          <p className="font-bold text-[#06183D] dark:text-white">
+                            {lang === 'bn' ? 'অ্যানালিটিক্স ট্র্যাকিং বন্ধ রাখুন' : 'Opt Out of Optional Analytics'}
+                          </p>
+                          <p className="text-[11px] text-[#64748B] dark:text-[#AAB4C5]">
+                            {lang === 'bn'
+                              ? 'চালু করলে ব্যক্তিগত ব্রাউজিং ইভেন্ট সংরক্ষণ করা হবে না'
+                              : 'Disables optional storefront usage analytics'}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={analyticsOptOut}
+                          onClick={() => onToggleAnalyticsOptOut?.()}
+                          className={`relative w-11 h-6 rounded-full transition-colors shrink-0 cursor-pointer ${
+                            analyticsOptOut ? 'bg-[#FF9800]' : 'bg-[#CBD5E1] dark:bg-[#263752]'
+                          }`}
+                        >
+                          <span
+                            className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${
+                              analyticsOptOut ? 'translate-x-5' : 'translate-x-0'
+                            }`}
+                          />
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTab('profile');
+                          setTimeout(() => {
+                            document
+                              .getElementById('customer-security-section')
+                              ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                          }, 90);
+                        }}
+                        className="text-[11px] font-bold text-[#FF9800] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <span>
+                          {lang === 'bn'
+                            ? 'সেশন পরিচালনা ও অ্যাকাউন্ট ডিলিট অপশন দেখুন'
+                            : 'Open Session Control & Account Deletion'}
+                        </span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* HELP & SUPPORT */}
+            <div className="rounded-3xl bg-white dark:bg-[#192943] border border-[#DCE4F2] dark:border-[#263752] overflow-hidden shadow-xs">
+              <div className="px-4 sm:px-5 py-3 bg-[#F3F6FC] dark:bg-[#081A3B] border-b border-[#DCE4F2] dark:border-[#263752]">
+                <h2 className="text-[11px] font-extrabold uppercase tracking-wider text-[#64748B] dark:text-[#AAB4C5]">
+                  {lang === 'bn' ? 'হেল্প ও সাপোর্ট (HELP & SUPPORT)' : 'HELP & SUPPORT'}
+                </h2>
+              </div>
+              <div className="divide-y divide-[#DCE4F2] dark:divide-[#263752]">
+                <button
+                  type="button"
+                  onClick={() => setTab('support')}
+                  className="w-full px-4 sm:px-5 py-3.5 min-h-[54px] flex items-center justify-between gap-3 hover:bg-[#F3F6FC] dark:hover:bg-[#0B1933]/70 transition-colors text-left cursor-pointer group"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-[#FFF7EE] dark:bg-[#FF9800]/15 text-[#FF9800] flex items-center justify-center shrink-0">
+                      <HelpCircle className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs sm:text-sm font-bold text-[#06183D] dark:text-white group-hover:text-[#FF9800] truncate">
+                        {lang === 'bn' ? 'হেল্প সেন্টার' : 'Help Center'}
+                      </p>
+                      <p className="text-[11px] text-[#64748B] dark:text-[#AAB4C5] truncate">
+                        {tickets.length} {lang === 'bn' ? 'টি সাপোর্ট টিকেট' : 'support tickets'}
+                      </p>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-[#64748B] dark:text-[#AAB4C5] shrink-0 group-hover:text-[#FF9800]" />
+                </button>
+
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => setFaqOpen((v) => !v)}
+                    className="w-full px-4 sm:px-5 py-3.5 min-h-[54px] flex items-center justify-between gap-3 hover:bg-[#F3F6FC] dark:hover:bg-[#0B1933]/70 transition-colors text-left cursor-pointer group"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-9 h-9 rounded-xl bg-[#FFF7EE] dark:bg-[#FF9800]/15 text-[#FF9800] flex items-center justify-center shrink-0">
+                        <FileText className="w-4 h-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs sm:text-sm font-bold text-[#06183D] dark:text-white group-hover:text-[#FF9800] truncate">
+                          {lang === 'bn' ? 'সচরাচর জিজ্ঞাসিত প্রশ্ন (FAQ)' : 'FAQ'}
+                        </p>
+                        <p className="text-[11px] text-[#64748B] dark:text-[#AAB4C5] truncate">
+                          {lang === 'bn' ? 'অর্ডার, পেমেন্ট ও রিফান্ড উত্তর' : 'Quick answers about orders & wallet'}
+                        </p>
+                      </div>
+                    </div>
+                    <ChevronDown
+                      className={`w-4 h-4 text-[#64748B] dark:text-[#AAB4C5] shrink-0 transition-transform ${
+                        faqOpen ? 'rotate-180 text-[#FF9800]' : ''
+                      }`}
+                    />
+                  </button>
+                  {faqOpen && (
+                    <div className="px-4 sm:px-5 pb-4 pt-2 bg-[#F3F6FC] dark:bg-[#0B1933]/60 border-t border-[#DCE4F2] dark:border-[#263752] space-y-2 text-xs">
+                      {[
+                        {
+                          q: lang === 'bn' ? 'অর্ডার ডেলিভারি হতে কতক্ষণ সময় লাগে?' : 'How fast are digital orders delivered?',
+                          a: lang === 'bn'
+                            ? 'পেমেন্ট যাচাইয়ের পর গেমিং টপ-আপ সাধারণত ১-৫ মিনিটে এবং সাবস্ক্রিপশন ৫-২০ মিনিটে ডেলিভারি হয়।'
+                            : 'Gaming top-ups are fulfilled within 1-5 minutes after payment approval, and subscriptions within 5-20 minutes.',
+                        },
+                        {
+                          q: lang === 'bn' ? 'ওয়ালেট থেকে টাকা কীভাবে ব্যবহার করবো?' : 'How do I use my Wallet Balance?',
+                          a: lang === 'bn'
+                            ? 'চেকআউটে পেমেন্ট মেথড হিসেবে Wallet নির্বাচন করলে সাথে সাথে পেমেন্ট সম্পন্ন হয়ে যাবে।'
+                            : 'Select Wallet Balance at checkout for instant one-tap payment without sending manual TxIDs.',
+                        },
+                        {
+                          q: lang === 'bn' ? 'ডেলিভার্ড রিডিম কোড কোথায় দেখবো?' : 'Where can I find my delivered codes?',
+                          a: lang === 'bn'
+                            ? 'আপনার ডেলিভারি হওয়া সকল কোড "My Codes" অথবা অর্ডারের Details-এ সংরক্ষিত থাকে।'
+                            : 'All delivered codes and credentials appear in My Codes as well as inside your Order Details modal.',
+                        },
+                      ].map((faq, idx) => (
+                        <div
+                          key={faq.q}
+                          className="rounded-xl bg-white dark:bg-[#192943] border border-[#DCE4F2] dark:border-[#263752] overflow-hidden"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setExpandedFaqIdx(expandedFaqIdx === idx ? null : idx)}
+                            className="w-full px-3 py-2.5 flex items-center justify-between gap-2 text-left font-bold text-[#06183D] dark:text-white cursor-pointer"
+                          >
+                            <span>{faq.q}</span>
+                            <ChevronDown
+                              className={`w-3.5 h-3.5 text-[#FF9800] shrink-0 transition-transform ${
+                                expandedFaqIdx === idx ? 'rotate-180' : ''
+                              }`}
+                            />
+                          </button>
+                          {expandedFaqIdx === idx && (
+                            <p className="px-3 pb-2.5 text-[11px] text-[#64748B] dark:text-[#AAB4C5]">
+                              {faq.a}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <a
+                  href={settings.whatsappLink || 'https://wa.me/8801352838945'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full px-4 sm:px-5 py-3.5 min-h-[54px] flex items-center justify-between gap-3 hover:bg-[#F3F6FC] dark:hover:bg-[#0B1933]/70 transition-colors group"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                      <MessageCircle className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs sm:text-sm font-bold text-[#06183D] dark:text-white group-hover:text-[#FF9800] truncate">
+                        {lang === 'bn' ? 'হোয়াটসঅ্যাপ সাপোর্ট' : 'WhatsApp Support'}
+                      </p>
+                      <p className="text-[11px] text-[#64748B] dark:text-[#AAB4C5] truncate">
+                        {lang === 'bn' ? 'তাৎক্ষণিক চ্যাট সাপোর্ট' : 'Chat directly on WhatsApp'}
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowUpRight className="w-4 h-4 text-[#64748B] dark:text-[#AAB4C5] shrink-0 group-hover:text-[#FF9800]" />
+                </a>
+
+                <a
+                  href={settings.telegramLink || 'https://t.me/+ei_nW2j9KPE4Yjk1'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full px-4 sm:px-5 py-3.5 min-h-[54px] flex items-center justify-between gap-3 hover:bg-[#F3F6FC] dark:hover:bg-[#0B1933]/70 transition-colors group"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                      <Send className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs sm:text-sm font-bold text-[#06183D] dark:text-white group-hover:text-[#FF9800] truncate">
+                        {lang === 'bn' ? 'টেলিগ্রাম সাপোর্ট' : 'Telegram Support'}
+                      </p>
+                      <p className="text-[11px] text-[#64748B] dark:text-[#AAB4C5] truncate">
+                        {lang === 'bn' ? 'অফিশিয়াল চ্যানেল ও আপডেট' : 'Official Telegram community & help'}
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowUpRight className="w-4 h-4 text-[#64748B] dark:text-[#AAB4C5] shrink-0 group-hover:text-[#FF9800]" />
+                </a>
+
+                <button
+                  type="button"
+                  onClick={() => setTab('support')}
+                  className="w-full px-4 sm:px-5 py-3.5 min-h-[54px] flex items-center justify-between gap-3 hover:bg-[#F3F6FC] dark:hover:bg-[#0B1933]/70 transition-colors text-left cursor-pointer group"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-[#FFF7EE] dark:bg-[#FF9800]/15 text-[#FF9800] flex items-center justify-center shrink-0">
+                      <MessageSquare className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs sm:text-sm font-bold text-[#06183D] dark:text-white group-hover:text-[#FF9800] truncate">
+                        {lang === 'bn' ? 'অ্যাডমিনের সাথে যোগাযোগ' : 'Contact Admin'}
+                      </p>
+                      <p className="text-[11px] text-[#64748B] dark:text-[#AAB4C5] truncate">
+                        {lang === 'bn' ? 'সাপোর্ট টিকেট খুলুন' : 'Open a direct support ticket'}
+                      </p>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-[#64748B] dark:text-[#AAB4C5] shrink-0 group-hover:text-[#FF9800]" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* ACCOUNT ACTIONS */}
+          <div className="rounded-3xl bg-white dark:bg-[#192943] border border-[#DCE4F2] dark:border-[#263752] p-4 shadow-xs">
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#64748B] dark:text-[#AAB4C5] mb-3 px-1">
+              {lang === 'bn' ? 'অ্যাকাউন্ট অ্যাকশন (ACCOUNT ACTIONS)' : 'ACCOUNT ACTIONS'}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                onLogout().catch(() => {});
+              }}
+              className="w-full min-h-[48px] px-4 py-3 rounded-2xl bg-red-50 dark:bg-red-950/35 border border-red-200 dark:border-red-900/60 text-[#DC2626] dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-950/60 text-sm font-extrabold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>{lang === 'bn' ? 'লগআউট করুন' : 'Logout'}</span>
+            </button>
           </div>
 
           {/* Quick Referral Invite & Wallet Actions Bar */}
@@ -2424,26 +2815,92 @@ export function CustomerDashboard({
       )}
 
       {tab === 'coupons' && (
-        <div className="dh-card rounded-3xl p-5 space-y-3">
-          <h2 className="text-lg font-bold text-[#06142F] dark:text-white">{t(lang, 'specialOffers')}</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {coupons.map((c) => (
-              <div key={c.id} className="p-4 rounded-2xl bg-[#FFF7EE] dark:bg-[#FF9000]/15 border border-[#FF9000]/30 flex justify-between items-center">
-                <div>
-                  <span className="px-2.5 py-1 rounded-lg bg-[#06142F] dark:bg-[#0B1933] border border-[#263752] text-white font-mono-num text-xs font-bold">
-                    {c.code}
-                  </span>
-                  <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] mt-1.5">
-                    {lang === 'bn' ? `ন্যূনতম অর্ডার ৳${c.minOrderBdt}` : `Min order ৳${c.minOrderBdt}`}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="text-lg font-extrabold font-mono-num text-[#FF9000]">
-                    {c.discountType === 'percent' ? `${c.discountValue}% OFF` : `৳${c.discountValue} OFF`}
-                  </p>
-                </div>
+        <div className="space-y-5">
+          {/* Delivered Voucher & Redemption Codes from Completed Orders */}
+          <div className="dh-card rounded-3xl p-5 space-y-3 dark:bg-[#192943] dark:border-[#263752]">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-base sm:text-lg font-extrabold text-[#06183D] dark:text-white flex items-center gap-2">
+                <Ticket className="w-5 h-5 text-[#FF9800]" />
+                <span>{lang === 'bn' ? 'আমার ডেলিভার্ড কোডসমূহ' : 'My Delivered Codes & Credentials'}</span>
+              </h2>
+            </div>
+            {orders.filter((o) => Boolean(o.adminNote?.trim())).length === 0 ? (
+              <p className="text-xs text-[#64748B] dark:text-[#AAB4C5] py-3">
+                {lang === 'bn'
+                  ? 'এখনো কোনো রিডিম কোড বা ডিজিটাল ডেলিভারি নোট পাওয়া যায়নি।'
+                  : 'Delivered gift card codes and digital credentials will appear here once your orders are fulfilled.'}
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {orders
+                  .filter((o) => Boolean(o.adminNote?.trim()))
+                  .map((ord) => (
+                    <div
+                      key={ord.id}
+                      className="p-4 rounded-2xl bg-[#F3F6FC] dark:bg-[#0B1933] border border-[#DCE4F2] dark:border-[#263752] space-y-2"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs font-extrabold text-[#06183D] dark:text-white truncate">
+                          {lang === 'bn' ? ord.productTitleBn || ord.productTitleEn : ord.productTitleEn}
+                        </p>
+                        <span className="text-[10px] font-mono-num text-[#64748B] dark:text-[#AAB4C5]">
+                          #{ord.orderNumber}
+                        </span>
+                      </div>
+                      <div className="p-2.5 rounded-xl bg-white dark:bg-[#192943] border border-[#DCE4F2] dark:border-[#263752] flex items-center justify-between gap-2">
+                        <code className="text-xs font-mono-num font-bold text-[#FF9800] break-all">
+                          {ord.adminNote}
+                        </code>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard.writeText(ord.adminNote || '').catch(() => {});
+                            setFeedback(lang === 'bn' ? 'কোড কপি হয়েছে।' : 'Delivered code copied.');
+                          }}
+                          className="p-1.5 rounded-lg bg-[#FFF7EE] dark:bg-[#FF9800]/15 text-[#FF9800] shrink-0 cursor-pointer"
+                          title={lang === 'bn' ? 'কপি' : 'Copy code'}
+                        >
+                          <Copy className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
               </div>
-            ))}
+            )}
+          </div>
+
+          <div className="dh-card rounded-3xl p-5 space-y-3 dark:bg-[#192943] dark:border-[#263752]">
+            <h2 className="text-base sm:text-lg font-extrabold text-[#06183D] dark:text-white flex items-center gap-2">
+              <Tag className="w-4 h-4 text-[#FF9800]" />
+              <span>{t(lang, 'specialOffers')}</span>
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {coupons.map((c) => (
+                <div key={c.id} className="p-4 rounded-2xl bg-[#FFF7EE] dark:bg-[#FF9000]/15 border border-[#FF9000]/30 flex justify-between items-center gap-3">
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(c.code).catch(() => {});
+                        setFeedback(lang === 'bn' ? `কুপন ${c.code} কপি হয়েছে।` : `Coupon ${c.code} copied.`);
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-[#06142F] dark:bg-[#0B1933] border border-[#263752] text-white font-mono-num text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <span>{c.code}</span>
+                      <Copy className="w-3 h-3 text-[#FF9800]" />
+                    </button>
+                    <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] mt-1.5">
+                      {lang === 'bn' ? `ন্যূনতম অর্ডার ৳${c.minOrderBdt}` : `Min order ৳${c.minOrderBdt}`}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-lg font-extrabold font-mono-num text-[#FF9000]">
+                      {c.discountType === 'percent' ? `${c.discountValue}% OFF` : `৳${c.discountValue} OFF`}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       )}
@@ -3592,6 +4049,11 @@ export function CustomerDashboard({
           </form>
         </div>
       )}
+      <CountrySelectorModal
+        open={countryModalOpen}
+        onClose={() => setCountryModalOpen(false)}
+        lang={lang}
+      />
     </div>
   );
 }
