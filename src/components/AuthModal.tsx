@@ -824,6 +824,20 @@ export function AuthModal({
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   )}
+                  {errorCode === 'auth/password-not-set' && mode === 'login' && (
+                    <button
+                      type="button"
+                      onClick={() => switchMode('reset')}
+                      className="px-3.5 py-1.5 rounded-xl dh-accent-gradient text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <span>
+                        {lang === 'bn'
+                          ? 'রিকভারি কোড দিয়ে পাসওয়ার্ড সেট করুন'
+                          : 'Set Password via Recovery Code'}
+                      </span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
               )}
 

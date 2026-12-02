@@ -1545,9 +1545,13 @@ export function createPhoneAuthAndAppRouter(): express.Router {
 
       // Enforce strict uniqueness for mobile number and email address without merging existing accounts
       if (phoneE164) {
+        const phoneCandidates = phoneE164.startsWith('+880')
+          ? [phoneE164, phoneE164.slice(1), phoneE164.slice(3)]
+          : [phoneE164];
+        const placeholders = phoneCandidates.map(() => '?').join(', ');
         const existingPhone = await db.first<{ uid: string }>(
-          'SELECT uid FROM users WHERE phone_e164 = ? LIMIT 1',
-          [phoneE164]
+          `SELECT uid FROM users WHERE phone_e164 IN (${placeholders}) LIMIT 1`,
+          phoneCandidates
         );
         if (existingPhone) {
           res.status(409).json({
@@ -1599,7 +1603,7 @@ export function createPhoneAuthAndAppRouter(): express.Router {
       let suspiciousReason = '';
       if (siteSettings.referralEnabled && incomingRef && incomingRef !== myReferralCode) {
         const refOwner = await db.first<{ uid: string; referral_code: string; last_login_ip?: string }>(
-          'SELECT uid, referral_code, last_login_ip FROM users WHERE referral_code = ? LIMIT 1',
+          'SELECT uid, referral_code, last_login_ip FROM users WHERE UPPER(TRIM(referral_code)) = ? LIMIT 1',
           [incomingRef]
         );
         if (refOwner && refOwner.uid !== uid) {
@@ -1897,17 +1901,14 @@ export function createPhoneAuthAndAppRouter(): express.Router {
           );
         }
       } else if (phoneE164) {
+        const phoneCandidates = phoneE164.startsWith('+880')
+          ? [phoneE164, phoneE164.slice(3), phoneE164.slice(1)]
+          : [phoneE164];
+        const placeholders = phoneCandidates.map(() => '?').join(', ');
         userRow = await db.first<UserRow>(
-          'SELECT * FROM users WHERE phone_e164 = ? LIMIT 1',
-          [phoneE164]
+          `SELECT * FROM users WHERE phone_e164 IN (${placeholders}) LIMIT 1`,
+          phoneCandidates
         );
-        if (!userRow && phoneE164.startsWith('+880')) {
-          const localBd = phoneE164.slice(3); // 01XXXXXXXXX
-          userRow = await db.first<UserRow>(
-            'SELECT * FROM users WHERE phone_e164 = ? LIMIT 1',
-            [localBd]
-          );
-        }
       }
 
       const invalidCredMsg =
@@ -2019,6 +2020,16 @@ export function createPhoneAuthAndAppRouter(): express.Router {
               userRow.password_hash = upgradedHash;
             }
           }
+        }
+
+        if (!passwordValid && !hasPbkdf2Hash) {
+          res.status(403).json({
+            ok: false,
+            code: 'auth/password-not-set',
+            error:
+              'এই অ্যাকাউন্টটি আগে Google বা অন্য মাধ্যমে পাসওয়ার্ড ছাড়াই তৈরি হয়েছিল। লগইন করতে আপনার ব্যাকআপ রিকভারি কোড দিয়ে নতুন পাসওয়ার্ড সেট করুন অথবা অ্যাডমিনের সহায়তা নিন।',
+          });
+          return;
         }
 
         if (!passwordValid) {
@@ -2615,6 +2626,14 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         return;
       }
 
+      const phoneLookupCandidates =
+        phoneE164 && phoneE164.startsWith('+880')
+          ? [phoneE164, phoneE164.slice(3), phoneE164.slice(1)]
+          : phoneE164
+            ? [phoneE164]
+            : [];
+      const phoneLookupPlaceholders = phoneLookupCandidates.map(() => '?').join(', ');
+
       const userRow =
         authMethod === 'email' && emailNormalized
           ? (await db.first<UserRow>('SELECT * FROM users WHERE email_normalized = ? LIMIT 1', [
@@ -2623,7 +2642,10 @@ export function createPhoneAuthAndAppRouter(): express.Router {
             (await db.first<UserRow>('SELECT * FROM users WHERE LOWER(TRIM(email)) = ? LIMIT 1', [
               emailNormalized,
             ]))
-          : await db.first<UserRow>('SELECT * FROM users WHERE phone_e164 = ? LIMIT 1', [phoneE164]);
+          : await db.first<UserRow>(
+              `SELECT * FROM users WHERE phone_e164 IN (${phoneLookupPlaceholders}) LIMIT 1`,
+              phoneLookupCandidates
+            );
 
       const invalidCodeMsg =
         authMethod === 'email'
@@ -4010,7 +4032,7 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         return;
       }
       const owner = await db.first<{ uid: string; referral_code: string; last_login_ip?: string }>(
-        'SELECT uid, referral_code, last_login_ip FROM users WHERE referral_code = ? LIMIT 1',
+        'SELECT uid, referral_code, last_login_ip FROM users WHERE UPPER(TRIM(referral_code)) = ? LIMIT 1',
         [code]
       );
       if (!owner || owner.uid === user.uid) {

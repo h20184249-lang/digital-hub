@@ -38,7 +38,13 @@ let schemaInitializedFor: WeakSet<AppDatabase> = new WeakSet();
 let legacyNotNullPhoneDbs: WeakSet<AppDatabase> = new WeakSet();
 
 export function extractPublicPhone(raw: unknown): string {
-  return typeof raw === 'string' && raw.startsWith('+') ? raw : '';
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.startsWith('email:')) return '';
+  if (trimmed.startsWith('+')) return trimmed;
+  if (/^8801[3-9]\d{8}$/.test(trimmed)) return `+${trimmed}`;
+  if (/^01[3-9]\d{8}$/.test(trimmed)) return `+88${trimmed}`;
+  return '';
 }
 
 export function getEmptyPhoneStorageValue(db: AppDatabase, uid: string): string | null {
@@ -198,7 +204,6 @@ const SCHEMA_STATEMENTS: string[] = [
     FOREIGN KEY (user_id) REFERENCES users(uid) ON DELETE CASCADE
   )`,
   `CREATE UNIQUE INDEX IF NOT EXISTS idx_sessions_token_hash ON sessions(token_hash)`,
-  `CREATE INDEX IF NOT EXISTS idx_sessions_prev_token_hash ON sessions(prev_token_hash)`,
   `CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id)`,
   `CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at)`,
   `CREATE TABLE IF NOT EXISTS app_secrets (
@@ -705,6 +710,45 @@ async function seedDefaultPaymentMethodsIfEmpty(db: AppDatabase): Promise<void> 
   }
 }
 
+async function safeAddColumn(
+  db: AppDatabase,
+  tableName: string,
+  colNames: Set<string>,
+  colName: string,
+  colDef: string
+): Promise<void> {
+  if (colNames.has(colName)) return;
+  try {
+    await db.run(`ALTER TABLE ${tableName} ADD COLUMN ${colName} ${colDef}`);
+    colNames.add(colName);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message.toLowerCase() : '';
+    if (!msg.includes('duplicate column')) {
+      throw err;
+    }
+    colNames.add(colName);
+  }
+}
+
+async function safeCreateIndex(
+  db: AppDatabase,
+  primarySql: string,
+  fallbackSql?: string
+): Promise<void> {
+  try {
+    await db.run(primarySql);
+  } catch (err) {
+    if (fallbackSql) {
+      await db.run(fallbackSql).catch(() => {});
+      return;
+    }
+    const msg = err instanceof Error ? err.message.toLowerCase() : '';
+    if (!msg.includes('already exists')) {
+      throw err;
+    }
+  }
+}
+
 async function ensureSchema(db: AppDatabase): Promise<void> {
   if (schemaInitializedFor.has(db)) return;
   for (const stmt of SCHEMA_STATEMENTS) {
@@ -719,84 +763,99 @@ async function ensureSchema(db: AppDatabase): Promise<void> {
     legacyNotNullPhoneDbs.add(db);
   }
 
-  if (!colNames.has('auth_method')) {
-    await db.run(`ALTER TABLE users ADD COLUMN auth_method TEXT NOT NULL DEFAULT 'phone'`);
-  }
-  if (!colNames.has('email_normalized')) {
-    await db.run(`ALTER TABLE users ADD COLUMN email_normalized TEXT`);
-  }
-  if (!colNames.has('admin_notes')) {
-    await db.run(`ALTER TABLE users ADD COLUMN admin_notes TEXT NOT NULL DEFAULT ''`);
-  }
-  if (!colNames.has('last_login_at')) {
-    await db.run(`ALTER TABLE users ADD COLUMN last_login_at INTEGER NOT NULL DEFAULT 0`);
-  }
-  if (!colNames.has('last_login_ip')) {
-    await db.run(`ALTER TABLE users ADD COLUMN last_login_ip TEXT NOT NULL DEFAULT ''`);
-  }
-  if (!colNames.has('is_verified')) {
-    await db.run(`ALTER TABLE users ADD COLUMN is_verified INTEGER NOT NULL DEFAULT 0`);
-  }
-  if (!colNames.has('country_code')) {
-    await db.run(`ALTER TABLE users ADD COLUMN country_code TEXT NOT NULL DEFAULT 'BD'`);
-  }
-  if (!colNames.has('preferred_currency')) {
-    await db.run(`ALTER TABLE users ADD COLUMN preferred_currency TEXT NOT NULL DEFAULT 'BDT'`);
-  }
-  if (!colNames.has('dial_code')) {
-    await db.run(`ALTER TABLE users ADD COLUMN dial_code TEXT NOT NULL DEFAULT '+880'`);
-  }
-  if (!colNames.has('google_sub')) {
-    await db.run(`ALTER TABLE users ADD COLUMN google_sub TEXT`);
-  }
-  await db.run(`CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_normalized ON users(email_normalized)`);
-  await db.run(`CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_sub ON users(google_sub)`);
+  await safeAddColumn(db, 'users', colNames, 'auth_method', `TEXT NOT NULL DEFAULT 'phone'`);
+  await safeAddColumn(db, 'users', colNames, 'email_normalized', `TEXT`);
+  await safeAddColumn(db, 'users', colNames, 'admin_notes', `TEXT NOT NULL DEFAULT ''`);
+  await safeAddColumn(db, 'users', colNames, 'last_login_at', `INTEGER NOT NULL DEFAULT 0`);
+  await safeAddColumn(db, 'users', colNames, 'last_login_ip', `TEXT NOT NULL DEFAULT ''`);
+  await safeAddColumn(db, 'users', colNames, 'is_verified', `INTEGER NOT NULL DEFAULT 0`);
+  await safeAddColumn(db, 'users', colNames, 'country_code', `TEXT NOT NULL DEFAULT 'BD'`);
+  await safeAddColumn(db, 'users', colNames, 'preferred_currency', `TEXT NOT NULL DEFAULT 'BDT'`);
+  await safeAddColumn(db, 'users', colNames, 'dial_code', `TEXT NOT NULL DEFAULT '+880'`);
+  await safeAddColumn(db, 'users', colNames, 'google_sub', `TEXT`);
+
+  // Clean up any legacy empty-string placeholders before creating unique indexes
+  await db
+    .run(`UPDATE users SET email_normalized = NULL WHERE email_normalized IS NOT NULL AND TRIM(email_normalized) = ''`)
+    .catch(() => {});
+  await db
+    .run(`UPDATE users SET google_sub = NULL WHERE google_sub IS NOT NULL AND TRIM(google_sub) = ''`)
+    .catch(() => {});
+  // Safely backfill email_normalized for legacy rows when unique
+  await db
+    .run(
+      `UPDATE users
+       SET email_normalized = LOWER(TRIM(email))
+       WHERE email_normalized IS NULL
+         AND TRIM(COALESCE(email, '')) != ''
+         AND LOWER(TRIM(email)) NOT IN (
+           SELECT email_normalized FROM users WHERE email_normalized IS NOT NULL
+         )
+         AND uid = (
+           SELECT u2.uid FROM users u2
+           WHERE LOWER(TRIM(u2.email)) = LOWER(TRIM(users.email))
+           ORDER BY u2.created_at ASC, u2.uid ASC
+           LIMIT 1
+         )`
+    )
+    .catch(() => {});
+
+  await safeCreateIndex(
+    db,
+    `CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_normalized ON users(email_normalized)`,
+    `CREATE INDEX IF NOT EXISTS idx_users_email_normalized_nonuniq ON users(email_normalized)`
+  );
+  await safeCreateIndex(
+    db,
+    `CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_sub ON users(google_sub)`,
+    `CREATE INDEX IF NOT EXISTS idx_users_google_sub_nonuniq ON users(google_sub)`
+  );
 
   // Non-destructive upgrade for dual-token refresh rotation grace columns on sessions
   const sessionCols = await db.all<{ name: string }>('PRAGMA table_info(sessions)');
   const sessionColNames = new Set(sessionCols.map((c) => c.name));
-  if (!sessionColNames.has('prev_token_hash')) {
-    await db.run(`ALTER TABLE sessions ADD COLUMN prev_token_hash TEXT NOT NULL DEFAULT ''`);
-  }
-  if (!sessionColNames.has('rotated_at')) {
-    await db.run(`ALTER TABLE sessions ADD COLUMN rotated_at INTEGER NOT NULL DEFAULT 0`);
-  }
-  await db.run(`CREATE INDEX IF NOT EXISTS idx_sessions_prev_token_hash ON sessions(prev_token_hash)`);
+  await safeAddColumn(db, 'sessions', sessionColNames, 'prev_token_hash', `TEXT NOT NULL DEFAULT ''`);
+  await safeAddColumn(db, 'sessions', sessionColNames, 'rotated_at', `INTEGER NOT NULL DEFAULT 0`);
+  await safeCreateIndex(db, `CREATE INDEX IF NOT EXISTS idx_sessions_prev_token_hash ON sessions(prev_token_hash)`);
 
   // Non-destructive upgrade for payment_methods country filtering columns
   const pmCols = await db.all<{ name: string }>('PRAGMA table_info(payment_methods)');
   const pmColNames = new Set(pmCols.map((c) => c.name));
   if (!pmColNames.has('country_codes_json')) {
-    await db.run(`ALTER TABLE payment_methods ADD COLUMN country_codes_json TEXT NOT NULL DEFAULT '["BD"]'`);
-    await db.run(
-      `UPDATE payment_methods SET country_codes_json = '["BD","ALL"]' WHERE code = 'bank_transfer'`
-    );
+    await safeAddColumn(db, 'payment_methods', pmColNames, 'country_codes_json', `TEXT NOT NULL DEFAULT '["BD"]'`);
+    await db
+      .run(`UPDATE payment_methods SET country_codes_json = '["BD","ALL"]' WHERE code = 'bank_transfer'`)
+      .catch(() => {});
   }
-  if (!pmColNames.has('currency_code')) {
-    await db.run(`ALTER TABLE payment_methods ADD COLUMN currency_code TEXT NOT NULL DEFAULT 'BDT'`);
-  }
+  await safeAddColumn(db, 'payment_methods', pmColNames, 'currency_code', `TEXT NOT NULL DEFAULT 'BDT'`);
 
   // Non-destructive upgrade for analytics_events columns on existing databases
   const analyticsCols = await db.all<{ name: string }>('PRAGMA table_info(analytics_events)');
   const aColNames = new Set(analyticsCols.map((c) => c.name));
   const analyticsAddCols: Array<[string, string]> = [
+    ['session_id', `TEXT NOT NULL DEFAULT ''`],
+    ['user_id', `TEXT NOT NULL DEFAULT ''`],
+    ['page_path', `TEXT NOT NULL DEFAULT '/'`],
+    ['app_id', `TEXT NOT NULL DEFAULT ''`],
     ['content_id', `TEXT NOT NULL DEFAULT ''`],
     ['content_type', `TEXT NOT NULL DEFAULT ''`],
     ['content_category', `TEXT NOT NULL DEFAULT ''`],
+    ['device_type', `TEXT NOT NULL DEFAULT 'desktop'`],
     ['browser', `TEXT NOT NULL DEFAULT ''`],
     ['os', `TEXT NOT NULL DEFAULT ''`],
     ['country', `TEXT NOT NULL DEFAULT ''`],
+    ['referrer_host', `TEXT NOT NULL DEFAULT ''`],
     ['metadata_json', `TEXT NOT NULL DEFAULT '{}'`],
   ];
   for (const [colName, colDef] of analyticsAddCols) {
-    if (!aColNames.has(colName)) {
-      await db.run(`ALTER TABLE analytics_events ADD COLUMN ${colName} ${colDef}`);
-    }
+    await safeAddColumn(db, 'analytics_events', aColNames, colName, colDef);
   }
-  await db.run(
+  await safeCreateIndex(
+    db,
     `CREATE INDEX IF NOT EXISTS idx_analytics_content_time ON analytics_events(content_id, event_type, created_at DESC)`
   );
-  await db.run(
+  await safeCreateIndex(
+    db,
     `CREATE INDEX IF NOT EXISTS idx_analytics_session_time ON analytics_events(session_id, created_at DESC)`
   );
 
