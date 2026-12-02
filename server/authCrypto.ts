@@ -255,6 +255,16 @@ export async function runDummyPasswordWork(password: string): Promise<void> {
   await verifySecretPbkdf2(password, DUMMY_PBKDF2_HASH).catch(() => false);
 }
 
+export async function timingSafeEqualStrings(a: string, b: string): Promise<boolean> {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  const enc = new TextEncoder();
+  const [digestA, digestB] = await Promise.all([
+    globalThis.crypto.subtle.digest('SHA-256', enc.encode(a)),
+    globalThis.crypto.subtle.digest('SHA-256', enc.encode(b)),
+  ]);
+  return timingSafeEqualBytes(new Uint8Array(digestA), new Uint8Array(digestB));
+}
+
 export interface AccessTokenPayload {
   sid: string;
   uid: string;

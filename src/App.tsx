@@ -374,6 +374,8 @@ export default function App() {
     if (window.location.pathname === '/watch-earn') return 'watch-earn';
     if (window.location.pathname === '/mobile-apps' || window.location.pathname === '/apps') return 'mobile-apps';
     if (window.location.pathname === '/games' || window.location.pathname === '/games-store') return 'games-store';
+    if (window.location.pathname === '/account') return 'account';
+    if (window.location.pathname === '/admin') return 'admin';
     return 'home';
   });
   const [previousRoute, setPreviousRoute] = useState<AppRoute>('services');
@@ -789,15 +791,17 @@ export default function App() {
         setProfile(session.profile);
         setIsAdmin(session.isAdmin);
         const path = window.location.pathname;
-        if (session.user.role === 'super_admin') {
+        if (session.isAdmin) {
           setAuthModalOpen(false);
           setRoute((prev) =>
             prev === 'home' || path === '/login' || path === '/register' || path === '/admin'
               ? 'admin'
               : prev
           );
-        } else if (!session.isAdmin) {
-          setRoute((prev) => (prev === 'admin' ? 'account' : prev));
+        } else {
+          setRoute((prev) =>
+            prev === 'admin' || path === '/login' || path === '/register' ? 'account' : prev
+          );
           if (path === '/login' || path === '/register') {
             setAuthModalOpen(false);
           }
@@ -2718,7 +2722,7 @@ export default function App() {
           if (!keepModalOpen) {
             setAuthModalOpen(false);
           }
-          setRoute(adminFlag ? 'admin' : 'home');
+          setRoute(adminFlag ? 'admin' : 'account');
           showToast(
             isNewAccount
               ? langRef.current === 'bn'

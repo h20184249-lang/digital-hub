@@ -145,8 +145,8 @@ export type RegisterPhoneResult = RegisterAuthResult;
 
 export async function registerAccount(input: {
   fullName: string;
-  phone: string;
-  email: string;
+  phone?: string;
+  email?: string;
   password: string;
   confirmPassword: string;
   referralCode?: string;
@@ -154,13 +154,18 @@ export async function registerAccount(input: {
   countryCode?: string;
   preferredCurrency?: string;
 }): Promise<RegisterAuthResult> {
+  const cleanPhone = (input.phone || '').trim();
+  const cleanEmail = (input.email || '').trim().toLowerCase();
+  const authMethod: 'both' | 'phone' | 'email' =
+    cleanPhone && cleanEmail ? 'both' : cleanEmail ? 'email' : 'phone';
+
   const res = await postAuthJson<RegisterAuthResult>(
     '/api/auth/register',
     {
-      authMethod: 'both',
+      authMethod,
       fullName: input.fullName.trim(),
-      phone: input.phone.trim(),
-      email: input.email.trim().toLowerCase(),
+      ...(cleanPhone ? { phone: cleanPhone } : {}),
+      ...(cleanEmail ? { email: cleanEmail } : {}),
       password: input.password,
       confirmPassword: input.confirmPassword,
       referralCode: (input.referralCode || '').trim(),
@@ -277,6 +282,27 @@ export async function loginWithEmail(input: {
       authMethod: 'email',
       email: input.email.trim().toLowerCase(),
       password: input.password,
+    },
+    { skipAutoRefresh: true }
+  );
+  writeCachedAuthHint(res.user, res.profile);
+  publishAuthSync('LOGIN', { user: res.user, profile: res.profile });
+  return res;
+}
+
+export async function bootstrapAdminAccount(input: {
+  email: string;
+  password: string;
+  confirmPassword: string;
+  fullName?: string;
+}): Promise<LoginAuthResult> {
+  const res = await postAuthJson<LoginAuthResult>(
+    '/api/auth/admin-bootstrap',
+    {
+      email: input.email.trim().toLowerCase(),
+      password: input.password,
+      confirmPassword: input.confirmPassword,
+      ...(input.fullName ? { fullName: input.fullName.trim() } : {}),
     },
     { skipAutoRefresh: true }
   );

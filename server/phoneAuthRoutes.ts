@@ -25,6 +25,7 @@ import {
   setSessionCookie,
   sha256Hex,
   signAccessToken,
+  timingSafeEqualStrings,
   verifyAccessToken,
   verifySecretPbkdf2,
 } from './authCrypto.ts';
@@ -208,6 +209,11 @@ export function getConfiguredSuperAdminEmail(): string {
   return fromEnv || DEFAULT_SUPER_ADMIN_EMAIL;
 }
 
+function getConfiguredSuperAdminPassword(): string {
+  const raw = getRuntimeEnvVar('SUPER_ADMIN_PASSWORD');
+  return typeof raw === 'string' && raw.length >= 6 ? raw : '';
+}
+
 function getConfiguredAdminPhones(): Set<string> {
   const raw = getRuntimeEnvVar('ADMIN_PHONE_NUMBERS');
   const set = new Set<string>();
@@ -238,6 +244,16 @@ function isConfiguredSuperAdmin(
   if (cleanEmail && cleanEmail === getConfiguredSuperAdminEmail()) return true;
   const publicPhone = extractPublicPhone(phoneE164);
   if (publicPhone && getConfiguredAdminPhones().has(publicPhone)) return true;
+  return false;
+}
+
+function isReservedAdminIdentity(
+  phoneE164: string | null | undefined,
+  emailNormalized: string | null | undefined
+): boolean {
+  if (isConfiguredSuperAdmin(phoneE164, emailNormalized)) return true;
+  const cleanEmail = typeof emailNormalized === 'string' ? emailNormalized.trim().toLowerCase() : '';
+  if (cleanEmail && getConfiguredAdminEmails().has(cleanEmail)) return true;
   return false;
 }
 
@@ -1344,13 +1360,13 @@ export function createPhoneAuthAndAppRouter(): express.Router {
   const router = express.Router();
 
   // =========================================================================
-  // 1. REGISTRATION (Phone +880 OR Email & Password — PBKDF2-SHA256 + HTTP-only Cookie)
+  // 1. REGISTRATION (Phone OR Email OR Both + Password — PBKDF2-SHA256 + HTTP-only Cookie)
   // =========================================================================
   router.post('/auth/register', async (req, res) => {
     try {
       const db = await getAppDatabase();
       const ip = getClientIp(req);
-      const ipLimit = await checkAttemptLimit(db, `reg_ip:${ip}`, 10, 15 * 60 * 1000);
+      const ipLimit = await checkAttemptLimit(db, `reg_ip:${ip}`, 30, 15 * 60 * 1000);
       if (ipLimit.blocked) {
         const mins = Math.max(1, Math.ceil(ipLimit.retryAfterSec / 60));
         res.status(429).json({
@@ -1375,16 +1391,10 @@ export function createPhoneAuthAndAppRouter(): express.Router {
       };
 
       const rawMethod = typeof body.authMethod === 'string' ? body.authMethod.trim().toLowerCase() : '';
-      const hasRawPhone = typeof body.phone === 'string' && body.phone.trim().length > 0;
-      const hasRawEmail = typeof body.email === 'string' && body.email.trim().length > 0;
-      const singleMode: 'phone' | 'email' | 'both' =
-        rawMethod === 'email' && !hasRawPhone
-          ? 'email'
-          : rawMethod === 'phone' && !hasRawEmail
-            ? 'phone'
-            : 'both';
-      const primaryAuthMethod: 'phone' | 'email' =
-        singleMode === 'email' ? 'email' : 'phone';
+      const rawPhone = typeof body.phone === 'string' ? body.phone.trim() : '';
+      const rawEmail = typeof body.email === 'string' ? body.email.trim() : '';
+      const hasRawPhone = rawPhone.length > 0;
+      const hasRawEmail = rawEmail.length > 0;
 
       const fullName = typeof body.fullName === 'string' ? body.fullName.trim().slice(0, 120) : '';
       const password = typeof body.password === 'string' ? body.password : '';
@@ -1414,11 +1424,20 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         return;
       }
 
+      if (!hasRawPhone && !hasRawEmail) {
+        res.status(400).json({
+          ok: false,
+          code: 'auth/contact-required',
+          error: 'অনুগ্রহ করে অন্তত একটি ইমেইল ঠিকানা অথবা মোবাইল নম্বর লিখুন।',
+        });
+        return;
+      }
+
       let phoneE164: string | null = null;
       let emailNormalized: string | null = null;
 
-      if (singleMode === 'both' || singleMode === 'phone') {
-        phoneE164 = normalizeInternationalPhone(body.phone, dialCode);
+      if (hasRawPhone) {
+        phoneE164 = normalizeInternationalPhone(rawPhone, dialCode);
         if (!phoneE164) {
           res.status(400).json({
             ok: false,
@@ -1432,8 +1451,8 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         }
       }
 
-      if (singleMode === 'both' || singleMode === 'email') {
-        emailNormalized = normalizeEmailAddress(body.email);
+      if (hasRawEmail) {
+        emailNormalized = normalizeEmailAddress(rawEmail);
         if (!emailNormalized) {
           res.status(400).json({
             ok: false,
@@ -1444,50 +1463,65 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         }
       }
 
-      const siteSettings = await getGlobalSiteSettings(db);
-      const isSuperAdminCandidate = isConfiguredSuperAdmin(phoneE164, emailNormalized);
+      const primaryAuthMethod: 'phone' | 'email' =
+        rawMethod === 'email' && emailNormalized
+          ? 'email'
+          : phoneE164
+            ? 'phone'
+            : 'email';
 
-      if (!isSuperAdminCandidate) {
-        if (siteSettings.maintenanceMode) {
-          res.status(503).json({
-            ok: false,
-            code: 'system/maintenance-mode',
-            error: 'ওয়েবসাইটে বর্তমানে রক্ষণাবেক্ষণ কাজ চলছে। অনুগ্রহ করে কিছুক্ষণ পর চেষ্টা করুন।',
-          });
-          return;
-        }
-        if (!siteSettings.registrationEnabled) {
-          res.status(403).json({
-            ok: false,
-            code: 'auth/registration-disabled',
-            error: 'অ্যাডমিন কর্তৃক নতুন অ্যাকাউন্ট রেজিস্ট্রেশন সাময়িকভাবে বন্ধ রাখা হয়েছে।',
-          });
-          return;
-        }
-        if (singleMode === 'email' && !siteSettings.emailAuthEnabled) {
-          res.status(403).json({
-            ok: false,
-            code: 'auth/method-disabled',
-            error: 'ইমেইল রেজিস্ট্রেশন বর্তমানে বন্ধ আছে। অনুগ্রহ করে মোবাইল নম্বর ব্যবহার করুন।',
-          });
-          return;
-        }
-        if (singleMode === 'phone' && !siteSettings.phoneAuthEnabled) {
-          res.status(403).json({
-            ok: false,
-            code: 'auth/method-disabled',
-            error: 'মোবাইল নম্বর রেজিস্ট্রেশন বর্তমানে বন্ধ আছে। অনুগ্রহ করে ইমেইল ব্যবহার করুন।',
-          });
-          return;
-        }
-        if (singleMode === 'both' && !siteSettings.phoneAuthEnabled && !siteSettings.emailAuthEnabled) {
-          res.status(403).json({
-            ok: false,
-            code: 'auth/method-disabled',
-            error: 'রেজিস্ট্রেশন বর্তমানে সাময়িকভাবে বন্ধ রাখা হয়েছে।',
-          });
-          return;
-        }
+      // Strictly block public registration from claiming the designated Admin identity
+      if (isReservedAdminIdentity(phoneE164, emailNormalized)) {
+        res.status(403).json({
+          ok: false,
+          code: 'auth/reserved-admin-email',
+          error:
+            'এই ইমেইল/নম্বরটি সংরক্ষিত অ্যাডমিন অ্যাকাউন্টের জন্য নির্ধারিত। অনুগ্রহ করে অ্যাডমিন লগইন ব্যবহার করুন।',
+        });
+        return;
+      }
+
+      const siteSettings = await getGlobalSiteSettings(db);
+
+      if (siteSettings.maintenanceMode) {
+        res.status(503).json({
+          ok: false,
+          code: 'system/maintenance-mode',
+          error: 'ওয়েবসাইটে বর্তমানে রক্ষণাবেক্ষণ কাজ চলছে। অনুগ্রহ করে কিছুক্ষণ পর চেষ্টা করুন।',
+        });
+        return;
+      }
+      if (!siteSettings.registrationEnabled) {
+        res.status(403).json({
+          ok: false,
+          code: 'auth/registration-disabled',
+          error: 'অ্যাডমিন কর্তৃক নতুন অ্যাকাউন্ট রেজিস্ট্রেশন সাময়িকভাবে বন্ধ রাখা হয়েছে।',
+        });
+        return;
+      }
+      if (!phoneE164 && emailNormalized && !siteSettings.emailAuthEnabled) {
+        res.status(403).json({
+          ok: false,
+          code: 'auth/method-disabled',
+          error: 'ইমেইল রেজিস্ট্রেশন বর্তমানে বন্ধ আছে। অনুগ্রহ করে মোবাইল নম্বর ব্যবহার করুন।',
+        });
+        return;
+      }
+      if (phoneE164 && !emailNormalized && !siteSettings.phoneAuthEnabled) {
+        res.status(403).json({
+          ok: false,
+          code: 'auth/method-disabled',
+          error: 'মোবাইল নম্বর রেজিস্ট্রেশন বর্তমানে বন্ধ আছে। অনুগ্রহ করে ইমেইল ব্যবহার করুন।',
+        });
+        return;
+      }
+      if (!siteSettings.phoneAuthEnabled && !siteSettings.emailAuthEnabled) {
+        res.status(403).json({
+          ok: false,
+          code: 'auth/method-disabled',
+          error: 'রেজিস্ট্রেশন বর্তমানে সাময়িকভাবে বন্ধ রাখা হয়েছে।',
+        });
+        return;
       }
 
       if (password.length < 6 || password.length > 128) {
@@ -1507,7 +1541,7 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         return;
       }
 
-      await recordFailedAttempt(db, `reg_ip:${ip}`, 10, 15 * 60 * 1000, 15 * 60 * 1000);
+      await recordFailedAttempt(db, `reg_ip:${ip}`, 30, 15 * 60 * 1000, 15 * 60 * 1000);
 
       // Enforce strict uniqueness for mobile number and email address without merging existing accounts
       if (phoneE164) {
@@ -1526,7 +1560,7 @@ export function createPhoneAuthAndAppRouter(): express.Router {
       }
       if (emailNormalized) {
         const existingEmail = await db.first<{ uid: string }>(
-          'SELECT uid FROM users WHERE email_normalized = ? OR LOWER(email) = ? LIMIT 1',
+          'SELECT uid FROM users WHERE email_normalized = ? OR LOWER(TRIM(email)) = ? LIMIT 1',
           [emailNormalized, emailNormalized]
         );
         if (existingEmail) {
@@ -1587,7 +1621,8 @@ export function createPhoneAuthAndAppRouter(): express.Router {
         }
       }
 
-      const initialRole = resolveUserRole(phoneE164, emailNormalized, 'user');
+      // Public sign-ups always receive normal 'user' role
+      const initialRole: 'user' = 'user';
       const storedPhoneValue = phoneE164 || getEmptyPhoneStorageValue(db, uid);
       const storedEmailDisplay = emailNormalized || '';
       const storedEmailNormalized = emailNormalized || null;
@@ -1689,7 +1724,7 @@ export function createPhoneAuthAndAppRouter(): express.Router {
             : `আপনার মোবাইল নম্বর (${primaryIdentifier}) দিয়ে অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে।`,
         `Your account with ${primaryIdentifier} has been created successfully.`,
         'system'
-      );
+      ).catch(() => {});
 
       await createSessionForUser(db, uid, req, res);
 
@@ -1881,34 +1916,123 @@ export function createPhoneAuthAndAppRouter(): express.Router {
           : 'মোবাইল নম্বর অথবা পাসওয়ার্ড সঠিক নয়।';
 
       if (!userRow) {
-        await runDummyPasswordWork(password);
-        await Promise.all([
-          recordFailedAttempt(db, limitKey, 5, 15 * 60 * 1000, 15 * 60 * 1000),
-          recordFailedAttempt(db, `login_ip:${ip}`, 25, 15 * 60 * 1000, 15 * 60 * 1000),
-        ]);
-        res.status(401).json({
-          ok: false,
-          code: 'auth/invalid-credential',
-          error: invalidCredMsg,
-        });
-        return;
-      }
+        const superAdminEmail = getConfiguredSuperAdminEmail();
+        const configuredAdminPass = getConfiguredSuperAdminPassword();
 
-      if (!userRow.password_hash.startsWith('pbkdf2_sha256$')) {
-        await runDummyPasswordWork(password);
-      }
-      const passwordValid = await verifySecretPbkdf2(password, userRow.password_hash);
-      if (!passwordValid) {
-        await Promise.all([
-          recordFailedAttempt(db, limitKey, 5, 15 * 60 * 1000, 15 * 60 * 1000),
-          recordFailedAttempt(db, `login_ip:${ip}`, 25, 15 * 60 * 1000, 15 * 60 * 1000),
-        ]);
-        res.status(401).json({
-          ok: false,
-          code: 'auth/invalid-credential',
-          error: invalidCredMsg,
-        });
-        return;
+        // Safe non-destructive first-time Admin initialization when ftake810@gmail.com does not exist yet
+        if (authMethod === 'email' && emailNormalized === superAdminEmail) {
+          if (configuredAdminPass) {
+            const matchesEnv = await timingSafeEqualStrings(password, configuredAdminPass);
+            if (!matchesEnv) {
+              await Promise.all([
+                recordFailedAttempt(db, limitKey, 5, 15 * 60 * 1000, 15 * 60 * 1000),
+                recordFailedAttempt(db, `login_ip:${ip}`, 25, 15 * 60 * 1000, 15 * 60 * 1000),
+              ]);
+              res.status(401).json({
+                ok: false,
+                code: 'auth/invalid-credential',
+                error: invalidCredMsg,
+              });
+              return;
+            }
+            const nowInit = Date.now();
+            const initUid = generateSecureId('dh', 10);
+            const initRecovery = generateRecoveryCode();
+            const [initPassHash, initRecHash] = await Promise.all([
+              hashSecretPbkdf2(password),
+              hashSecretPbkdf2(normalizeRecoveryCodeInput(initRecovery)),
+            ]);
+            const initRef = generateReferralCode();
+            await db.run(
+              `INSERT INTO users (
+                uid, phone_e164, display_name, email, email_normalized, auth_method, photo_url,
+                password_hash, recovery_hash, role, status, referral_code, referred_by,
+                promotional_credits, language, country_code, preferred_currency, dial_code,
+                admin_notes, is_verified, last_login_at, last_login_ip,
+                session_revoked_at, created_at, updated_at
+              ) VALUES (?, ?, ?, ?, ?, 'email', '', ?, ?, 'super_admin', 'active', ?, '', 0, 'bn', 'BD', 'BDT', '+880', '', 1, ?, ?, 0, ?, ?)`,
+              [
+                initUid,
+                getEmptyPhoneStorageValue(db, initUid),
+                'Digital Hub Admin',
+                superAdminEmail,
+                superAdminEmail,
+                initPassHash,
+                initRecHash,
+                initRef,
+                nowInit,
+                ip,
+                nowInit,
+                nowInit,
+              ]
+            );
+            userRow = await db.first<UserRow>('SELECT * FROM users WHERE uid = ?', [initUid]);
+          } else {
+            const existingSuper = await db.first<{ uid: string }>(
+              "SELECT uid FROM users WHERE role = 'super_admin' OR email_normalized = ? OR LOWER(TRIM(email)) = ? LIMIT 1",
+              [superAdminEmail, superAdminEmail]
+            );
+            if (!existingSuper) {
+              res.status(403).json({
+                ok: false,
+                code: 'auth/admin-setup-required',
+                error: `অ্যাডমিন অ্যাকাউন্ট (${superAdminEmail}) এখনও সেটআপ করা হয়নি। প্রথমবার অ্যাডমিন পাসওয়ার্ড সেট করুন।`,
+              });
+              return;
+            }
+          }
+        }
+
+        if (!userRow) {
+          await runDummyPasswordWork(password);
+          await Promise.all([
+            recordFailedAttempt(db, limitKey, 5, 15 * 60 * 1000, 15 * 60 * 1000),
+            recordFailedAttempt(db, `login_ip:${ip}`, 25, 15 * 60 * 1000, 15 * 60 * 1000),
+          ]);
+          res.status(401).json({
+            ok: false,
+            code: 'auth/invalid-credential',
+            error: invalidCredMsg,
+          });
+          return;
+        }
+      } else {
+        const hasPbkdf2Hash =
+          typeof userRow.password_hash === 'string' && userRow.password_hash.startsWith('pbkdf2_sha256$');
+        let passwordValid = false;
+        if (hasPbkdf2Hash) {
+          passwordValid = await verifySecretPbkdf2(password, userRow.password_hash);
+        } else {
+          await runDummyPasswordWork(password);
+          const superAdminEmail = getConfiguredSuperAdminEmail();
+          const configuredAdminPass = getConfiguredSuperAdminPassword();
+          const rowEmail = (userRow.email_normalized || userRow.email || '').trim().toLowerCase();
+          if (rowEmail === superAdminEmail && configuredAdminPass) {
+            passwordValid = await timingSafeEqualStrings(password, configuredAdminPass);
+            if (passwordValid) {
+              const upgradedHash = await hashSecretPbkdf2(password);
+              await db.run('UPDATE users SET password_hash = ?, updated_at = ? WHERE uid = ?', [
+                upgradedHash,
+                Date.now(),
+                userRow.uid,
+              ]);
+              userRow.password_hash = upgradedHash;
+            }
+          }
+        }
+
+        if (!passwordValid) {
+          await Promise.all([
+            recordFailedAttempt(db, limitKey, 5, 15 * 60 * 1000, 15 * 60 * 1000),
+            recordFailedAttempt(db, `login_ip:${ip}`, 25, 15 * 60 * 1000, 15 * 60 * 1000),
+          ]);
+          res.status(401).json({
+            ok: false,
+            code: 'auth/invalid-credential',
+            error: invalidCredMsg,
+          });
+          return;
+        }
       }
 
       const effectiveRole = resolveUserRole(
@@ -1973,6 +2097,173 @@ export function createPhoneAuthAndAppRouter(): express.Router {
       });
     } catch (err) {
       handleRouteError(res, err, 'লগইন সম্পন্ন করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।');
+    }
+  });
+
+  // =========================================================================
+  // 2B. SAFE ONE-TIME ADMIN INITIALIZATION (Only when ftake810@gmail.com missing & env unset)
+  // =========================================================================
+  router.get('/auth/admin-bootstrap-status', async (_req, res) => {
+    try {
+      const db = await getAppDatabase();
+      const superAdminEmail = getConfiguredSuperAdminEmail();
+      const envManaged = Boolean(getConfiguredSuperAdminPassword());
+      const existingAdmin = await db.first<{ uid: string }>(
+        "SELECT uid FROM users WHERE email_normalized = ? OR LOWER(TRIM(email)) = ? OR role = 'super_admin' LIMIT 1",
+        [superAdminEmail, superAdminEmail]
+      );
+      res.json({
+        ok: true,
+        adminEmail: superAdminEmail,
+        envManaged,
+        setupRequired: !existingAdmin && !envManaged,
+      });
+    } catch (err) {
+      handleRouteError(res, err, 'অ্যাডমিন অবস্থা যাচাই করা যায়নি।');
+    }
+  });
+
+  router.post('/auth/admin-bootstrap', async (req, res) => {
+    try {
+      const db = await getAppDatabase();
+      const ip = getClientIp(req);
+      const ipLimit = await checkAttemptLimit(db, `admin_boot_ip:${ip}`, 10, 15 * 60 * 1000);
+      if (ipLimit.blocked) {
+        res.status(429).json({
+          ok: false,
+          code: 'auth/too-many-requests',
+          error: 'অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।',
+        });
+        return;
+      }
+
+      const superAdminEmail = getConfiguredSuperAdminEmail();
+      if (getConfiguredSuperAdminPassword()) {
+        res.status(403).json({
+          ok: false,
+          code: 'auth/admin-bootstrap-disabled',
+          error: 'অ্যাডমিন অ্যাকাউন্ট সার্ভার কনফিগারেশনের মাধ্যমে পরিচালিত হয়। অনুগ্রহ করে সরাসরি লগইন করুন।',
+        });
+        return;
+      }
+
+      const existingAdmin = await db.first<{ uid: string }>(
+        "SELECT uid FROM users WHERE email_normalized = ? OR LOWER(TRIM(email)) = ? OR role = 'super_admin' LIMIT 1",
+        [superAdminEmail, superAdminEmail]
+      );
+      if (existingAdmin) {
+        res.status(403).json({
+          ok: false,
+          code: 'auth/admin-already-initialized',
+          error: 'অ্যাডমিন অ্যাকাউন্ট আগে থেকেই বিদ্যমান। অনুগ্রহ করে অ্যাডমিন লগইন ব্যবহার করুন।',
+        });
+        return;
+      }
+
+      const body = (req.body || {}) as {
+        email?: unknown;
+        fullName?: unknown;
+        password?: unknown;
+        confirmPassword?: unknown;
+      };
+      const emailNormalized = normalizeEmailAddress(body.email);
+      if (!emailNormalized || emailNormalized !== superAdminEmail) {
+        res.status(403).json({
+          ok: false,
+          code: 'auth/reserved-admin-email',
+          error: `শুধুমাত্র নির্ধারিত অ্যাডমিন ইমেইল (${superAdminEmail}) দিয়ে ইনিশিয়ালাইজ করা যাবে।`,
+        });
+        return;
+      }
+
+      const password = typeof body.password === 'string' ? body.password : '';
+      const confirmPassword = typeof body.confirmPassword === 'string' ? body.confirmPassword : '';
+      const fullName =
+        typeof body.fullName === 'string' && body.fullName.trim().length >= 2
+          ? body.fullName.trim().slice(0, 120)
+          : 'Digital Hub Admin';
+
+      if (password.length < 6 || password.length > 128) {
+        res.status(400).json({
+          ok: false,
+          code: 'auth/weak-password',
+          error: 'অ্যাডমিন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।',
+        });
+        return;
+      }
+      if (password !== confirmPassword) {
+        res.status(400).json({
+          ok: false,
+          code: 'auth/password-mismatch',
+          error: 'দুটি পাসওয়ার্ড মেলেনি।',
+        });
+        return;
+      }
+
+      await recordFailedAttempt(db, `admin_boot_ip:${ip}`, 10, 15 * 60 * 1000, 15 * 60 * 1000);
+
+      const now = Date.now();
+      const uid = generateSecureId('dh', 10);
+      const recoveryCode = generateRecoveryCode();
+      const [passwordHash, recoveryHash] = await Promise.all([
+        hashSecretPbkdf2(password),
+        hashSecretPbkdf2(normalizeRecoveryCodeInput(recoveryCode)),
+      ]);
+      const myReferralCode = generateReferralCode();
+
+      try {
+        await db.run(
+          `INSERT INTO users (
+            uid, phone_e164, display_name, email, email_normalized, auth_method, photo_url,
+            password_hash, recovery_hash, role, status, referral_code, referred_by,
+            promotional_credits, language, country_code, preferred_currency, dial_code,
+            admin_notes, is_verified, last_login_at, last_login_ip,
+            session_revoked_at, created_at, updated_at
+          ) VALUES (?, ?, ?, ?, ?, 'email', '', ?, ?, 'super_admin', 'active', ?, '', 0, 'bn', 'BD', 'BDT', '+880', '', 1, ?, ?, 0, ?, ?)`,
+          [
+            uid,
+            getEmptyPhoneStorageValue(db, uid),
+            fullName,
+            superAdminEmail,
+            superAdminEmail,
+            passwordHash,
+            recoveryHash,
+            myReferralCode,
+            now,
+            ip,
+            now,
+            now,
+          ]
+        );
+      } catch (insertErr) {
+        const msg = insertErr instanceof Error ? insertErr.message : '';
+        if (msg.toUpperCase().includes('UNIQUE')) {
+          res.status(403).json({
+            ok: false,
+            code: 'auth/admin-already-initialized',
+            error: 'অ্যাডমিন অ্যাকাউন্ট আগে থেকেই বিদ্যমান। অনুগ্রহ করে অ্যাডমিন লগইন ব্যবহার করুন।',
+          });
+          return;
+        }
+        throw insertErr;
+      }
+
+      await ensureWalletAccount(db, uid);
+      await createSessionForUser(db, uid, req, res);
+
+      const createdRow = await db.first<UserRow>('SELECT * FROM users WHERE uid = ?', [uid]);
+      if (!createdRow) {
+        res.status(500).json({ ok: false, code: 'server/internal-error', error: 'Admin setup load failed.' });
+        return;
+      }
+
+      res.status(201).json({
+        ok: true,
+        user: toClientAuthUser(createdRow),
+        profile: toClientUserProfile(createdRow),
+      });
+    } catch (err) {
+      handleRouteError(res, err, 'অ্যাডমিন অ্যাকাউন্ট সেটআপ করা যায়নি।');
     }
   });
 
@@ -2583,6 +2874,17 @@ export function createPhoneAuthAndAppRouter(): express.Router {
           nextEmail = existingNormalizedEmail;
           nextEmailNormalized = existingNormalizedEmail;
         } else {
+          if (
+            isReservedAdminIdentity(null, normalizedEmail) &&
+            normalizedEmail !== existingNormalizedEmail
+          ) {
+            res.status(403).json({
+              ok: false,
+              code: 'auth/reserved-admin-email',
+              error: 'সংরক্ষিত অ্যাডমিন ইমেইল প্রোফাইলে যুক্ত করা যাবে না।',
+            });
+            return;
+          }
           const emailTaken = await db.first<{ uid: string }>(
             'SELECT uid FROM users WHERE (email_normalized = ? OR LOWER(TRIM(email)) = ?) AND uid != ? LIMIT 1',
             [normalizedEmail, normalizedEmail, user.uid]
@@ -2615,6 +2917,14 @@ export function createPhoneAuthAndAppRouter(): express.Router {
           return;
         }
         if (normalized !== extractPublicPhone(rawRow.phone_e164)) {
+          if (isReservedAdminIdentity(normalized, null)) {
+            res.status(403).json({
+              ok: false,
+              code: 'auth/reserved-admin-email',
+              error: 'সংরক্ষিত অ্যাডমিন নম্বর প্রোফাইলে যুক্ত করা যাবে না।',
+            });
+            return;
+          }
           const taken = await db.first<{ uid: string }>(
             'SELECT uid FROM users WHERE phone_e164 = ? AND uid != ? LIMIT 1',
             [normalized, user.uid]

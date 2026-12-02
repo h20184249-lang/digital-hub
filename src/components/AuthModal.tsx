@@ -21,6 +21,7 @@ import {
 import { AuthUser, Language, SiteSettings, UserProfile } from '../types/marketplace';
 import {
   AuthApiError,
+  bootstrapAdminAccount,
   loginWithEmail,
   loginWithPhone,
   normalizeEmailAddressClient,
@@ -45,7 +46,7 @@ interface AuthModalProps {
   supportWhatsappUrl?: string;
 }
 
-type ModalMode = 'login' | 'register' | 'reset';
+type ModalMode = 'login' | 'register' | 'reset' | 'admin-setup';
 
 function getPasswordStrength(password: string, lang: Language): {
   score: number;
@@ -224,6 +225,10 @@ export function AuthModal({
         if (err instanceof AuthApiError) {
           setErrorCode(err.code);
           setErrorMsg(err.message);
+          if (err.code === 'auth/admin-setup-required') {
+            setMode('admin-setup');
+            setConfirmPassword('');
+          }
         } else {
           setErrorMsg(
             lang === 'bn'
@@ -281,6 +286,59 @@ export function AuthModal({
     }
   };
 
+  const handleAdminBootstrapSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setErrorMsg('');
+    setErrorCode('');
+
+    const normalized = normalizeEmailAddressClient(emailInput);
+    if (!normalized) {
+      setErrorMsg(lang === 'bn' ? 'সঠিক অ্যাডমিন ইমেইল লিখুন।' : 'Please enter valid admin email.');
+      return;
+    }
+    if (password.length < 6) {
+      setErrorMsg(
+        lang === 'bn'
+          ? 'অ্যাডমিন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।'
+          : 'Admin password must be at least 6 characters long.'
+      );
+      return;
+    }
+    if (password !== confirmPassword) {
+      setErrorMsg(
+        lang === 'bn'
+          ? 'পাসওয়ার্ড এবং কনফার্ম পাসওয়ার্ড মেলেনি।'
+          : 'Password and Confirm Password do not match.'
+      );
+      return;
+    }
+
+    setBusy(true);
+    try {
+      const res = await bootstrapAdminAccount({
+        email: normalized,
+        password,
+        confirmPassword,
+        fullName: fullName.trim() || 'Digital Hub Admin',
+      });
+      onAuthSuccess(res.user, res.profile, false, false);
+      onClose();
+    } catch (err) {
+      if (err instanceof AuthApiError) {
+        setErrorCode(err.code);
+        setErrorMsg(err.message);
+      } else {
+        setErrorMsg(
+          lang === 'bn'
+            ? 'অ্যাডমিন অ্যাকাউন্ট সেটআপ করা যায়নি।'
+            : 'Failed to initialize admin account.'
+        );
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleRegisterSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
@@ -296,30 +354,51 @@ export function AuthModal({
       return;
     }
 
-    const normalizedPhoneVal = normalizePhoneForCountryClient(phoneInput, selectedCountryInfo.dialCode);
-    if (!normalizedPhoneVal) {
+    const rawPhoneTrimmed = phoneInput.trim();
+    const rawEmailTrimmed = emailInput.trim();
+
+    if (!rawPhoneTrimmed && !rawEmailTrimmed) {
       setErrorMsg(
-        selectedCountryInfo.code === 'BD'
-          ? lang === 'bn'
-            ? 'সঠিক ১১-ডিজিট বাংলাদেশি মোবাইল নম্বর লিখুন (যেমন: 017XXXXXXXX বা +88017XXXXXXXX)।'
-            : 'Please enter a valid Bangladesh mobile number (e.g. 017XXXXXXXX or +88017XXXXXXXX).'
-          : lang === 'bn'
-            ? `সঠিক আন্তর্জাতিক মোবাইল নম্বর লিখুন (${selectedCountryInfo.dialCode})।`
-            : `Please enter a valid mobile number for ${selectedCountryInfo.nameEn} (${selectedCountryInfo.dialCode}).`
+        lang === 'bn'
+          ? 'অনুগ্রহ করে অন্তত একটি ইমেইল ঠিকানা অথবা মোবাইল নম্বর লিখুন।'
+          : 'Please enter either your email address or mobile number.'
       );
-      setErrorCode('auth/invalid-phone-number');
+      setErrorCode('auth/contact-required');
       return;
     }
 
-    const normalizedEmailVal = normalizeEmailAddressClient(emailInput);
-    if (!normalizedEmailVal) {
-      setErrorMsg(
-        lang === 'bn'
-          ? 'সঠিক ইমেইল ঠিকানা লিখুন (যেমন: name@gmail.com)।'
-          : 'Please enter a valid email address (e.g. name@gmail.com).'
-      );
-      setErrorCode('auth/invalid-email');
-      return;
+    let normalizedPhoneVal = '';
+    if (rawPhoneTrimmed) {
+      const parsedPhone = normalizePhoneForCountryClient(rawPhoneTrimmed, selectedCountryInfo.dialCode);
+      if (!parsedPhone) {
+        setErrorMsg(
+          selectedCountryInfo.code === 'BD'
+            ? lang === 'bn'
+              ? 'সঠিক ১১-ডিজিট বাংলাদেশি মোবাইল নম্বর লিখুন (যেমন: 017XXXXXXXX বা +88017XXXXXXXX)।'
+              : 'Please enter a valid Bangladesh mobile number (e.g. 017XXXXXXXX or +88017XXXXXXXX).'
+            : lang === 'bn'
+              ? `সঠিক আন্তর্জাতিক মোবাইল নম্বর লিখুন (${selectedCountryInfo.dialCode})।`
+              : `Please enter a valid mobile number for ${selectedCountryInfo.nameEn} (${selectedCountryInfo.dialCode}).`
+        );
+        setErrorCode('auth/invalid-phone-number');
+        return;
+      }
+      normalizedPhoneVal = parsedPhone;
+    }
+
+    let normalizedEmailVal = '';
+    if (rawEmailTrimmed) {
+      const parsedEmail = normalizeEmailAddressClient(rawEmailTrimmed);
+      if (!parsedEmail) {
+        setErrorMsg(
+          lang === 'bn'
+            ? 'সঠিক ইমেইল ঠিকানা লিখুন (যেমন: name@gmail.com)।'
+            : 'Please enter a valid email address (e.g. name@gmail.com).'
+        );
+        setErrorCode('auth/invalid-email');
+        return;
+      }
+      normalizedEmailVal = parsedEmail;
     }
 
     if (password.length < 6) {
@@ -348,8 +427,8 @@ export function AuthModal({
     try {
       const res = await registerAccount({
         fullName: cleanName,
-        phone: normalizedPhoneVal,
-        email: normalizedEmailVal,
+        ...(normalizedPhoneVal ? { phone: normalizedPhoneVal } : {}),
+        ...(normalizedEmailVal ? { email: normalizedEmailVal } : {}),
         password,
         confirmPassword,
         referralCode: referralCode.trim().toUpperCase(),
@@ -357,10 +436,9 @@ export function AuthModal({
         countryCode: selectedCountryInfo.code,
         preferredCurrency: globalPrefs.currencyCode || selectedCountryInfo.defaultCurrency,
       });
-      // Immediately sync authenticated user into parent app state while keeping modal open for backup code
-      onAuthSuccess(res.user, res.profile, true, true);
-      setIssuedRecoveryCode(res.recoveryCode);
-      setIssuedKind('register');
+      // Immediately log user in, close modal, and redirect to their dashboard
+      onAuthSuccess(res.user, res.profile, true, false);
+      onClose();
     } catch (err) {
       if (err instanceof AuthApiError) {
         setErrorCode(err.code);
@@ -574,7 +652,7 @@ export function AuthModal({
           ) : (
             <>
               {/* Top Mode Switcher (Login / Create Account) */}
-              {mode !== 'reset' ? (
+              {mode === 'login' || mode === 'register' ? (
                 <div className="grid grid-cols-2 p-1 rounded-2xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752]">
                   <button
                     type="button"
@@ -623,9 +701,13 @@ export function AuthModal({
                       ? lang === 'bn'
                         ? 'নতুন অ্যাকাউন্ট তৈরি করুন'
                         : 'Create Your Account'
-                      : lang === 'bn'
-                        ? 'পাসওয়ার্ড রিসেট করুন'
-                        : 'Reset Your Password'}
+                      : mode === 'admin-setup'
+                        ? lang === 'bn'
+                          ? 'প্রথমবার অ্যাডমিন অ্যাকাউন্ট সেটআপ'
+                          : 'Initialize Admin Account'
+                        : lang === 'bn'
+                          ? 'পাসওয়ার্ড রিসেট করুন'
+                          : 'Reset Your Password'}
                 </h2>
                 <p className="text-xs text-[#52627A] dark:text-[#AAB4C5] leading-relaxed">
                   {mode === 'login'
@@ -638,20 +720,24 @@ export function AuthModal({
                         : `Sign in securely using your mobile number (${selectedCountryInfo.dialCode}) and password.`
                     : mode === 'register'
                       ? lang === 'bn'
-                        ? 'আপনার পূর্ণ নাম, মোবাইল নম্বর, ইমেইল ঠিকানা এবং পাসওয়ার্ড দিয়ে DIGITAL HUB অ্যাকাউন্ট তৈরি করুন।'
-                        : 'Register with your full name, mobile number, email address, and password.'
-                      : authMethod === 'email'
+                        ? 'পূর্ণ নাম, ইমেইল অথবা মোবাইল নম্বর (যেকোনো একটি বা উভয়ই) ও পাসওয়ার্ড দিয়ে সহজেই অ্যাকাউন্ট খুলুন।'
+                        : 'Register using your full name, email address or mobile number (either or both), and password.'
+                      : mode === 'admin-setup'
                         ? lang === 'bn'
-                          ? 'আপনার ইমেইল ঠিকানা এবং ব্যাকআপ রিকভারি কোড ব্যবহার করে নতুন পাসওয়ার্ড সেট করুন।'
-                          : 'Use your registered email address and backup recovery code to set a new password.'
-                        : lang === 'bn'
-                          ? 'আপনার মোবাইল নম্বর এবং ব্যাকআপ রিকভারি কোড ব্যবহার করে নতুন পাসওয়ার্ড সেট করুন।'
-                          : 'Use your registered mobile number and backup recovery code to set a new password.'}
+                          ? 'ডাটাবেসে অ্যাডমিন অ্যাকাউন্ট না থাকায় এককালীন পাসওয়ার্ড সেট করে ড্যাশবোর্ডে প্রবেশ করুন।'
+                          : 'Set your one-time password for the designated admin email to unlock the Admin Dashboard.'
+                        : authMethod === 'email'
+                          ? lang === 'bn'
+                            ? 'আপনার ইমেইল ঠিকানা এবং ব্যাকআপ রিকভারি কোড ব্যবহার করে নতুন পাসওয়ার্ড সেট করুন।'
+                            : 'Use your registered email address and backup recovery code to set a new password.'
+                          : lang === 'bn'
+                            ? 'আপনার মোবাইল নম্বর এবং ব্যাকআপ রিকভারি কোড ব্যবহার করে নতুন পাসওয়ার্ড সেট করুন।'
+                            : 'Use your registered mobile number and backup recovery code to set a new password.'}
                 </p>
               </div>
 
               {/* Method Switcher (Phone / Email) for Login & Reset */}
-              {mode !== 'register' && (
+              {(mode === 'login' || mode === 'reset') && (
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
@@ -695,24 +781,35 @@ export function AuthModal({
                     <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                     <span>{errorMsg}</span>
                   </div>
-                  {(errorCode === 'auth/phone-already-in-use' || errorCode === 'auth/email-already-in-use') &&
+                  {(errorCode === 'auth/phone-already-in-use' ||
+                    errorCode === 'auth/email-already-in-use' ||
+                    errorCode === 'auth/reserved-admin-email') &&
                     mode === 'register' && (
                       <button
                         type="button"
                         onClick={() => {
-                          setAuthMethod(errorCode === 'auth/email-already-in-use' ? 'email' : 'phone');
+                          setAuthMethod(
+                            errorCode === 'auth/email-already-in-use' ||
+                              errorCode === 'auth/reserved-admin-email'
+                              ? 'email'
+                              : 'phone'
+                          );
                           switchMode('login');
                         }}
                         className="px-3.5 py-1.5 rounded-xl dh-accent-gradient text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                       >
                         <span>
-                          {errorCode === 'auth/email-already-in-use'
+                          {errorCode === 'auth/reserved-admin-email'
                             ? lang === 'bn'
-                              ? 'এই ইমেইল দিয়ে লগইন করুন'
-                              : 'Login with this email'
-                            : lang === 'bn'
-                              ? 'এই নম্বর দিয়ে লগইন করুন'
-                              : 'Login with this number'}
+                              ? 'অ্যাডমিন লগইনে যান'
+                              : 'Go to Admin Login'
+                            : errorCode === 'auth/email-already-in-use'
+                              ? lang === 'bn'
+                                ? 'এই ইমেইল দিয়ে লগইন করুন'
+                                : 'Login with this email'
+                              : lang === 'bn'
+                                ? 'এই নম্বর দিয়ে লগইন করুন'
+                                : 'Login with this number'}
                         </span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </button>
@@ -728,6 +825,67 @@ export function AuthModal({
                     </button>
                   )}
                 </div>
+              )}
+
+              {/* ONE-TIME ADMIN SETUP FORM (Only triggers if designated admin doesn't exist yet & env secret unset) */}
+              {mode === 'admin-setup' && (
+                <form onSubmit={handleAdminBootstrapSubmit} className="space-y-3.5">
+                  <div className="space-y-1">
+                    <label className="block text-xs font-bold text-[#06142F] dark:text-white">
+                      {lang === 'bn' ? 'অ্যাডমিন ইমেইল' : 'Admin Email'}
+                    </label>
+                    <input
+                      type="email"
+                      readOnly
+                      value={normalizedEmail || emailInput}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#0B1933] border border-[#D5E0F2] dark:border-[#263752] text-sm font-mono-num text-[#06142F] dark:text-white opacity-90"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="block text-xs font-bold text-[#06142F] dark:text-white">
+                      {lang === 'bn' ? 'অ্যাডমিন পাসওয়ার্ড সেট করুন' : 'Create Admin Password'}
+                    </label>
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      minLength={6}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder={lang === 'bn' ? 'কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড' : 'Min 6 characters'}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] focus:border-[#FF9000] text-sm text-[#06142F] dark:text-white focus:outline-none"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="block text-xs font-bold text-[#06142F] dark:text-white">
+                      {lang === 'bn' ? 'পাসওয়ার্ড নিশ্চিত করুন' : 'Confirm Admin Password'}
+                    </label>
+                    <input
+                      type={showConfirmPassword ? 'text' : 'password'}
+                      required
+                      minLength={6}
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder={lang === 'bn' ? 'পুনরায় পাসওয়ার্ড দিন' : 'Re-enter admin password'}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] focus:border-[#FF9000] text-sm text-[#06142F] dark:text-white focus:outline-none"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className="w-full py-3 rounded-xl dh-accent-gradient text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md hover:opacity-95 disabled:opacity-60 cursor-pointer"
+                  >
+                    <ShieldCheck className="w-4 h-4" />
+                    <span>
+                      {busy
+                        ? lang === 'bn'
+                          ? 'সেটআপ হচ্ছে...'
+                          : 'Initializing...'
+                        : lang === 'bn'
+                          ? 'অ্যাডমিন অ্যাকাউন্ট চালু করুন'
+                          : 'Initialize & Open Admin Dashboard'}
+                    </span>
+                  </button>
+                </form>
               )}
 
               {/* LOGIN FORM */}
@@ -887,8 +1045,8 @@ export function AuthModal({
                   <div className="space-y-1">
                     <label className="block text-xs font-bold text-[#06142F] dark:text-white">
                       {lang === 'bn'
-                        ? `মোবাইল নম্বর (${selectedCountryInfo.nameBn} ${selectedCountryInfo.dialCode})`
-                        : `Mobile Number (${selectedCountryInfo.nameEn} ${selectedCountryInfo.dialCode})`}
+                        ? `মোবাইল নম্বর (${selectedCountryInfo.dialCode}) — ইমেইল দিলে ঐচ্ছিক`
+                        : `Mobile Number (${selectedCountryInfo.dialCode}) — optional if using Email`}
                     </label>
                     <div className="flex items-center rounded-xl bg-[#F5F8FD] dark:bg-[#06142F] border border-[#D5E0F2] dark:border-[#263752] focus-within:border-[#FF9000] transition-colors overflow-hidden">
                       <select
@@ -905,7 +1063,6 @@ export function AuthModal({
                       </select>
                       <input
                         type="tel"
-                        required
                         autoComplete="tel"
                         value={phoneInput}
                         onChange={(e) => setPhoneInput(e.target.value)}
@@ -934,13 +1091,14 @@ export function AuthModal({
 
                   <div className="space-y-1">
                     <label className="block text-xs font-bold text-[#06142F] dark:text-white">
-                      {lang === 'bn' ? 'ইমেইল ঠিকানা' : 'Email Address'}
+                      {lang === 'bn'
+                        ? 'ইমেইল ঠিকানা — মোবাইল দিলে ঐচ্ছিক'
+                        : 'Email Address — optional if using Mobile'}
                     </label>
                     <div className="relative">
                       <Mail className="w-4 h-4 text-[#FF9000] absolute left-3.5 top-1/2 -translate-y-1/2" />
                       <input
                         type="email"
-                        required
                         autoComplete="email"
                         value={emailInput}
                         onChange={(e) => setEmailInput(e.target.value)}
