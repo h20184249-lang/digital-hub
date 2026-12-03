@@ -168,6 +168,11 @@ const PolicyPage = lazy(() =>
 const SupportAndContactPage = lazy(() =>
   import('./components/StorefrontPages').then((m) => ({ default: m.SupportAndContactPage }))
 );
+const PremiumGameZonePage = lazy(() =>
+  import('./components/gamezone/PremiumGameZonePage').then((m) => ({
+    default: m.PremiumGameZonePage,
+  }))
+);
 
 function getAnalyticsVisitorId(): string {
   try {
@@ -374,7 +379,7 @@ export default function App() {
     if (window.location.pathname === '/watch-earn') return 'watch-earn';
     if (window.location.pathname === '/mobile-apps' || window.location.pathname === '/apps') return 'mobile-apps';
     if (window.location.pathname === '/games' || window.location.pathname === '/games-store') return 'games-store';
-    if (window.location.pathname === '/account') return 'account';
+    if (window.location.pathname === '/account' || window.location.pathname === '/game-pass') return 'account';
     if (window.location.pathname === '/admin') return 'admin';
     return 'home';
   });
@@ -491,6 +496,7 @@ export default function App() {
           | 'payments'
           | 'referrals'
           | 'rewards'
+          | 'game-pass'
           | 'favorites'
           | 'downloads'
           | 'coupons'
@@ -502,7 +508,11 @@ export default function App() {
         nonce: number;
       }
     | undefined
-  >(undefined);
+  >(() =>
+    window.location.pathname === '/game-pass'
+      ? { tab: 'game-pass', nonce: 1 }
+      : undefined
+  );
   const [adminDeepLink, setAdminDeepLink] = useState<
     { section: string; orderId?: string; nonce: number } | undefined
   >(undefined);
@@ -539,6 +549,7 @@ export default function App() {
         'payments',
         'referrals',
         'rewards',
+        'game-pass',
         'favorites',
         'downloads',
         'coupons',
@@ -560,6 +571,7 @@ export default function App() {
           | 'payments'
           | 'referrals'
           | 'rewards'
+          | 'game-pass'
           | 'favorites'
           | 'downloads'
           | 'coupons'
@@ -2261,13 +2273,21 @@ export default function App() {
         )}
 
         {route === 'games-store' && (
-          <GamesStoreSection
-            mode="page"
+          <PremiumGameZonePage
             lang={lang}
-            games={games}
+            user={user}
+            legacyGames={games}
             products={products}
             onSelectProduct={openProductDetail}
             onBackHome={() => setRoute('home')}
+            onOpenAuth={(mode = 'login') => {
+              setAuthInitialMode(mode);
+              setAuthModalOpen(true);
+            }}
+            onOpenMyGamePass={() => {
+              setAccountTabRequest({ tab: 'game-pass', nonce: Date.now() });
+              setRoute('account');
+            }}
           />
         )}
 

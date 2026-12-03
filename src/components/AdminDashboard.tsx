@@ -9,6 +9,7 @@ import {
   Code2,
   Coins,
   CreditCard,
+  Crown,
   Database,
   FileText,
   FolderTree,
@@ -123,6 +124,7 @@ import { AdminPromoPopupPanel } from './admin/AdminPromoPopupPanel';
 import { AdminDevelopersPanel } from './admin/AdminDevelopersPanel';
 import { AdminGlobalSearch } from './admin/AdminGlobalSearch';
 import { AdminBackupPanel } from './admin/AdminBackupPanel';
+import { AdminGameZonePanel } from './admin/AdminGameZonePanel';
 import { ConfirmDialog } from './admin/ConfirmDialog';
 
 interface AdminDashboardProps {
@@ -155,6 +157,7 @@ type AdminSection =
   | 'content_stats'
   | 'apps'
   | 'games'
+  | 'game_zone'
   | 'packages'
   | 'categories'
   | 'orders'
@@ -456,6 +459,7 @@ export function AdminDashboard({
     { id: 'content_stats', label: 'Content Statistics', labelBn: 'কনটেন্ট পরিসংখ্যান', icon: TrendingUp },
     { id: 'apps', label: 'Apps', labelBn: 'অ্যাপস স্টোর', icon: Smartphone, badge: liveApps.length || undefined },
     { id: 'games', label: 'Games', labelBn: 'গেমস হাব', icon: Gamepad2, badge: displayGames.length || undefined },
+    { id: 'game_zone', label: 'Game Zone', labelBn: 'প্রিমিয়াম গেম জোন', icon: Crown },
     {
       id: 'packages',
       label: 'Digital Services',
@@ -1218,6 +1222,14 @@ export function AdminDashboard({
             <AdminGamesPanel
               lang={lang}
               products={products}
+              onSuccess={showSuccess}
+              onError={showError}
+            />
+          )}
+
+          {section === 'game_zone' && (
+            <AdminGameZonePanel
+              lang={lang}
               onSuccess={showSuccess}
               onError={showError}
             />

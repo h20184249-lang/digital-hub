@@ -57,6 +57,7 @@ import {
   PushSubscriptionRow,
   saveUserNotificationPreferences,
 } from './webPush.ts';
+import { grantInitialGameZoneTrial } from './gameZoneService.ts';
 
 export interface SessionAuthUser {
   uid: string;
@@ -962,7 +963,7 @@ async function ensureWalletAccount(db: AppDatabase, uid: string): Promise<{
   };
 }
 
-async function insertNotification(
+export async function insertNotification(
   db: AppDatabase,
   userId: string,
   titleBn: string,
@@ -1083,7 +1084,7 @@ async function notifyAdminsNewOrder(
   }
 }
 
-async function insertAuditLog(
+export async function insertAuditLog(
   db: AppDatabase,
   actorUid: string,
   actorIdentifier: string,
@@ -1122,7 +1123,7 @@ async function insertAuditLog(
   );
 }
 
-function handleRouteError(res: express.Response, err: unknown, fallbackMsg: string): void {
+export function handleRouteError(res: express.Response, err: unknown, fallbackMsg: string): void {
   if (err instanceof DatabaseNotConfiguredError) {
     res.status(503).json({
       ok: false,
@@ -1139,7 +1140,7 @@ function handleRouteError(res: express.Response, err: unknown, fallbackMsg: stri
   });
 }
 
-function normalizeTxIdKey(raw: string): string {
+export function normalizeTxIdKey(raw: string): string {
   return raw.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
 }
 
@@ -1684,6 +1685,7 @@ export function createPhoneAuthAndAppRouter(): express.Router {
       }
 
       await ensureWalletAccount(db, uid);
+      await grantInitialGameZoneTrial(db, uid).catch(() => {});
 
       const primaryIdentifier =
         primaryAuthMethod === 'email'

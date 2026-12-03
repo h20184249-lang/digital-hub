@@ -13,6 +13,7 @@ import {
   Coins,
   Copy,
   CreditCard,
+  Crown,
   Download,
   Edit3,
   Eye,
@@ -118,6 +119,7 @@ import { getDhakaDateString } from '../lib/adProviderConfig';
 import { DeveloperTeamSection } from './DeveloperTeamSection';
 import { CountrySelectorModal } from './CountrySelectorModal';
 import { useGlobalPreferences } from '../lib/currencyContext';
+import { MyGamePassTab } from './gamezone/MyGamePassTab';
 
 interface CustomerDashboardProps {
   initialTab?:
@@ -126,6 +128,7 @@ interface CustomerDashboardProps {
     | 'payments'
     | 'referrals'
     | 'rewards'
+    | 'game-pass'
     | 'favorites'
     | 'downloads'
     | 'coupons'
@@ -793,6 +796,7 @@ export function CustomerDashboard({
     { id: 'orders', label: t(lang, 'navOrders'), icon: Package },
     { id: 'payments', label: lang === 'bn' ? 'পেমেন্ট' : 'Payments', icon: CreditCard },
     { id: 'rewards', label: lang === 'bn' ? 'কয়েন ও রিওয়ার্ড' : 'Coins & Rewards', icon: Star },
+    { id: 'game-pass', label: lang === 'bn' ? 'মাই গেম পাস' : 'My Game Pass', icon: Crown },
     {
       id: 'favorites',
       label: `${lang === 'bn' ? 'পছন্দের অ্যাপস' : 'Favorites'}${favoriteApps.length ? ` (${favoriteApps.length})` : ''}`,
@@ -946,6 +950,8 @@ export function CustomerDashboard({
           <span>{feedback}</span>
         </div>
       )}
+
+      {tab === 'game-pass' && <MyGamePassTab lang={lang} onNavigate={onNavigate} />}
 
       {tab === 'overview' && (
         <div className="space-y-5">
@@ -1138,6 +1144,16 @@ export function CustomerDashboard({
                     sub: `${(wallet?.coinsAvailable || 0).toLocaleString()} ${lang === 'bn' ? 'কয়েন উপলব্ধ' : 'coins available'}`,
                     icon: Star,
                     onClick: () => setTab('rewards'),
+                  },
+                  {
+                    id: 'game-pass',
+                    label: lang === 'bn' ? 'মাই গেম পাস' : 'My Game Pass',
+                    sub:
+                      lang === 'bn'
+                        ? 'গেম জোন মেম্বারশিপ, ট্রায়াল, ফেভারিট ও পেমেন্ট'
+                        : 'Game Zone membership, trial, favorites & history',
+                    icon: Crown,
+                    onClick: () => setTab('game-pass'),
                   },
                   {
                     id: 'my-codes',

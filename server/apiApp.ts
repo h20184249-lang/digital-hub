@@ -2,6 +2,7 @@ import express from 'express';
 import crypto from 'node:crypto';
 import { getAppDatabase, getRuntimeEnvVar } from './db.ts';
 import { createPhoneAuthAndAppRouter, resolveSessionFromRequest } from './phoneAuthRoutes.ts';
+import { createGameZoneRouter } from './gameZoneRoutes.ts';
 
 function isConfiguredEnvValue(raw: string | undefined): boolean {
   const val = (raw || '').trim();
@@ -158,7 +159,7 @@ export function createApiApp(): express.Express {
       "img-src 'self' data: blob: https:",
       "media-src 'self' data: blob: https:",
       "connect-src 'self' https:",
-      "frame-src 'self' https://bicea.org https://afders.org https://arwf.org https://auctionr.org https://asiafilm.org https:",
+      "frame-src 'self' https://html5.gamedistribution.com https://*.gamedistribution.com https://widgets.playgama.com https://itch.io https://*.itch.zone https://bicea.org https://afders.org https://arwf.org https://auctionr.org https://asiafilm.org https:",
       "object-src 'none'",
       "base-uri 'self'",
     ].join('; ');
@@ -195,7 +196,8 @@ export function createApiApp(): express.Express {
     if (
       req.path.startsWith('/auth') ||
       req.path.startsWith('/me') ||
-      req.path.startsWith('/admin')
+      req.path.startsWith('/admin') ||
+      req.path.startsWith('/game-zone')
     ) {
       res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
       res.setHeader('Pragma', 'no-cache');
@@ -247,6 +249,8 @@ export function createApiApp(): express.Express {
   };
 
   app.use('/api/payments', applyApiRateLimit('payments', 60, 60000));
+  app.use('/api/game-zone/payments', applyApiRateLimit('gz_payments', 40, 60000));
+  app.use('/api/game-zone/trial', applyApiRateLimit('gz_trial', 30, 60000));
   app.use('/api/orders', applyApiRateLimit('orders', 60, 60000));
   app.use('/api/auth', applyApiRateLimit('auth', 240, 60000));
   app.use('/api/admin', applyApiRateLimit('admin', 240, 60000));
@@ -642,6 +646,9 @@ export function createApiApp(): express.Express {
   };
   app.get('/api/ads/postback/:provider', handlePostback);
   app.post('/api/ads/postback/:provider', handlePostback);
+
+  // Mount Premium Game Zone API Router
+  app.use('/api/game-zone', createGameZoneRouter());
 
   // Mount Phone + Password Authentication, Sessions, Customer Account, Wallet, Orders & Admin Router
   app.use('/api', createPhoneAuthAndAppRouter());
